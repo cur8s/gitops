@@ -30,7 +30,7 @@ COMPONENT_DOCS = "https://github.com/cur8s/gitops"
 # Upstream repository URL and release version (provenance metadata; independent
 # of COMPONENT_VERSION).
 UPSTREAM_SOURCE = "https://github.com/fluxcd/flux2"
-UPSTREAM_VERSION = "2.9.0"
+UPSTREAM_VERSION = "2.10.1"
 
 # Local k3d cluster runtime and manifests used by dev and verify tasks:
 # - KUBERNETES_VERSION: latest reviewed GA patch of the tested Kubernetes GA N-1

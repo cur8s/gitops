@@ -6,7 +6,7 @@ component: gitops
 version: 0.1.0
 upstream:
   source: https://github.com/fluxcd/flux2
-  version: v2.9.0
-  digest: sha256:69cc8ec55f6caa8723a2912b8cdcaa80eb2e32c1bf20207e240e95e46e4c308f
+  version: v2.10.1
+  digest: sha256:f485d2b228eacd5b8dcf3ab175985b6d2891c52409419d5193924ba14eb5f9b1
 source: https://github.com/cur8s/gitops
 docs: https://github.com/cur8s/gitops

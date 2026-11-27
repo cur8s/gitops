@@ -10,9 +10,9 @@ recommendations, and the Notification Controller contract. Follow
 ## Kubernetes compatibility
 
 Upstream Flux owns the Kubernetes compatibility contract: this package is expected to work on every
-Kubernetes version supported by the pinned Flux release. Flux `v2.9.0` supports Kubernetes `1.34`
-(`>= 1.34.1`), `1.35` (`>= 1.35.0`), and `1.36` (`>= 1.36.0`) (see the
-[Flux v2.9.0 release notes](https://github.com/fluxcd/flux2/releases/tag/v2.9.0)).
+Kubernetes version supported by the pinned Flux release. Flux `v2.10.1` supports Kubernetes `1.35`
+(`>= 1.35.2`), `1.36` (`>= 1.36.1`), and `1.37` (`>= 1.37.0`) (see the
+[Flux v2.10.0 release notes](https://github.com/fluxcd/flux2/releases/tag/v2.10.0)).
 
 Cur8s' automated end-to-end verification tests one explicit Kubernetes minor at a time: the current
 Kubernetes GA N-1 minor (**`1.36`**, pinned to the latest reviewed GA patch via `KUBERNETES_VERSION`
