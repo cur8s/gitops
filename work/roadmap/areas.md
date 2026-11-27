@@ -22,18 +22,17 @@ depth-first and breadth-first work.
 
 | Work area | Rationale |
 | --- | --- |
-| Verification and upstream currency | Advances upstream Flux to the latest patch and extends e2e verification beyond fresh install on top of the settled package contract, identity, and pinned Kubernetes test runtime. |
+| Verification and upstream currency | Extends e2e verification beyond fresh install on top of the settled package contract, identity, pinned Kubernetes test runtime, and current Flux `v2.10.1` release. |
 | Release readiness | Hardens OCI packaging and publication before cutting 1.0 releases. |
 | Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, after verification and release procedures settle. |
 
 ## Verification and upstream currency
 
-Advance to the latest Flux patch release and cover self-managed upgrades and recovery on top of
-the pinned Kubernetes test runtime.
+Cover self-managed upgrades and recovery on top of the pinned Kubernetes test runtime and current
+Flux release.
 
 **Work**
 
-- [Bump Flux to the latest 2.9.x patch](../todo/5-bump-flux-to-latest-patch/overview.md)
 - [Add upgrade and recovery verification](../todo/6-test-upgrades-and-recovery/overview.md)
 
 **Why / what this unlocks**

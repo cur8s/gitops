@@ -82,6 +82,13 @@ owner has agreed the topic order for the review rounds.
   `8932ce6`..`9f6bf53`), documented the compatibility contract and advance procedure (`8fed67b`),
   drafted the closeout account in [Journal](journal.md), and removed
   `work/todo/4-pin-kubernetes-test-runtime/`.
+- 2026-11-27: Bumped upstream Flux from `v2.9.0` to `v2.10.1` (`6c53534`), refreshing `mise.lock`
+  across all four platforms, regenerating `upstream/flux.yaml` and `artifacts/rendered/`, keeping
+  `COMPONENT_VERSION` at `0.1.0` (unreleased), updating Kubernetes compatibility docs (`1.35`–`1.37`)
+  in [User guide](../../docs/user-guide.md) and
+  [Publication and self-management](../../docs/architecture/03-publication-and-self-management.md),
+  drafted the closeout account in [Journal](journal.md), and removed
+  `work/todo/5-bump-flux-to-latest-patch/`.
 
 ---
 

@@ -204,3 +204,32 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
 - **Deferred:** Testing the pinned `rancher/k3s` image on GitHub Actions `linux/amd64` runners
   remains parked in [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md) until
   live CI workflows are restored.
+
+### 2026-11-27 — Bump Flux to v2.10.1 (Draft)
+
+- **Accomplishments:** Advanced `UPSTREAM_VERSION` from `2.9.0` to `2.10.1` in `mise.toml` (updating
+  derived `UPSTREAM_TAG` and the single-sourced `flux2` pin), refreshed `mise.lock` across all four
+  locked platforms (`linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`), re-fetched
+  `upstream/flux.yaml`, regenerated `artifacts/rendered/deploy/flux.yaml` and
+  `artifacts/rendered/cur8s.yaml`, and updated the documented Flux version and Kubernetes
+  compatibility range (`1.35`–`1.37`) in
+  [User guide](../../docs/user-guide.md#kubernetes-compatibility) and
+  [Publication and self-management](../../docs/architecture/03-publication-and-self-management.md#verification-scope-and-remaining-publication-work)
+  (commit `6c53534`).
+- **Key decisions:**
+  - Advanced to Flux `v2.10.1` (latest stable, released 2026-11-20) rather than stopping at `v2.9.6`
+    once `upstream:check` reported `v2.10.1`; `v2.10.1` supports Kubernetes `1.35`–`1.37`, keeping
+    the pinned `1.36.6` GA N-1 test runtime within range.
+  - Kept `COMPONENT_VERSION` at `0.1.0` because no package release has been tagged or published yet.
+- **Upstream changes observed:** Controller images updated (`source-controller` `v1.10.2`,
+  `kustomize-controller` `v1.10.2`, `notification-controller` `v1.10.1`); `allow-webhooks`
+  `NetworkPolicy` narrowed to port `9292`; `serviceaccounts/token` removed from default
+  `crd-controller-flux-system` `ClusterRole`; HTTPS port `443` added to controller Services
+  (RFC-0014 SPIFFE mTLS); `source-controller` health probe switched from `http` to `healthz`;
+  Notification `Alert` and `Provider` CRDs gained `v1` alongside `v1beta3`.
+- **Verification:** `mise lock`, `mise install`, `mise run upstream:check` (`up to date`),
+  `mise run upstream:fetch`, `mise run build:render`, `git diff --check`,
+  `mise run dev:create` / `dev:status` / `dev:delete` on pinned `v1.36.6+k3s1` (`flux check --pre`
+  passed against `>=1.35.0-0`, all 10 CRDs `Established`, all 3 controller Deployments `Available`,
+  `OCIRepository/gitops` and `Kustomization/gitops` `Ready`), and owner-verified
+  `mise run verify:run` on committed `6c53534` all passed.
