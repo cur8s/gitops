@@ -36,7 +36,7 @@ remain parked until prioritized.
 
 **Work**
 
-- [Harden OCI packaging and release publication](../todo/7-harden-release-publication/overview.md)
+- [Harden OCI packaging and release publication](../todo/6-harden-release-publication/overview.md)
 
 **Why / what this unlocks**
 
@@ -52,7 +52,7 @@ test runtime and current Flux release.
 
 **Work**
 
-- [Add upgrade and recovery verification](../todo/6-test-upgrades-and-recovery/overview.md)
+- [Add upgrade and recovery verification](../todo/7-test-upgrades-and-recovery/overview.md)
 
 **Why / what this unlocks**
 
