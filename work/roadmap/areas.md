@@ -22,25 +22,9 @@ depth-first and breadth-first work.
 
 | Work area | Rationale |
 | --- | --- |
-| Verification and upstream currency | Extends e2e verification beyond fresh install on top of the settled package contract, identity, pinned Kubernetes test runtime, and current Flux `v2.10.1` release. |
-| Release readiness | Hardens OCI packaging and publication before cutting 1.0 releases. |
+| Release readiness | Hardens reproducible OCI packaging, Git tagging, and GitHub Release publication first so real release tags exist to upgrade from before cutting 1.0 releases. |
+| Verification and upstream currency | Extends e2e verification beyond fresh install to test in-place OCI self-upgrades and bootstrap recovery against real Git release tags on top of the settled package contract, pinned Kubernetes test runtime, and current Flux `v2.10.1` release. |
 | Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, after verification and release procedures settle. |
-
-## Verification and upstream currency
-
-Cover self-managed upgrades and recovery on top of the pinned Kubernetes test runtime and current
-Flux release.
-
-**Work**
-
-- [Add upgrade and recovery verification](../todo/6-test-upgrades-and-recovery/overview.md)
-
-**Why / what this unlocks**
-
-Dependable verification coverage against a known Kubernetes N-1 runtime and proven upgrade/recovery
-behavior before cutting 1.0 releases.
-
----
 
 ## Release readiness
 
@@ -56,7 +40,24 @@ remain parked until prioritized.
 
 **Why / what this unlocks**
 
-Immutable, reproducible, verified 1.0 releases.
+Immutable, reproducible, tagged releases that also supply real baseline tags for upgrade testing and
+prepare for 1.0 releases.
+
+---
+
+## Verification and upstream currency
+
+Cover self-managed upgrades and recovery against real release tags on top of the pinned Kubernetes
+test runtime and current Flux release.
+
+**Work**
+
+- [Add upgrade and recovery verification](../todo/6-test-upgrades-and-recovery/overview.md)
+
+**Why / what this unlocks**
+
+Dependable verification coverage against a known Kubernetes N-1 runtime and proven upgrade/recovery
+behavior before cutting 1.0 releases.
 
 ---
 
