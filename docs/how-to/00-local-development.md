@@ -34,16 +34,16 @@ when changing the selected upstream release, as described below.
 
 ```sh
 mise run build:render
-git diff -- upstream src artifacts/rendered mise.toml mise.lock
+git diff -- upstream src rendered mise.toml mise.lock
 ```
 
-Expected result: `artifacts/rendered/` is regenerated from the captured input and authored
+Expected result: `rendered/` is regenerated from the captured input and authored
 configuration. Inspect its diff alongside the producing changes. Keep authored changes in their
 source files and regenerate their output; do not hand-edit the rendered files.
 
-`build:render` first removes the whole `artifacts/` tree, then regenerates the rendered payload.
+`build:render` first removes the whole `rendered/` tree, then regenerates the rendered payload.
 Captured upstream input and authored configuration survive cleanup. Keep all hand-authored files
-outside `artifacts/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
+outside `rendered/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
 render again. Rendering itself does not fetch upstream or require a cluster.
 
 [From source to artifact](../architecture/01-source-to-artifact.md) explains the input boundary
@@ -60,7 +60,7 @@ mise run dev:create
 mise run dev:status
 ```
 
-Expected result: `artifacts/rendered/` is regenerated, Flux's CRDs become `Established` and its
+Expected result: `rendered/` is regenerated, Flux's CRDs become `Established` and its
 controllers become `Available`, the payload is pushed to the new cluster's local registry, the
 repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture is applied, and `OCIRepository/gitops`
 and `Kustomization/gitops` report Ready.
@@ -103,7 +103,7 @@ find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -
 
 Commit changed captured inputs or authored configuration together with their regenerated output
 when authorized under the [agent instructions](../../AGENTS.md). Once `upstream/` and
-`artifacts/rendered/` match the committed tree, run the combined verification task:
+`rendered/` match the committed tree, run the combined verification task:
 
 ```sh
 mise run verify:run
@@ -142,11 +142,12 @@ mise run verify:upgrade
 ```
 
 `verify:upgrade` runs the same drift check and reuses the disposable `verify` cluster (deleted on
-pass, preserved on failure for `verify:clean`). It extracts the baseline `artifacts/rendered/` from
+pass, preserved on failure for `verify:clean`). It extracts the baseline `rendered/` payload
+(falling back to `artifacts/rendered/` for older tags) from
 the previous `vX.Y.Z` Git release tag with `git archive` (leaving the working tree untouched),
 bootstraps and establishes self-management on local tag `:from`, pushes the current render as `:to`,
 switches `OCIRepository/gitops` to `:to`, asserts all three controller Deployments converge at
-`UPSTREAM_TAG`, and reapplies `artifacts/rendered/deploy/flux.yaml` with server-side apply
+`UPSTREAM_TAG`, and reapplies `rendered/deploy/flux.yaml` with server-side apply
 (`--force-conflicts`) and reconciles again to confirm recovery and field-ownership handback. Set
 `VERIFY_BASELINE_REF=<git-ref>` to test against an explicit tag or commit.
 

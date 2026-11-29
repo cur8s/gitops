@@ -34,7 +34,7 @@ Restoring them is part of this work:
 The preserved workflow sources retain historical task and path examples. On resumption, adapt
 callers to the current task interface (`upstream:*`, `build:*`, `dev:*`, `verify:*`, `release:cut`,
 `release:publish:{git,oci,gh}`, `release:sign:oci`) and implemented layout: captured
-`upstream/flux.yaml`, authored `src/config/`, and committed `artifacts/rendered/deploy/flux.yaml`.
+`upstream/flux.yaml`, authored `src/config/`, and committed `rendered/deploy/flux.yaml`.
 
 When picking this up, also incorporate these CI concerns:
 

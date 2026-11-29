@@ -38,7 +38,7 @@ UPSTREAM_VERSION = "2.10.1"
 # - FLUX_BOOTSTRAP_MANIFEST: installs the Flux controllers into a fresh cluster.
 # - FLUX_SYNC_PATH: repo file or directory of Flux manifests applied after bootstrap.
 KUBERNETES_VERSION = "1.36.6"
-FLUX_BOOTSTRAP_MANIFEST = "artifacts/rendered/deploy/flux.yaml"
+FLUX_BOOTSTRAP_MANIFEST = "rendered/deploy/flux.yaml"
 FLUX_SYNC_PATH = "test/sync.yaml"
 
 

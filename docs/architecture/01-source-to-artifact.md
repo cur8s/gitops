@@ -27,25 +27,24 @@ OCI metadata and release tagging independently of how manifests are captured and
 The captured manifest is committed upstream input. It is generated rather than hand-authored,
 but retaining it allows rendering to consume a reviewed snapshot without reaching for upstream
 again. The deploy overlay is authored input. The generated
-[`artifacts/rendered/`](../../artifacts/rendered/) tree is also committed, so reviewers can inspect
+[`rendered/`](../../rendered/) tree is also committed, so reviewers can inspect
 the payload those inputs produce.
 
 ## Disposable generated output
 
 This repository produces one package, so local paths do not repeat the component name. Captured
 inputs belong in [`upstream/`](../../upstream/README.md) and authored configuration in
-[`src/`](../../src/README.md). All generated output belongs under `artifacts/`:
+[`src/`](../../src/README.md). All generated output belongs under `rendered/`:
 
 | Directory | Role | Git treatment |
 | --- | --- | --- |
-| `artifacts/rendered/` | Complete regenerated deployment payload (`deploy/flux.yaml`). | Committed for review with its producing input or configuration change. |
+| `rendered/` | Complete regenerated deployment payload (`deploy/flux.yaml`). | Committed for review with its producing input or configuration change. |
 
-The entire `artifacts/` tree is disposable. Keep all authored content, including orientation
+The entire `rendered/` tree is disposable. Keep all authored content, including orientation
 README files, outside it. Deleting it and running `build:render` restores the rendered file solely
 from captured inputs, authored configuration, and pinned tools. Capture is an explicit input update,
 not part of ordinary regeneration. Reproducible OCI packaging runs directly from
-`artifacts/rendered/` via `flux push artifact --reproducible`, so no separate on-disk OCI layout is
-stored under `artifacts/`.
+`rendered/` via `flux push artifact --reproducible`, so no separate on-disk OCI layout is stored.
 
 Flattening these local paths does not change the registry identity `gitops`, the artifact's
 internal `deploy/` directory, or the self-management path `./deploy`.
@@ -58,8 +57,8 @@ operation. Their pipeline responsibilities are:
 | Task | Reads | Writes or removes |
 | --- | --- | --- |
 | [`upstream:fetch`](../../.mise/tasks/upstream/fetch) | The pinned Flux CLI and selected release. | Replaces only `upstream/flux.yaml` with the captured installation manifest. |
-| [`build:clean`](../../.mise/tasks/build/clean) | No inputs. | Removes the whole generated `artifacts/` tree, preserving captured and authored inputs. |
-| [`build:render`](../../.mise/tasks/build/render) | Captured manifest, authored configuration, and pinned Kustomize. | Runs clean, then writes `artifacts/rendered/deploy/flux.yaml`. |
+| [`build:clean`](../../.mise/tasks/build/clean) | No inputs. | Removes the whole generated `rendered/` tree, preserving captured and authored inputs. |
+| [`build:render`](../../.mise/tasks/build/render) | Captured manifest, authored configuration, and pinned Kustomize. | Runs clean, then writes `rendered/deploy/flux.yaml`. |
 
 ```mermaid
 flowchart LR

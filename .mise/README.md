@@ -10,7 +10,7 @@ supporting helpers and configuration outside `tasks/` so they are never discover
   digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`;
   [`verify-upgrade.sh`](cluster/verify-upgrade.sh) verifies in-place OCI self-upgrades and
   Server-Side Apply bootstrap recovery on `verify`.
-- `oci/`: [`oci.sh`](oci/oci.sh) pushes `artifacts/rendered/` reproducibly with `cur8s.io/*`
+- `oci/`: [`oci.sh`](oci/oci.sh) pushes `rendered/` reproducibly with `cur8s.io/*`
   annotations to local or remote registries, checks push authentication, and inspects/verifies
   published OCI manifests via `oras`.
 - `release/`: [`git.sh`](release/git.sh) and [`github.sh`](release/github.sh) implement Git

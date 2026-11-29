@@ -16,9 +16,9 @@ A release publishes two matching distribution forms built from the exact same co
 | Form | Contract | Implementation |
 | --- | --- | --- |
 | OCI artifact | Immutable versioned payload at `oci://ghcr.io/cur8s/gitops:vX.Y.Z`, consumed during normal reconciliation. | [`release:publish:oci`](../../.mise/tasks/release/publish/oci) verifies the tagged checkout against `origin`, checks GHCR absence via `oras`, runs `verify:run` to capture `tested_digest`, pushes reproducibly via `flux push artifact --reproducible`, and verifies remote digest and `cur8s.io/*` annotations via `oras`. |
-| `install.yaml` release asset | Static controller installation for bootstrap or recovery before Flux can reconcile itself. | [`release:publish:gh`](../../.mise/tasks/release/publish/gh) verifies the tagged checkout against `origin` and the published GHCR artifact via `oras`, checks GitHub Release absence via `gh`, creates release `vX.Y.Z` attaching `artifacts/rendered/deploy/flux.yaml` as `install.yaml` with the verified OCI digest and `install.yaml` SHA-256 in the notes, and downloads `install.yaml` to verify a byte-for-byte match. |
+| `install.yaml` release asset | Static controller installation for bootstrap or recovery before Flux can reconcile itself. | [`release:publish:gh`](../../.mise/tasks/release/publish/gh) verifies the tagged checkout against `origin` and the published GHCR artifact via `oras`, checks GitHub Release absence via `gh`, creates release `vX.Y.Z` attaching `rendered/deploy/flux.yaml` as `install.yaml` with the verified OCI digest and `install.yaml` SHA-256 in the notes, and downloads `install.yaml` to verify a byte-for-byte match. |
 
-Both channels consume `artifacts/rendered/deploy/flux.yaml` directly; publication never renders a
+Both channels consume `rendered/deploy/flux.yaml` directly; publication never renders a
 separate installation for either channel. All preflight, verification, and publication logic lives
 in runner-agnostic `mise` tasks so laptop runs and GitHub Actions workflows execute the exact same
 sequence.
@@ -174,12 +174,13 @@ tested-equals-published OCI digest identity on that selected runtime.
 [`verify:upgrade`](../../.mise/tasks/verify/upgrade) reuses the same disposable `verify` cluster to
 verify in-place OCI self-upgrades and bootstrap recovery via
 [`.mise/cluster/verify-upgrade.sh`](../../.mise/cluster/verify-upgrade.sh). It extracts the
-baseline `artifacts/rendered/` from the previous Git release tag (or `VERIFY_BASELINE_REF`) with
+baseline `rendered/` payload (falling back to `artifacts/rendered/` for older release tags) from
+the previous Git release tag (or `VERIFY_BASELINE_REF`) with
 `git archive` without modifying the working tree, bootstraps that baseline, establishes
 self-management on local tag `:from`, pushes the current rendered payload as `:to`, switches
 `OCIRepository/gitops` to `:to` and reconciles in place, asserts all three controller Deployments
 converge at `UPSTREAM_TAG` without accidental pruning, and finally reapplies
-`artifacts/rendered/deploy/flux.yaml` via server-side apply (`--force-conflicts`) and reconciles
+`rendered/deploy/flux.yaml` via server-side apply (`--force-conflicts`) and reconciles
 again to verify recovery and field-ownership handback.
 
 The verification path checks Flux CRD `Established` status, controller availability during

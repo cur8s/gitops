@@ -142,8 +142,9 @@ assert_controllers() {
 }
 
 # Resolve and validate the baseline commit before touching the cluster, then
-# materialize only artifacts/rendered/ into a temporary directory via git
-# archive so the working tree stays untouched.
+# materialize only its rendered payload directory into a temporary directory
+# via git archive so the working tree stays untouched. Support both rendered/
+# and the earlier artifacts/rendered/ path used by older release tags.
 baseline_ref="$(resolve_baseline_ref)"
 baseline_sha="$(git rev-parse --verify --quiet "${baseline_ref}^{commit}" || true)"
 if [[ -z "$baseline_sha" ]]; then
@@ -152,14 +153,19 @@ if [[ -z "$baseline_sha" ]]; then
 fi
 baseline_short_sha="$(git rev-parse --short "$baseline_sha")"
 
-if ! git cat-file -e "${baseline_sha}:${FLUX_BOOTSTRAP_MANIFEST}" 2>/dev/null; then
-  echo "❌ baseline ${baseline_ref} (${baseline_short_sha}) does not contain ${FLUX_BOOTSTRAP_MANIFEST}" >&2
+baseline_payload_dir=""
+if git cat-file -e "${baseline_sha}:rendered/deploy/flux.yaml" 2>/dev/null; then
+  baseline_payload_dir="rendered"
+elif git cat-file -e "${baseline_sha}:artifacts/rendered/deploy/flux.yaml" 2>/dev/null; then
+  baseline_payload_dir="artifacts/rendered"
+else
+  echo "❌ baseline ${baseline_ref} (${baseline_short_sha}) does not contain rendered/deploy/flux.yaml or artifacts/rendered/deploy/flux.yaml" >&2
   exit 1
 fi
 
 baseline_dir="$(mktemp -d)"
-git archive "$baseline_sha" artifacts/rendered | tar -x -C "$baseline_dir"
-baseline_manifest="${baseline_dir}/${FLUX_BOOTSTRAP_MANIFEST}"
+git archive "$baseline_sha" "$baseline_payload_dir" | tar -x -C "$baseline_dir"
+baseline_manifest="${baseline_dir}/${baseline_payload_dir}/deploy/flux.yaml"
 
 # Step 1: Bootstrap the baseline controllers on the empty verify cluster.
 # Server-side apply handles the large Flux CRDs cleanly; wait for CRDs to be
@@ -183,7 +189,7 @@ registry_cluster_address="$(.mise/cluster/cluster.sh registry-cluster-address ve
 oci_repository_url="oci://${registry_cluster_address}/${COMPONENT_NAME}"
 
 baseline_revision="${baseline_ref}@sha1:${baseline_sha}"
-from_digest="$(.mise/oci/oci.sh push "$registry_host_address" from "${baseline_dir}/artifacts/rendered" "$baseline_revision")"
+from_digest="$(.mise/oci/oci.sh push "$registry_host_address" from "${baseline_dir}/${baseline_payload_dir}" "$baseline_revision")"
 
 flux --context "$kube_context" create source oci "$COMPONENT_NAME" \
   --url "$oci_repository_url" \
@@ -196,7 +202,7 @@ kubectl --context "$kube_context" -n flux-system \
   wait kustomization "$COMPONENT_NAME" --for=condition=Ready --timeout=5m
 assert_revisions "from@${from_digest}"
 
-# Step 3: Push the candidate working-tree artifacts/rendered/ as :to using the
+# Step 3: Push the candidate working-tree rendered/ as :to using the
 # standard oci.sh push contract. The cluster remains on :from until step 4.
 echo "📦 [3/5] Pushing candidate payload as :to (${COMPONENT_TAG}, ${UPSTREAM_TAG})..."
 to_digest="$(.mise/oci/oci.sh push "$registry_host_address" to)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Clean and render artifacts/rendered/ from local inputs"
+#MISE description="Clean and render manifests into rendered/"
 #MISE depends=["build:clean"]
 set -euo pipefail
 # Offline render from captured upstream/ and authored src/; never fetches upstream.
@@ -9,9 +9,9 @@ if [[ ! -f "$upstream_manifest" ]]; then
   exit 1
 fi
 
-echo "🔨 Rendering opinionated config → artifacts/rendered/ ..."
-mkdir -p artifacts/rendered/deploy
+echo "🔨 Rendering opinionated config → rendered/ ..."
+mkdir -p rendered/deploy
 kustomize build --load-restrictor=LoadRestrictionsNone \
-  src/config/overlays/deploy > artifacts/rendered/deploy/flux.yaml
+  src/config/overlays/deploy > rendered/deploy/flux.yaml
 
-echo "   ✅ artifacts/rendered/deploy/flux.yaml"
+echo "   ✅ rendered/deploy/flux.yaml"

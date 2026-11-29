@@ -23,7 +23,7 @@ the broader APIs they install are defined in [the package's opinion](../product/
 | --- | --- | --- |
 | Upstream and package identity | Package repository | Version and identity declarations in [`mise.toml`](../../mise.toml). |
 | Controller installation | Package repository | Captured upstream manifests composed with [`source configuration`](../../src/config/overlays/deploy/kustomization.yaml). |
-| Rendered deployment payload | Package repository | The committed [`artifacts/rendered/`](../../artifacts/rendered/) tree. |
+| Rendered deployment payload | Package repository | The committed [`rendered/`](../../rendered/) tree. |
 | Artifact location, version selection, and credentials | Consuming cluster definition | The `OCIRepository` used by that cluster. |
 | Self-management Kustomization | Consuming cluster definition | A Flux `Kustomization` referencing that source and the package's `./deploy` path (see the [user guide](../user-guide.md)). |
 | Integration with other components | Consuming cluster definition | Its composition, ordering, and integration verification. |
@@ -70,7 +70,7 @@ path (`./deploy`), and other self-management settings together, while this packa
 the reusable controller installation.
 
 This repository keeps its own local [`test/sync.yaml`](../../test/sync.yaml) fixture outside `src/`
-and `artifacts/rendered/` so disposable `dev` and `verify` clusters can exercise self-management
+and `rendered/` so disposable `dev` and `verify` clusters can exercise self-management
 without packaging consumer configuration into the published OCI artifact.
 
 ## Verification responsibilities

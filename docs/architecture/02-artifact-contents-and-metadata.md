@@ -10,18 +10,18 @@ tree. This document describes that tree and the metadata added when it is publis
 ## Rendered payload layout
 
 The rendered tree contains the single installation payload under the Cur8s `deploy/` phase
-directory. Publication packages paths relative to `artifacts/rendered/`, so the local prefix is
+directory. Publication packages paths relative to `rendered/`, so the local prefix is
 absent inside the OCI artifact:
 
 ```text
-artifacts/rendered/
+rendered/
 └── deploy/
     └── flux.yaml
 ```
 
 | File | Purpose | How it is used |
 | --- | --- | --- |
-| [`deploy/flux.yaml`](../../artifacts/rendered/deploy/flux.yaml) | Complete controller installation: namespace, CRDs, permissions, Services, and Deployments. | Applied directly for bootstrap (`install.yaml` on the GitHub Release) and reconciled from the artifact's `deploy/` directory. |
+| [`deploy/flux.yaml`](../../rendered/deploy/flux.yaml) | Complete controller installation: namespace, CRDs, permissions, Services, and Deployments. | Applied directly for bootstrap (`install.yaml` on the GitHub Release) and reconciled from the artifact's `deploy/` directory. |
 
 Consuming clusters supply both the `OCIRepository` and the self-management `Kustomization`
 selecting `path: ./deploy`. Keeping `deploy/` aligns this package with the Cur8s phase-directory
@@ -30,7 +30,7 @@ convention (`crds/`, `deploy/`, `finalize/`) shared across capability packages. 
 [user guide](../user-guide.md) shows the production manifests.
 
 Release metadata is carried as OCI manifest annotations rather than an inert file inside
-`artifacts/rendered/`, because Flux already records directly applied ownership labels on resources
+`rendered/`, because Flux already records directly applied ownership labels on resources
 and surfaces OCI revision, digest, and annotations on `OCIRepository.status.artifact`.
 
 ## Publication annotations
@@ -40,7 +40,7 @@ and surfaces OCI revision, digest, and annotations on `OCIRepository.status.arti
 [`release:publish:gh`](../../.mise/tasks/release/publish/gh),
 [`dev:update`](../../.mise/tasks/dev/update), and
 [`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh)) packages and
-pushes `artifacts/rendered/` with `flux push artifact --reproducible --output=json` and inspects
+pushes `rendered/` with `flux push artifact --reproducible --output=json` and inspects
 remote manifests with `oras`. It attaches these custom OCI manifest annotations from
 [`mise.toml`](../../mise.toml):
 

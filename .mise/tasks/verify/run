@@ -10,10 +10,10 @@ if .mise/cluster/cluster.sh status verify >/dev/null 2>&1; then
 fi
 
 # Drift check: re-fetch upstream and re-render, then fail if upstream/ or
-# artifacts/rendered/ differs from what is committed.
+# rendered/ differs from what is committed.
 mise run upstream:fetch
 mise run build:render
-tracked_paths=(artifacts/rendered upstream)
+tracked_paths=(rendered upstream)
 if [[ -n "$(git status --porcelain -- "${tracked_paths[@]}")" ]]; then
   git status --short -- "${tracked_paths[@]}"
   git --no-pager diff -- "${tracked_paths[@]}" | head -n 100 || true

@@ -6,13 +6,13 @@
 - Commit only when the user explicitly asks.
 - Push commits only when the user explicitly asks.
 
-## Generated artifacts
+## Generated manifests
 
-- Change `artifacts/rendered/` only by editing captured inputs in `upstream/`, authored
+- Change `rendered/` only by editing captured inputs in `upstream/`, authored
   configuration in `src/`, or render configuration, then re-rendering.
-- Commit re-rendered `artifacts/rendered/` changes together with the input or configuration
+- Commit re-rendered `rendered/` changes together with the input or configuration
   change that produced them.
-- Keep hand-authored files outside `artifacts/`.
+- Keep hand-authored files outside `rendered/`.
 - Publish artifacts to a remote registry only when the user explicitly asks.
 
 ## Repository entry files

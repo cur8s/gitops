@@ -1,7 +1,7 @@
 # Test and development fixtures
 
 Keep repository-local manifests used to exercise the package in disposable `dev` and `verify`
-clusters here, outside `src/` and `artifacts/rendered/` so they are never packaged into the
+clusters here, outside `src/` and `rendered/` so they are never packaged into the
 published OCI artifact.
 
 - [`sync.yaml`](sync.yaml): the local self-management `Kustomization` referenced by

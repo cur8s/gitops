@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Flux and this component into an existing local cluster from artifacts/rendered/.
+# Install Flux and this component into an existing local cluster from rendered/.
 # Runs Flux preflight checks, bootstraps Flux from FLUX_BOOTSTRAP_MANIFEST, waits for
 # Flux CRDs and controller Deployments to become ready, pushes the rendered artifact to
 # the cluster's local OCI registry, applies FLUX_SYNC_PATH, waits until all Flux

@@ -296,7 +296,7 @@ resolve_revision() {
   echo "${ref}@sha1:${head_sha}"
 }
 
-# Publish artifacts/rendered/ as a deterministic OCI artifact so that testing
+# Publish rendered/ as a deterministic OCI artifact so that testing
 # against a local k3d registry and publishing to CUR8S_REGISTRY produce the
 # exact same manifest digest without storing an intermediate archive on disk.
 #
@@ -309,11 +309,11 @@ resolve_revision() {
 # cur8s.io/* annotations attach component identity and upstream provenance
 # directly to the OCI manifest so operators and clusters can inspect what is
 # running (via oras or Flux's OCIRepository status) without embedding metadata
-# files inside artifacts/rendered/.
+# files inside rendered/.
 push_artifact() {
   local registry="$1"
   local artifact_tag="$2"
-  local artifact_dir="${3:-artifacts/rendered}"
+  local artifact_dir="${3:-rendered}"
   local revision="${4:-}"
   if [[ ! -d "$artifact_dir" ]]; then
     echo "❌ $artifact_dir/ not rendered (run 'mise run build:render')" >&2
