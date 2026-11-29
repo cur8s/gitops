@@ -17,8 +17,8 @@ Restoring them is part of this work:
 - `ci.yml` runs the drift and e2e gates (`mise run verify:run`) on pushes to `main` and on pull
   requests.
 - `release.yml` runs on a `v*` release tag (matching `COMPONENT_TAG` in `mise.toml`): logs in to
-  `ghcr.io` with `GITHUB_TOKEN`, then runs the runner-agnostic release tasks defined in
-  [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/overview.md)
+  `ghcr.io` with `GITHUB_TOKEN`, then runs the runner-agnostic release tasks documented in
+  [Publication and self-management](../../../docs/architecture/03-publication-and-self-management.md)
   in order:
   1. `mise run release:publish:oci` (verifies clean tagged checkout + `origin`, runs `verify:run`,
      pushes reproducible OCI artifact, verifies remote digest and `cur8s.io/*` annotations).
@@ -41,8 +41,8 @@ When picking this up, also incorporate these CI concerns:
 - **CI release safety:** per-version concurrency that never cancels an in-progress publication;
   third-party GitHub Actions pinned to immutable commit SHAs; tag check in `release.yml` matching
   `COMPONENT_TAG` in `mise.toml`; least-privilege permissions (`contents: write`, `packages: write`,
-  `id-token: write` for keyless OIDC signing); and alignment with the safeguards from
-  [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/overview.md).
+  `id-token: write` for keyless OIDC signing); and alignment with the safeguards in
+  [Publication and self-management](../../../docs/architecture/03-publication-and-self-management.md).
 - **Keyless signing & optional extensions (to review when resuming):**
   - Keep `release:sign:oci` OIDC-only in CI so every signed Cur8s artifact carries the workflow URI
     identity rather than a personal email, matching consumer `OCIRepository.spec.verify` policies.

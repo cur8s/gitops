@@ -22,28 +22,8 @@ depth-first and breadth-first work.
 
 | Work area | Rationale |
 | --- | --- |
-| Release readiness | Hardens reproducible OCI packaging, Git tagging, and GitHub Release publication first so real release tags exist to upgrade from before cutting 1.0 releases. |
-| Verification and upstream currency | Extends e2e verification beyond fresh install to test in-place OCI self-upgrades and bootstrap recovery against real Git release tags on top of the settled package contract, pinned Kubernetes test runtime, and current Flux `v2.10.1` release. |
+| Verification and upstream currency | Extends e2e verification beyond fresh install to test in-place OCI self-upgrades and bootstrap recovery against real Git release tags (starting from `v0.1.0`) on top of the settled package contract, pinned Kubernetes test runtime, current Flux `v2.10.1` release, and hardened release pipeline. |
 | Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, after verification and release procedures settle. |
-
-## Release readiness
-
-Harden how releases are packaged, checked, and published. CI workflows
-([finalize-ci-workflows](../parked/finalize-ci-workflows/overview.md)), mirrored runtime images
-([mirror-images-to-ghcr](../parked/mirror-images-to-ghcr/overview.md)), and cross-repo patterns for
-non-Flux components ([design-cross-repo-component-lifecycle](../parked/design-cross-repo-component-lifecycle/overview.md))
-remain parked until prioritized.
-
-**Work**
-
-- [Harden OCI packaging and release publication](../todo/6-harden-release-publication/overview.md)
-
-**Why / what this unlocks**
-
-Immutable, reproducible, tagged releases that also supply real baseline tags for upgrade testing and
-prepare for 1.0 releases.
-
----
 
 ## Verification and upstream currency
 

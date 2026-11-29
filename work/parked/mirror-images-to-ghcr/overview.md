@@ -11,7 +11,7 @@ summary: "Discover upstream container image digests, mirror them byte-for-byte i
 
 **Candidate approach (not yet tested):**
 
-1. **Discover:** resolve every container image referenced by the rendered manifests to its upstream digest (prefer `oras resolve`, already chosen as the repo's pinned OCI inspection tool in [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/plan.md), rather than adding `crane`) and record the list alongside upstream provenance.
+1. **Discover:** resolve every container image referenced by the rendered manifests to its upstream digest (prefer `oras resolve`, already pinned in [`mise.toml`](../../../mise.toml) and used by [`.mise/oci/oci.sh`](../../../.mise/oci/oci.sh), rather than adding `crane`) and record the list alongside upstream provenance.
 2. **Copy:** generate declarative config for [flux-mirror](https://fluxcd.io/flux/cli-plugins/flux-mirror/) (`v0.9.0`, `mirror.plugin.fluxcd.io/v1beta1`) to copy multi-arch image indexes byte-for-byte into `ghcr.io/cur8s` (with optional signature/SBOM referrers via `includeReferrers` and cosign verification).
 3. **Rewrite:** rewrite image references at render time (for example via Kustomize `images:`) to `ghcr.io/cur8s/...@sha256:...` so `artifacts/rendered/` stays static and diffs show exact digests.
 

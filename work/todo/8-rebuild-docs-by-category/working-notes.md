@@ -191,7 +191,8 @@ governs the directory README. References into work material stay within work mat
   original unedited proposal preserved in Git at `fd7572b`) selects
   independent package SemVer. State that intended identity separately from the current upstream
   version plus configuration revision scheme; do not claim the migration has happened.
-- Consolidate the selected [publication requirements](../6-harden-release-publication/overview.md):
+- Consolidate the selected publication requirements (now implemented and documented in
+  [Publication and self-management](../../../docs/architecture/03-publication-and-self-management.md)):
   immutable versions, one tested and promoted packaged artifact, matching installation bytes,
   post-publication verification, and partial-success recovery. Avoid choosing packaging tools,
   signing policy, workflow timing, or other unresolved implementation details.

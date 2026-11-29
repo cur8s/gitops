@@ -233,3 +233,58 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
   passed against `>=1.35.0-0`, all 10 CRDs `Established`, all 3 controller Deployments `Available`,
   `OCIRepository/gitops` and `Kustomization/gitops` `Ready`), and owner-verified
   `mise run verify:run` on committed `6c53534` all passed.
+
+### 2026-11-28 — Harden OCI packaging and release publication (Draft)
+
+- **Accomplishments:** Hardened OCI packaging and release publication end-to-end and published the
+  repository's first live `v0.1.0` release across Git, GHCR, and GitHub Releases (commits
+  `c3e2f22`, `f57cccd`, `c8be2e6`, `880581d`, `01cca0a`, `5ba00d4`, `2964c64`):
+  - Removed `cur8s.yaml` from `build:render` and `artifacts/rendered/`, dropped the unused
+    `/artifacts/oci/` placeholder, added derived `COMPONENT_TAG = "v{{ env.COMPONENT_VERSION }}"`
+    in `mise.toml`, aligned `cur8s.io/version` with `COMPONENT_TAG`, and pinned `oras = "1.4.0"`
+    across all four `mise.lock` platforms.
+  - Made OCI packaging byte-for-byte reproducible (`flux push artifact --reproducible --output=json`
+    with canonical `--source="$COMPONENT_SOURCE"` and `--revision` preferring `COMPONENT_TAG` over
+    the current branch), unified OCI push, auth preflight, immutability check, and post-publish
+    verification under [`.mise/oci/oci.sh`](../../.mise/oci/oci.sh), and asserted in
+    [`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh) that both
+    `OCIRepository.status.artifact.revision` and `Kustomization.status.lastAppliedRevision` match
+    `<tag>@<pushed_digest>`.
+  - Replaced monolithic `release:publish` with strictly ordered single-system tasks
+    (`release:cut`, `release:publish:git`, `release:publish:oci`, `release:publish:gh`) backed by
+    [`.mise/release/git.sh`](../../.mise/release/git.sh) and
+    [`.mise/release/github.sh`](../../.mise/release/github.sh), plus top-level dry-run/read-only
+    auth preflight tasks (`auth:check:git`, `auth:check:oci`, `auth:check:gh`) wired into each
+    publish task.
+  - Updated durable docs and standards: [Mise standard](../../docs/standards/mise-standard.md),
+    [Bash script standard](../../docs/standards/bash-script-standard.md),
+    [`.mise/README.md`](../../.mise/README.md), [User guide](../../docs/user-guide.md),
+    [Architecture overview](../../docs/architecture/00-overview.md),
+    [From source to artifact](../../docs/architecture/01-source-to-artifact.md),
+    [Artifact contents and metadata](../../docs/architecture/02-artifact-contents-and-metadata.md),
+    [Publication and self-management](../../docs/architecture/03-publication-and-self-management.md),
+    and [Local development](../../docs/how-to/00-local-development.md).
+- **Key decisions:**
+  - Dropped `cur8s.yaml` and `upstream.digest`; release metadata lives in `mise.toml` and
+    `cur8s.io/*` OCI manifest annotations (surfaced in-cluster via `OCIRepository.status.artifact`).
+  - Standardized `v`-prefixed SemVer (`vX.Y.Z`) across Git tags, GitHub Releases, OCI release tags,
+    and `cur8s.io/version` while keeping fixed `dev` and `verify` tags on disposable k3d registries.
+  - Selected `flux push artifact --reproducible` directly from `artifacts/rendered/` rather than an
+    on-disk `artifacts/oci/` layout, after empirically verifying identical digests across branch and
+    detached-tag checkouts and differing file `mtime`s.
+  - Deferred keyless OIDC Cosign signing (`release:sign:oci` and `cosign` pin) to
+    [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md) rather than mixing
+    CI-only signing into this change.
+  - Unified OCI push and verification in `.mise/oci/oci.sh` so writer and verifier share the same
+    annotation/revision contract, and added `auth:check:{git,oci,gh}` dry-run/read-only preflights
+    after hitting a `write:packages` scope failure on GHCR post-`verify:run`.
+- **Verification:** `bash -n`, `shellcheck` (0 warnings), `git diff --check`, relative link checks,
+  local throwaway Git/bare-origin + ephemeral `registry:2` helper tests (confirming identical
+  reproducible digests, immutability refusals, annotation verification, and zero-write `check-auth`),
+  `mise run verify:run`, live `auth:check:{git,gh,oci}`, and live production publication of
+  `v0.1.0` (`5ba00d4`) across `origin`, `oci://ghcr.io/cur8s/gitops:v0.1.0@sha256:ca80bb2f2936997757891fbc96e13a1d7d035810c3cee783edc499600f6b0514`
+  (matching the local k3d `verify:run` digest byte-for-byte), and GitHub Release `v0.1.0` with
+  byte-verified `install.yaml`.
+- **Deferred:** Keyless OIDC Cosign signing (`release:sign:oci`) and `.github/workflows/` CI/release
+  automation remain parked in
+  [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md).

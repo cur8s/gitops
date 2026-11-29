@@ -89,6 +89,13 @@ owner has agreed the topic order for the review rounds.
   [Publication and self-management](../../docs/architecture/03-publication-and-self-management.md),
   drafted the closeout account in [Journal](journal.md), and removed
   `work/todo/5-bump-flux-to-latest-patch/`.
+- 2026-11-28: Hardened reproducible OCI packaging and release publication (`c3e2f22`..`2964c64`)—
+  dropped `cur8s.yaml` and `artifacts/oci/`, derived `COMPONENT_TAG` (`vX.Y.Z`), pinned
+  `oras@1.4.0`, unified OCI push/auth/verification in `.mise/oci/oci.sh`, added `release:cut`,
+  `release:publish:{git,oci,gh}`, and `auth:check:{git,oci,gh}`, updated durable standards and docs,
+  published and verified the first live `v0.1.0` release (`5ba00d4`) across Git, GHCR, and GitHub
+  Releases, drafted the closeout account in [Journal](journal.md), and removed
+  `work/todo/6-harden-release-publication/`.
 
 ---
 

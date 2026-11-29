@@ -7,14 +7,12 @@ summary: "Settle and document the cross-repository lifecycle patterns needed for
 
 **Pick up** when starting the next Cur8s component repository (such as `certificates` / cert-manager), where Helm charts, multi-stage Kustomizations, and consuming a published `gitops` release become concrete.
 
-The mechanical conventions and single-component workflow are settled in this repository (with the
-release-pipeline and `cur8s.yaml` updates tracked in
-[Harden OCI packaging and release publication](../../todo/6-harden-release-publication/plan.md)):
-- Directory layout (`upstream/`, `src/config/`, committed `artifacts/rendered/deploy/`; dropping
-  `cur8s.yaml` and the unused `artifacts/oci/` placeholder): [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).
-- Five mise namespaces (`upstream:`, `build:`, `dev:`, `verify:`, `release:`, including nested
-  `release:publish:{git,oci,gh}` and optional `release:sign:oci`) and standalone `.mise/cluster/`
-  / `.mise/release/` helpers: [Local development](../../../docs/how-to/00-local-development.md), [Mise standard](../../../docs/standards/mise-standard.md), and [Bash script standard](../../../docs/standards/bash-script-standard.md).
+The mechanical conventions and single-component workflow are settled in this repository:
+- Directory layout (`upstream/`, `src/config/`, committed `artifacts/rendered/deploy/flux.yaml`,
+  without `cur8s.yaml` or `artifacts/oci/`): [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).
+- Six mise namespaces (`auth:`, `upstream:`, `build:`, `dev:`, `verify:`, `release:`, including
+  `auth:check:{git,oci,gh}` and `release:publish:{git,oci,gh}`) and standalone `.mise/cluster/`,
+  `.mise/oci/`, and `.mise/release/` helpers: [Local development](../../../docs/how-to/00-local-development.md), [Mise standard](../../../docs/standards/mise-standard.md), and [Bash script standard](../../../docs/standards/bash-script-standard.md).
 - Independent SemVer (`vX.Y.Z` tags across Git, GitHub Releases, OCI, and `cur8s.io/version`) and eight agreed capability package names (`gitops`, `certificates`, `secrets`, `gateway`, `postgres`, `metrics`, `logging`, `grafana`): [Publication and self-management](../../../docs/architecture/03-publication-and-self-management.md#version-identity-and-immutable-publication).
 
 **Remaining cross-repo design work to settle when resuming:**
