@@ -1,14 +1,21 @@
 # Vision
 
 > [!NOTE]
-> Read this document to understand whom the Cur8s Flux package serves, the problem it addresses,
-> and the boundaries that guide its design.
+> Read this document to understand what Cur8s is, whom the Cur8s `gitops` package serves, the
+> problem it addresses, and the boundaries that guide its design.
 
 ## Audience and problem
 
-The Cur8s Flux package serves operators building and maintaining Cur8s cluster definitions. They
-need a GitOps engine whose installation and reconciliation behavior they can understand, reproduce,
-and recover with limited time and attention.
+Cur8s is a curated, opinionated Kubernetes platform for solo builders and small teams who want a
+dependable self-hosted foundation rather than an endlessly customizable internal platform. Each
+platform capability — GitOps, certificates, secrets, gateway, databases, and observability — is
+published independently as a versioned OCI package and assembled onto a Kubernetes cluster by a
+consuming cluster definition repository.
+
+This package (`gitops`, backed by [Flux](https://fluxcd.io)) provides the GitOps reconciliation
+engine for those Kubernetes clusters. It serves operators building and maintaining Cur8s cluster
+definitions, who need an engine whose installation and reconciliation behavior they can understand,
+reproduce, and recover with limited time and attention.
 
 Versioning configuration is only part of that problem. If the cluster renders templates or selects
 versions during reconciliation, the declared inputs can leave important decisions unresolved.
