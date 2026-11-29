@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#MISE description="Verify in-place OCI self-upgrade and bootstrap recovery"
+set -euo pipefail
+# Checks render drift, creates the disposable verify cluster, and runs in-place
+# OCI self-upgrade (from the previous Git release tag or VERIFY_BASELINE_REF)
+# plus Server-Side Apply bootstrap recovery.
+kube_context="$(.mise/cluster/cluster.sh context verify)"
+
+# Refuse to start if a leftover verify cluster exists from an earlier failed run.
+if .mise/cluster/cluster.sh status verify >/dev/null 2>&1; then
+  echo "❌ verify cluster already exists ($kube_context) — inspect it or run 'mise run verify:clean' first" >&2
+  exit 1
+fi
+
+# Drift check: re-fetch upstream and re-render, then fail if upstream/ or
+# artifacts/rendered/ differs from what is committed.
+mise run upstream:fetch
+mise run build:render
+tracked_paths=(artifacts/rendered upstream)
+if [[ -n "$(git status --porcelain -- "${tracked_paths[@]}")" ]]; then
+  git status --short -- "${tracked_paths[@]}"
+  git --no-pager diff -- "${tracked_paths[@]}" | head -n 100 || true
+  echo "❌ fresh render differs from the committed tree — review and commit the re-render" >&2
+  exit 1
+fi
+echo "✅ committed tree matches the render"
+
+# Upgrade and recovery verification: deleted on pass, kept on failure.
+if .mise/cluster/cluster.sh create verify && .mise/cluster/verify-upgrade.sh && flux --context "$kube_context" get all -A; then
+  echo "✅ upgrade and recovery verification passed — deleting the verify cluster"
+  .mise/cluster/cluster.sh delete verify
+else
+  exit_code=$?
+  echo "❌ upgrade and recovery verification failed (exit $exit_code) — verify cluster preserved ($kube_context)"
+  flux --context "$kube_context" get all -A || true
+  echo "  mise exec -- flux --context $kube_context get all -A"
+  echo "  mise exec -- kubectl --context $kube_context -n flux-system get pods"
+  echo "  mise run verify:clean   # when done"
+  exit "$exit_code"
+fi

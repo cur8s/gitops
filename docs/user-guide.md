@@ -183,12 +183,26 @@ Because deployment artifacts are immutable and no controller discovers or select
 automatically, every upgrade is an explicit decision made outside the cluster. Do not use
 `install.yaml` for ordinary upgrades.
 
+#### Rollback policy
+
+Downgrading across Flux versions is unsupported because Kubernetes does not safely downgrade CRD
+schemas or stored API versions. If an upgrade introduces a defect, recover by **rolling forward** to
+a corrected immutable package release (or re-bootstrapping with the declared release's
+`install.yaml` if Flux cannot reconcile itself).
+
 ### Recovery
 
 If the GitOps engine itself becomes unavailable and cannot reconcile itself, repeat the same
 two-step bootstrap sequence using the version already declared in your consuming repository:
 
-1. Reapply the matching version's `install.yaml` with server-side apply (Bootstrap step 1).
+1. Reapply the matching version's `install.yaml` with server-side apply and `--force-conflicts`
+   (`kustomize-controller` owns SSA fields on the controller Deployments and `ResourceQuota` once
+   self-management is active, so recovery must force-take those fields before Flux reclaims them):
+
+   ```sh
+   kubectl apply --server-side --force-conflicts -f \
+     https://github.com/cur8s/gitops/releases/download/v0.1.0/install.yaml
+   ```
 2. Wait for the Flux CRDs to be `Established` and controller Deployments `Available` (Bootstrap
    step 2).
 3. Reapply your consuming repository's self-management manifest (`OCIRepository` and

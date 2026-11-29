@@ -7,7 +7,9 @@ supporting helpers and configuration outside `tasks/` so they are never discover
 - `cluster/`: [`cluster.sh`](cluster/cluster.sh) and [`k3d-config.yaml`](cluster/k3d-config.yaml)
   manage the repository's `dev` and `verify` k3d clusters;
   [`install-component.sh`](cluster/install-component.sh) installs Flux and verifies reconciled OCI
-  digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`.
+  digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`;
+  [`verify-upgrade.sh`](cluster/verify-upgrade.sh) verifies in-place OCI self-upgrades and
+  Server-Side Apply bootstrap recovery on `verify`.
 - `oci/`: [`oci.sh`](oci/oci.sh) pushes `artifacts/rendered/` reproducibly with `cur8s.io/*`
   annotations to local or remote registries, checks push authentication, and inspects/verifies
   published OCI manifests via `oras`.

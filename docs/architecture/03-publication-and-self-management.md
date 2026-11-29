@@ -167,15 +167,26 @@ for investigation.
 Applying the rendered manifest to a live pinned API server and running Flux's preflight and
 readiness checks is the package's Kubernetes compatibility boundary (there is no separate static
 schema validator). Upstream Flux owns the supported Kubernetes version range (`1.34`–`1.36` for
-`v2.9.6`), while `KUBERNETES_VERSION` pins one explicit GA N-1 e2e target within that range. The
-test establishes fresh installation, self-management, and tested-equals-published OCI digest
-identity on that selected runtime; it does not exercise version upgrades, rollback, or recovery from
-a failed GitOps engine.
+`v2.9.6`), while `KUBERNETES_VERSION` pins one explicit GA N-1 e2e target within that range.
+[`verify:run`](../../.mise/tasks/verify/run) establishes fresh installation, self-management, and
+tested-equals-published OCI digest identity on that selected runtime.
+
+[`verify:upgrade`](../../.mise/tasks/verify/upgrade) reuses the same disposable `verify` cluster to
+verify in-place OCI self-upgrades and bootstrap recovery via
+[`.mise/cluster/verify-upgrade.sh`](../../.mise/cluster/verify-upgrade.sh). It extracts the
+baseline `artifacts/rendered/` from the previous Git release tag (or `VERIFY_BASELINE_REF`) with
+`git archive` without modifying the working tree, bootstraps that baseline, establishes
+self-management on local tag `:from`, pushes the current rendered payload as `:to`, switches
+`OCIRepository/gitops` to `:to` and reconciles in place, asserts all three controller Deployments
+converge at `UPSTREAM_TAG` without accidental pruning, and finally reapplies
+`artifacts/rendered/deploy/flux.yaml` via server-side apply (`--force-conflicts`) and reconciles
+again to verify recovery and field-ownership handback.
 
 The verification path checks Flux CRD `Established` status, controller availability during
-bootstrap, source and Kustomization readiness after the handoff, and remote OCI / GitHub Release
-integrity during publication. Package verification does not cover every consuming repository's
-composition or integration with other components.
+bootstrap, source and Kustomization readiness after the handoff, in-place OCI self-upgrade and
+bootstrap recovery, and remote OCI / GitHub Release integrity during publication. Package
+verification does not cover Flux version downgrades (unsupported), historical multi-hop version
+matrices, or every consuming repository's composition or integration with other components.
 
 ## Why independent SemVer
 

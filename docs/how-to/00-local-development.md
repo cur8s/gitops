@@ -134,6 +134,22 @@ mise run verify:clean
 A failed drift check creates no verify cluster. A verify cluster kept from an earlier failure must
 be removed with `verify:clean` before retrying.
 
+To verify in-place OCI self-upgrade and Server-Side Apply bootstrap recovery from the previous Git
+release tag to the current committed render, run:
+
+```sh
+mise run verify:upgrade
+```
+
+`verify:upgrade` runs the same drift check and reuses the disposable `verify` cluster (deleted on
+pass, preserved on failure for `verify:clean`). It extracts the baseline `artifacts/rendered/` from
+the previous `vX.Y.Z` Git release tag with `git archive` (leaving the working tree untouched),
+bootstraps and establishes self-management on local tag `:from`, pushes the current render as `:to`,
+switches `OCIRepository/gitops` to `:to`, asserts all three controller Deployments converge at
+`UPSTREAM_TAG`, and reapplies `artifacts/rendered/deploy/flux.yaml` with server-side apply
+(`--force-conflicts`) and reconciles again to confirm recovery and field-ownership handback. Set
+`VERIFY_BASELINE_REF=<git-ref>` to test against an explicit tag or commit.
+
 ## Update an upstream version or tool pin
 
 After changing `UPSTREAM_VERSION`, `KUBERNETES_VERSION`, or any standalone tool pin in

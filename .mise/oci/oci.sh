@@ -9,9 +9,10 @@
 # exact same manifest digest.
 #
 # Run by dev:update, auth:check:oci, release:status, release:list:oci,
-# release:publish:{oci,gh}, and .mise/cluster/install-component.sh; not a mise task.
+# release:publish:{oci,gh}, .mise/cluster/install-component.sh, and
+# .mise/cluster/verify-upgrade.sh; not a mise task.
 #
-#   .mise/oci/oci.sh push <registry> <tag>
+#   .mise/oci/oci.sh push <registry> <tag> [artifact_dir] [revision]
 #   .mise/oci/oci.sh check-auth
 #   .mise/oci/oci.sh require-absent
 #   .mise/oci/oci.sh verify-published [expected_digest]
@@ -29,11 +30,11 @@ set -euo pipefail
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 push <registry> <tag> | check-auth | require-absent | verify-published [expected_digest] | list-tags" >&2
+  echo "usage: $0 push <registry> <tag> [artifact_dir] [revision] | check-auth | require-absent | verify-published [expected_digest] | list-tags" >&2
   exit 1
 }
 
-if [[ $# -lt 1 || $# -gt 3 ]]; then
+if [[ $# -lt 1 || $# -gt 5 ]]; then
   usage
 fi
 
@@ -312,7 +313,8 @@ resolve_revision() {
 push_artifact() {
   local registry="$1"
   local artifact_tag="$2"
-  local artifact_dir="artifacts/rendered"
+  local artifact_dir="${3:-artifacts/rendered}"
+  local revision="${4:-}"
   if [[ ! -d "$artifact_dir" ]]; then
     echo "❌ $artifact_dir/ not rendered (run 'mise run build:render')" >&2
     exit 1
@@ -321,11 +323,12 @@ push_artifact() {
   configure_registry "$registry"
 
   local artifact_url
-  local revision
   local push_json
   local digest
   artifact_url="oci://${registry}/${COMPONENT_NAME}:${artifact_tag}"
-  revision="$(resolve_revision)"
+  if [[ -z "$revision" ]]; then
+    revision="$(resolve_revision)"
+  fi
 
   echo "📦 $artifact_url ($revision)" >&2
   push_json="$(flux push artifact "$artifact_url" \
@@ -505,10 +508,10 @@ list_tags() {
 
 case "$1" in
   push)
-    if [[ $# -ne 3 ]]; then
+    if [[ $# -lt 3 || $# -gt 5 ]]; then
       usage
     fi
-    push_artifact "$2" "$3"
+    push_artifact "$2" "$3" "${4:-}" "${5:-}"
     ;;
   check-auth)
     if [[ $# -ne 1 ]]; then
