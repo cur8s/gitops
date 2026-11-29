@@ -39,7 +39,7 @@ kubectl --context "$kube_context" -n flux-system \
 # Push the rendered artifact from the host to the cluster's local registry
 # (localhost:<port>) before creating the OCIRepository so Flux finds it immediately.
 registry_host_address="$(.mise/cluster/cluster.sh registry-host-address "$target_cluster")"
-pushed_digest="$(.mise/cluster/push-artifact.sh "$registry_host_address" "$artifact_tag")"
+pushed_digest="$(.mise/oci/oci.sh push "$registry_host_address" "$artifact_tag")"
 
 # Point Flux (inside the cluster) at that same local registry via its in-cluster
 # address (<cluster>-registry:5000), then apply the repo's declarative sync manifests.

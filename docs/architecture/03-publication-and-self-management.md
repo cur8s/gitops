@@ -107,7 +107,7 @@ rejected alternatives and trade-offs behind this model.
 
 Once a production version is published, it must keep identifying the same content. Development
 tags (`dev` and `verify`) live only in disposable local k3d registries via
-[`.mise/cluster/push-artifact.sh`](../../.mise/cluster/push-artifact.sh); production releases always
+[`.mise/oci/oci.sh`](../../.mise/oci/oci.sh); production releases always
 target `CUR8S_REGISTRY` at `COMPONENT_TAG` (`vX.Y.Z`) with preflight immutability checks.
 
 ## Bootstrap before self-management

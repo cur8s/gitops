@@ -5,7 +5,7 @@ set -euo pipefail
 # remote OCI artifact matching this commit, and an absent GitHub Release.
 # Creates the release with install.yaml and verifies the downloaded bytes.
 .mise/release/git.sh require-origin-tag
-remote_digest="$(.mise/release/oci.sh verify-published)"
+remote_digest="$(.mise/oci/oci.sh verify-published)"
 .mise/release/github.sh require-absent
 .mise/release/github.sh publish "$remote_digest"
 .mise/release/github.sh verify-asset

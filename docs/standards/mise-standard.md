@@ -83,7 +83,7 @@ Apply every applicable convention in this section.
   such as `.mise/tasks/<namespace>/<subnamespace>/<action>`) rather than inline `[tasks.*]` tables
   in `mise.toml`.
 - Place supporting helper scripts and configuration outside `.mise/tasks/` (for example under
-  `.mise/cluster/` or `.mise/release/`) so mise never discovers them as tasks.
+  `.mise/cluster/`, `.mise/oci/`, or `.mise/release/`) so mise never discovers them as tasks.
 
 ---
 

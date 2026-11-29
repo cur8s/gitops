@@ -7,12 +7,13 @@ supporting helpers and configuration outside `tasks/` so they are never discover
 - `cluster/`: [`cluster.sh`](cluster/cluster.sh) and [`k3d-config.yaml`](cluster/k3d-config.yaml)
   manage the repository's `dev` and `verify` k3d clusters;
   [`install-component.sh`](cluster/install-component.sh) installs Flux and verifies reconciled OCI
-  digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`; and
-  [`push-artifact.sh`](cluster/push-artifact.sh) pushes `artifacts/rendered/` reproducibly with
-  `cur8s.io/*` annotations to local or remote registries.
-- `release/`: [`git.sh`](release/git.sh), [`oci.sh`](release/oci.sh), and
-  [`github.sh`](release/github.sh) implement preflight, publication, and post-publish verification
-  helpers invoked by the `release:*` tasks.
+  digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`.
+- `oci/`: [`oci.sh`](oci/oci.sh) pushes `artifacts/rendered/` reproducibly with `cur8s.io/*`
+  annotations to local or remote registries and inspects/verifies published OCI manifests via
+  `oras`.
+- `release/`: [`git.sh`](release/git.sh) and [`github.sh`](release/github.sh) implement Git
+  release-tag and GitHub Release preflight, publication, and verification helpers invoked by the
+  `release:*` tasks.
 
 [From source to artifact](../docs/architecture/01-source-to-artifact.md) explains the pipeline;
 [Publication and self-management](../docs/architecture/03-publication-and-self-management.md)
