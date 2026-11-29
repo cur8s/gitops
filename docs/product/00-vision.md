@@ -2,31 +2,33 @@
 
 This project provides an opinionated [Flux](https://fluxcd.io) installation that gives a Kubernetes
 cluster a dependable GitOps engine. Built as the GitOps foundation for Cur8s — a curated Kubernetes
-platform for solo builders and small teams — it works on any standard Kubernetes cluster that
-shares this operating model; it is not a general-purpose Flux distribution.
+platform for solo builders and small teams — it works on any standard Kubernetes cluster, though it
+is not a general-purpose Flux distribution.
 
 The goal is a Kubernetes cluster that is easy to administer — straightforward to install, patch,
 troubleshoot, secure, and reason about — so it can reliably offer the services needed to build
 applications, such as databases, message queues, and security infrastructure, instead of turning
-cluster upkeep into the job itself. A disciplined GitOps engine is the foundation that makes that
-possible: you can inspect what will run before it applies, trust that the same inputs produce the
-same outcome across environments, apply patches only when you choose, and recover without detective
+cluster upkeep into the job itself. This GitOps engine is the foundation that makes that possible:
+you can inspect what will run before it applies, trust that the same inputs produce the same
+outcome across environments, apply patches only when you choose, and recover without detective
 work.
 
-To deliver those outcomes, this project draws a hard line between **decision time** (outside the
-cluster) and **runtime** (inside the cluster): *render once, reconcile forever*. Four choices
-define this approach:
+Four choices define this approach:
 
-- **Pre-rendered intent:** Templates and structural choices are resolved before deployment, so the
-  resulting manifests are fully determined by the published artifact and your declared environment
-  inputs — auditable before anything touches a cluster; see
-  [Pre-rendered manifests](01-pre-rendered-manifests.md).
-- **Minimal by exclusion:** Capabilities that make runtime decisions inside the cluster are
-  deliberately left out, leaving fewer controllers, privileges, and moving parts to secure and
-  understand; see [Constrained Flux installation](02-constrained-flux-installation.md).
-- **Headless, API-only control:** There is no separate UI or workflow layer to learn or maintain;
-  humans, scripts, and AI agents all work through the same declarative Kubernetes API.
-- **Clean bootstrap and self-management:** The engine installs cleanly onto a bare Kubernetes
-  cluster without pre-existing registry credentials, then takes over reconciling its own
-  installation; see [Architecture overview](../architecture/00-overview.md) and
-  [Install and operate](../how-to/01-install-and-operate.md).
+- **Render before deploying:** Build the final manifests before deployment so the published
+  artifact and declared environment inputs determine exactly what runs — auditable before anything
+  touches a cluster ([Pre-rendered manifests](01-pre-rendered-manifests.md)).
+- **Only the controllers you need:** Leave out any capability that generates manifests or updates
+  versions on its own inside the cluster, reducing the controllers, privileges, and moving parts
+  you have to secure and understand
+  ([Constrained Flux installation](02-constrained-flux-installation.md)).
+- **No extra UI, just Kubernetes:** Manage everything through standard Kubernetes resources with no
+  separate UI or workflow tool to learn or maintain, so humans, scripts, and AI agents all use the
+  same interface.
+- **Simple bootstrap and self-management:** Install onto a bare Kubernetes cluster with no
+  pre-existing registry credentials, then let Flux reconcile its own installation
+  ([Architecture overview](../architecture/00-overview.md),
+  [Install and operate](../how-to/01-install-and-operate.md)).
+
+Together, these choices draw a hard line between **decision time** outside the cluster and
+**runtime** inside it: *render once, reconcile forever*.
