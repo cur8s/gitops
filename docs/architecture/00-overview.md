@@ -17,7 +17,8 @@ installation before it reaches a cluster. The rendered installation is committed
 deployment payload, then distributed through an OCI registry.
 
 The package installs the source, kustomize, and notification controllers. Their selected roles and
-the broader APIs they install are defined in [the package's opinion](../product/02-the-opinion.md).
+the broader APIs they install are defined in
+[Constrained Flux installation](../product/02-constrained-flux-installation.md).
 
 | Responsibility | Owner | Implementation |
 | --- | --- | --- |

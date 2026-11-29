@@ -140,7 +140,7 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
 ### 2026-11-26 — Clarify the Notification Receiver contract (Draft)
 
 - **Accomplishments:** Resolved the Notification Controller `Receiver` contract and updated
-  [The package's opinion](../../docs/product/02-the-opinion.md),
+  [Constrained Flux installation](../../docs/product/02-constrained-flux-installation.md),
   [Product README](../../docs/product/README.md), [Documentation strategy](../../docs/README.md),
   and [User guide](../../docs/user-guide.md) (commit `62b51b4`).
 - **Key decisions:**

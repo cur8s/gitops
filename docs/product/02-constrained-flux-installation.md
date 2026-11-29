@@ -1,4 +1,4 @@
-# The package's opinion
+# Constrained Flux installation
 
 > [!NOTE]
 > Read this document to understand which Flux capabilities the package installs, how Cur8s

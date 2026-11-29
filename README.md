@@ -22,7 +22,7 @@ templates resolved at runtime.
 
 1. [Vision](docs/product/00-vision.md): why the package exists and what it deliberately excludes.
 2. [Pre-rendered manifests](docs/product/01-pre-rendered-manifests.md): which decisions resolve before deployment and what reconciliation may compose.
-3. [The package's opinion](docs/product/02-the-opinion.md): installed controllers, source recommendations, and capability boundaries.
+3. [Constrained Flux installation](docs/product/02-constrained-flux-installation.md): installed controllers, source recommendations, and capability boundaries.
 4. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
 5. [Architecture overview](docs/architecture/00-overview.md): package ownership, bootstrap, and self-management.
 6. [From source to artifact](docs/architecture/01-source-to-artifact.md): captured inputs, authored configuration, disposable output, and regeneration checks.

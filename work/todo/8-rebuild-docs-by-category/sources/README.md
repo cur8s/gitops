@@ -13,7 +13,7 @@ architecture is superseded by the one-component-per-repository direction.
 The `flux/` files are preserved copies. The accepted
 [product vision](../../../../docs/product/00-vision.md) replaces the original flat vision document.
 The accepted [rendering philosophy](../../../../docs/product/01-pre-rendered-manifests.md) and
-[package opinion](../../../../docs/product/02-the-opinion.md) now own the corresponding user-guide
+[Constrained Flux installation](../../../../docs/product/02-constrained-flux-installation.md) now own the corresponding user-guide
 subjects. The live user guide retains installation and operation. The accepted
 [architecture overview](../../../../docs/architecture/00-overview.md) owns the package boundary,
 and [From source to artifact](../../../../docs/architecture/01-source-to-artifact.md) owns capture,
