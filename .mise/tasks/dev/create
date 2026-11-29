@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Render and create the dev cluster with Flux"
+#MISE description="Render, create dev cluster and registry, and install Flux"
 #MISE depends=["build:render"]
 set -euo pipefail
 # Fails if the dev cluster already exists; use dev:update to iterate on a running one.
