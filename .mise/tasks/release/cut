@@ -10,8 +10,17 @@ mise run verify:run
 if [[ -n "$(git status --porcelain -- mise.toml)" ]]; then
   git add mise.toml
   git commit -m "chore(release): ${COMPONENT_TAG}"
+  commit_step="Committed mise.toml version bump (chore(release): ${COMPONENT_TAG})"
+else
+  commit_step="Skipped commit (mise.toml was already committed)"
 fi
 
 git tag -a "$COMPONENT_TAG" -m "Release ${COMPONENT_NAME} ${COMPONENT_TAG}"
-echo "✅ cut local release ${COMPONENT_TAG} at $(git rev-parse --short HEAD)"
-echo "   next: mise run release:publish:git"
+release_sha="$(git rev-parse --short HEAD)"
+
+echo "✅ Cut local release ${COMPONENT_TAG} at ${release_sha} (nothing pushed to origin)"
+echo "   1. Validated SemVer (${COMPONENT_VERSION}), tag absence (local and origin), and working tree"
+echo "   2. Verified render drift and end-to-end cluster self-management (verify:run)"
+echo "   3. ${commit_step}"
+echo "   4. Created local annotated Git tag ${COMPONENT_TAG} at ${release_sha}"
+echo "   Next: mise run release:publish:git"
