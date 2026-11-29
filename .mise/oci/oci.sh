@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Own the OCI artifact contract for this component: reproducible packaging/push,
-# immutability preflight, and post-publish verification.
+# push-auth preflight, immutability preflight, and post-publish verification.
 #
 # Cur8s verifies a release against a disposable local k3d registry and then
 # publishes it separately to CUR8S_REGISTRY. Keeping push and verification in
@@ -8,10 +8,11 @@
 # place so the writer and verifier stay in sync and both pushes produce the
 # exact same manifest digest.
 #
-# Run by dev:update, release:publish:{oci,gh}, and .mise/cluster/install-component.sh;
-# not a mise task.
+# Run by dev:update, auth:check:oci, release:publish:{oci,gh}, and
+# .mise/cluster/install-component.sh; not a mise task.
 #
 #   .mise/oci/oci.sh push <registry> <tag>
+#   .mise/oci/oci.sh check-auth
 #   .mise/oci/oci.sh require-absent
 #   .mise/oci/oci.sh verify-published [expected_digest]
 #
@@ -26,7 +27,7 @@ set -euo pipefail
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 push <registry> <tag> | require-absent | verify-published [expected_digest]" >&2
+  echo "usage: $0 push <registry> <tag> | check-auth | require-absent | verify-published [expected_digest]" >&2
   exit 1
 }
 
@@ -34,11 +35,16 @@ if [[ $# -lt 1 || $# -gt 3 ]]; then
   usage
 fi
 
-tmp_docker_config=""
+tmp_dirs=()
 oras_flags=()
 cleanup() {
-  if [[ -n "$tmp_docker_config" ]]; then
-    rm -rf "$tmp_docker_config"
+  local dir
+  if [[ ${#tmp_dirs[@]} -gt 0 ]]; then
+    for dir in "${tmp_dirs[@]}"; do
+      if [[ -n "$dir" ]]; then
+        rm -rf "$dir"
+      fi
+    done
   fi
 }
 trap cleanup EXIT
@@ -53,10 +59,214 @@ configure_registry() {
   local registry="$1"
   if [[ "$registry" == localhost:* || "$registry" == 127.0.0.1:* ]]; then
     oras_flags=(--plain-http)
+    local tmp_docker_config
     tmp_docker_config="$(mktemp -d)"
+    tmp_dirs+=("$tmp_docker_config")
     export DOCKER_CONFIG="$tmp_docker_config"
     echo '{"auths":{}}' > "$tmp_docker_config/config.json"
   fi
+}
+
+# Read Basic auth credentials for a registry host from the active Docker config,
+# supporting credHelpers, credsStore (e.g. Docker Desktop / macOS Keychain), and
+# inline auths (typical in CI). Prints base64("username:secret") on stdout so
+# callers can pass it to curl over stdin without exposing secrets in process args.
+read_docker_basic_auth() {
+  local registry_host="$1"
+  local docker_config_dir="${DOCKER_CONFIG:-${HOME}/.docker}"
+  local config_file="${docker_config_dir}/config.json"
+
+  if [[ ! -f "$config_file" ]]; then
+    return 1
+  fi
+
+  local helper
+  helper="$(jq -r --arg host "$registry_host" \
+    '.credHelpers[$host] // .credHelpers["https://" + $host] // .credsStore // empty' \
+    "$config_file")"
+
+  if [[ -n "$helper" ]]; then
+    local helper_bin="docker-credential-${helper}"
+    if ! command -v "$helper_bin" >/dev/null 2>&1; then
+      echo "❌ Docker credential helper '${helper_bin}' not found on PATH" >&2
+      return 1
+    fi
+    local cred_json
+    if ! cred_json="$(printf '%s\n' "$registry_host" | "$helper_bin" get 2>/dev/null)"; then
+      return 1
+    fi
+    local username
+    local secret
+    username="$(jq -r '.Username // empty' <<<"$cred_json")"
+    secret="$(jq -r '.Secret // empty' <<<"$cred_json")"
+    if [[ -z "$username" || -z "$secret" ]]; then
+      return 1
+    fi
+    echo "   Docker auth: ${helper_bin} (user: ${username})" >&2
+    printf '%s:%s' "$username" "$secret" | openssl base64 -A
+    return 0
+  fi
+
+  local inline_auth
+  inline_auth="$(jq -r --arg host "$registry_host" \
+    '.auths[$host].auth // .auths["https://" + $host].auth // empty' \
+    "$config_file")"
+  if [[ -n "$inline_auth" ]]; then
+    local decoded_user
+    decoded_user="$(printf '%s' "$inline_auth" | openssl base64 -d -A 2>/dev/null | cut -d: -f1 || true)"
+    echo "   Docker auth: ${config_file} (user: ${decoded_user:-unknown})" >&2
+    printf '%s' "$inline_auth"
+    return 0
+  fi
+
+  return 1
+}
+
+# Verify that the caller has push permission to CUR8S_REGISTRY/COMPONENT_NAME
+# before running expensive cluster verification in release:publish:oci.
+#
+# Reading/checking tags (oras resolve) succeeds on public repos even when a
+# token lacks write:packages, so we probe push permission using the standard
+# OCI Distribution v2 upload initiation endpoint (0 bytes) and immediately
+# DELETE the empty upload session on 202 Accepted. No blob, manifest, or tag is
+# committed to the registry.
+check_auth() {
+  local registry_host="${CUR8S_REGISTRY%%/*}"
+  local repo_path
+  if [[ "$CUR8S_REGISTRY" == */* ]]; then
+    repo_path="${CUR8S_REGISTRY#*/}/${COMPONENT_NAME}"
+  else
+    repo_path="${COMPONENT_NAME}"
+  fi
+
+  local scheme="https"
+  if [[ "$CUR8S_REGISTRY" == localhost:* || "$CUR8S_REGISTRY" == 127.0.0.1:* ]]; then
+    scheme="http"
+  fi
+
+  echo "🔎 Checking OCI push auth (dry-run — no artifact or tag pushed)" >&2
+  echo "   Registry:    ${registry_host}" >&2
+  echo "   Repository:  ${CUR8S_REGISTRY}/${COMPONENT_NAME}" >&2
+
+  local probe_dir
+  probe_dir="$(mktemp -d)"
+  tmp_dirs+=("$probe_dir")
+
+  local upload_url="${scheme}://${registry_host}/v2/${repo_path}/blobs/uploads/"
+  local auth_header=""
+
+  if [[ "$scheme" == "http" ]]; then
+    echo "   Docker auth: anonymous (local plain HTTP)" >&2
+  else
+    local basic_auth
+    if ! basic_auth="$(read_docker_basic_auth "$registry_host")"; then
+      echo "   Docker auth: none found" >&2
+      echo "❌ Not logged in to ${registry_host}" >&2
+      if [[ "$registry_host" == "ghcr.io" ]]; then
+        echo "   Log in with a token that has write:packages scope:" >&2
+        echo "   gh auth refresh -h github.com -s write:packages" >&2
+        echo "   gh auth token | docker login ghcr.io -u \"\$(gh api user -q .login)\" --password-stdin" >&2
+      else
+        echo "   Run: docker login ${registry_host}" >&2
+      fi
+      exit 1
+    fi
+
+    # Discover the registry's Bearer token endpoint via the standard /v2/ challenge.
+    local v2_headers="${probe_dir}/v2.headers"
+    local v2_status
+    v2_status="$(curl -sS -D "$v2_headers" -o /dev/null -w '%{http_code}' "${scheme}://${registry_host}/v2/")"
+
+    if [[ "$v2_status" == "401" ]]; then
+      local challenge
+      challenge="$(grep -i '^www-authenticate:' "$v2_headers" | tr -d '\r' | head -n 1 || true)"
+      if [[ "$challenge" =~ [Bb]earer ]]; then
+        local realm=""
+        local service=""
+        if [[ "$challenge" =~ realm=\"([^\"]+)\" ]]; then
+          realm="${BASH_REMATCH[1]}"
+        fi
+        if [[ "$challenge" =~ service=\"([^\"]+)\" ]]; then
+          service="${BASH_REMATCH[1]}"
+        fi
+        if [[ -z "$realm" ]]; then
+          echo "❌ could not parse Bearer realm from ${registry_host}/v2/ challenge" >&2
+          exit 1
+        fi
+
+        local token_url="${realm}?scope=repository:${repo_path}:pull,push"
+        if [[ -n "$service" ]]; then
+          token_url="${realm}?service=${service}&scope=repository:${repo_path}:pull,push"
+        fi
+
+        local token_body="${probe_dir}/token.json"
+        local token_status
+        token_status="$(printf 'header = "Authorization: Basic %s"\n' "$basic_auth" \
+          | curl -sS -K - -o "$token_body" -w '%{http_code}' "$token_url")"
+        if [[ "$token_status" != "200" ]]; then
+          local token_err
+          token_err="$(jq -r '.errors[0].message // empty' "$token_body" 2>/dev/null || true)"
+          echo "❌ ${registry_host} rejected push token request (HTTP ${token_status}${token_err:+: $token_err})" >&2
+          exit 1
+        fi
+
+        local bearer_token
+        bearer_token="$(jq -r '.token // .access_token // empty' "$token_body")"
+        if [[ -z "$bearer_token" ]]; then
+          echo "❌ ${registry_host} token response did not include a token" >&2
+          exit 1
+        fi
+        auth_header="Authorization: Bearer ${bearer_token}"
+      else
+        auth_header="Authorization: Basic ${basic_auth}"
+      fi
+    elif [[ "$v2_status" != "200" ]]; then
+      echo "❌ unexpected HTTP ${v2_status} from ${scheme}://${registry_host}/v2/" >&2
+      exit 1
+    fi
+  fi
+
+  # Initiate an empty blob upload session (0 bytes) to confirm push scope, then
+  # immediately cancel the upload session on 202 Accepted.
+  local post_headers="${probe_dir}/post.headers"
+  local post_body="${probe_dir}/post.body"
+  local post_status
+  if [[ -n "$auth_header" ]]; then
+    post_status="$(printf 'header = "%s"\n' "$auth_header" \
+      | curl -sS -K - -X POST -H 'Content-Length: 0' \
+        -D "$post_headers" -o "$post_body" -w '%{http_code}' "$upload_url")"
+  else
+    post_status="$(curl -sS -X POST -H 'Content-Length: 0' \
+      -D "$post_headers" -o "$post_body" -w '%{http_code}' "$upload_url")"
+  fi
+
+  if [[ "$post_status" == "202" ]]; then
+    local location
+    location="$(grep -i '^location:' "$post_headers" | tr -d '\r' | head -n 1 | sed 's/^[^:]*:[[:space:]]*//' || true)"
+    if [[ -n "$location" ]]; then
+      local cancel_url="$location"
+      if [[ "$cancel_url" == /* ]]; then
+        cancel_url="${scheme}://${registry_host}${cancel_url}"
+      fi
+      if [[ -n "$auth_header" ]]; then
+        printf 'header = "%s"\n' "$auth_header" | curl -sS -K - -X DELETE -o /dev/null "$cancel_url" || true
+      else
+        curl -sS -X DELETE -o /dev/null "$cancel_url" || true
+      fi
+    fi
+    echo "✅ Push authentication verified for ${CUR8S_REGISTRY}/${COMPONENT_NAME} (dry-run — nothing written)" >&2
+    return 0
+  fi
+
+  local err_msg
+  err_msg="$(jq -r '.errors[0].message // empty' "$post_body" 2>/dev/null || true)"
+  echo "❌ Push permission denied (HTTP ${post_status}${err_msg:+: $err_msg})" >&2
+  if [[ "$registry_host" == "ghcr.io" ]]; then
+    echo "   Your ghcr.io token needs the write:packages scope:" >&2
+    echo "   gh auth refresh -h github.com -s write:packages" >&2
+    echo "   gh auth token | docker login ghcr.io -u \"\$(gh api user -q .login)\" --password-stdin" >&2
+  fi
+  exit 1
 }
 
 # An OCI manifest digest hashes its annotations, including the Git revision.
@@ -229,6 +439,12 @@ case "$1" in
       usage
     fi
     push_artifact "$2" "$3"
+    ;;
+  check-auth)
+    if [[ $# -ne 1 ]]; then
+      usage
+    fi
+    check_auth
     ;;
   require-absent)
     if [[ $# -ne 1 ]]; then

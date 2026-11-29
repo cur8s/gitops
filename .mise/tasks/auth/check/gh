@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Verify GitHub Release authentication and repo access"
+set -euo pipefail
+# Verifies read-only that gh is authenticated with write permission on the
+# target repository before running release:publish:gh.
+.mise/release/github.sh check-auth

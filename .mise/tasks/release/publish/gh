@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="Create the GitHub Release with the verified install.yaml"
 set -euo pipefail
-# Requires a clean checkout of tag COMPONENT_TAG matching origin, a verified
-# remote OCI artifact matching this commit, and an absent GitHub Release.
-# Creates the release with install.yaml and verifies the downloaded bytes.
+# Requires a clean checkout of tag COMPONENT_TAG matching origin, valid GitHub
+# Release authentication, a verified remote OCI artifact matching this commit,
+# and an absent GitHub Release. Creates the release with install.yaml and
+# verifies the downloaded bytes.
 .mise/release/git.sh require-origin-tag
+.mise/release/github.sh check-auth
 remote_digest="$(.mise/oci/oci.sh verify-published)"
 .mise/release/github.sh require-absent
 .mise/release/github.sh publish "$remote_digest"

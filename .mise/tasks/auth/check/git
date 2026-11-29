@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Verify push authentication to the Git origin remote"
+set -euo pipefail
+# Probes write authentication to origin via git push --dry-run without creating
+# or modifying any remote ref.
+.mise/release/git.sh check-auth

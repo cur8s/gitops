@@ -34,19 +34,23 @@ verifying the preceding step's remote state:
    e2e verification (`mise run verify:run`), and—only on pass—commits `mise.toml` (when modified, as
    `chore(release): vX.Y.Z`) and creates the local annotated Git tag `vX.Y.Z` without pushing.
 2. **[`release:publish:git`](../../.mise/tasks/release/publish/git):** Requires a clean working tree
-   with local tag `vX.Y.Z` at `HEAD` and absent on `origin`, then pushes the release branch and tag
-   atomically (`git push --atomic origin <branch> refs/tags/vX.Y.Z`; if detached, confirms `HEAD` is
-   already reachable on `origin` before pushing the tag).
+   with local tag `vX.Y.Z` at `HEAD` and absent on `origin`, checks Git push authentication (also
+   runnable standalone via [`auth:check:git`](../../.mise/tasks/auth/check/git)), and pushes the
+   release branch and tag atomically (`git push --atomic origin <branch> refs/tags/vX.Y.Z`; if
+   detached, confirms `HEAD` is already reachable on `origin` before pushing the tag).
 3. **[`release:publish:oci`](../../.mise/tasks/release/publish/oci):** Runs from a clean checkout of
-   `vX.Y.Z` matching `origin`, refuses if `ghcr.io/cur8s/gitops:vX.Y.Z` already exists, runs
-   `verify:run` (asserting Flux reconciled the exact pushed digest and recording `tested_digest`),
-   pushes `ghcr.io/cur8s/gitops:vX.Y.Z`, asserts `pushed_digest == tested_digest`, and verifies the
-   remote digest and all `cur8s.io/*` + `org.opencontainers.image.*` annotations via `oras`.
+   `vX.Y.Z` matching `origin`, checks push authentication (also runnable standalone via
+   [`auth:check:oci`](../../.mise/tasks/auth/check/oci)), refuses if
+   `ghcr.io/cur8s/gitops:vX.Y.Z` already exists, runs `verify:run` (asserting Flux reconciled the
+   exact pushed digest and recording `tested_digest`), pushes `ghcr.io/cur8s/gitops:vX.Y.Z`, asserts
+   `pushed_digest == tested_digest`, and verifies the remote digest and all `cur8s.io/*` +
+   `org.opencontainers.image.*` annotations via `oras`.
 4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Runs from a clean checkout of
-   `vX.Y.Z` matching `origin`, verifies GHCR `:vX.Y.Z` already exists for `vX.Y.Z@sha1:<HEAD>` with
-   matching annotations, refuses if GitHub Release `vX.Y.Z` already exists, creates the release with
-   `install.yaml` and verified OCI digest + `install.yaml` SHA-256 in the notes, and verifies the
-   downloaded `install.yaml` byte-for-byte.
+   `vX.Y.Z` matching `origin`, checks GitHub Release authentication (also runnable standalone via
+   [`auth:check:gh`](../../.mise/tasks/auth/check/gh)), verifies GHCR `:vX.Y.Z` already
+   exists for `vX.Y.Z@sha1:<HEAD>` with matching annotations, refuses if GitHub Release `vX.Y.Z`
+   already exists, creates the release with `install.yaml` and verified OCI digest + `install.yaml`
+   SHA-256 in the notes, and verifies the downloaded `install.yaml` byte-for-byte.
 
 Cryptographic signing and provenance attestations are not yet implemented; annotations describe
 origin and identity rather than cryptographic signatures.

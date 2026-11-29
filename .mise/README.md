@@ -9,8 +9,8 @@ supporting helpers and configuration outside `tasks/` so they are never discover
   [`install-component.sh`](cluster/install-component.sh) installs Flux and verifies reconciled OCI
   digests using `FLUX_BOOTSTRAP_MANIFEST` and `FLUX_SYNC_PATH`.
 - `oci/`: [`oci.sh`](oci/oci.sh) pushes `artifacts/rendered/` reproducibly with `cur8s.io/*`
-  annotations to local or remote registries and inspects/verifies published OCI manifests via
-  `oras`.
+  annotations to local or remote registries, checks push authentication, and inspects/verifies
+  published OCI manifests via `oras`.
 - `release/`: [`git.sh`](release/git.sh) and [`github.sh`](release/github.sh) implement Git
   release-tag and GitHub Release preflight, publication, and verification helpers invoked by the
   `release:*` tasks.

@@ -6,15 +6,15 @@
 # publishes it to origin, and release:publish:{oci,gh} refuse to write to any
 # downstream channel unless clean HEAD matches that exact tag on origin.
 #
-# Run by release:cut and release:publish:{git,oci,gh}; not a mise task.
+# Run by auth:check:git, release:cut, and release:publish:{git,oci,gh}; not a mise task.
 #
-#   .mise/release/git.sh validate-semver|require-cut-ready|require-local-tag|require-origin-tag|push-tag
+#   .mise/release/git.sh validate-semver|check-auth|require-cut-ready|require-local-tag|require-origin-tag|push-tag
 set -euo pipefail
 : "${COMPONENT_VERSION:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_TAG:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 validate-semver|require-cut-ready|require-local-tag|require-origin-tag|push-tag" >&2
+  echo "usage: $0 validate-semver|check-auth|require-cut-ready|require-local-tag|require-origin-tag|push-tag" >&2
   exit 1
 }
 
@@ -52,6 +52,51 @@ require_origin_remote() {
     echo "❌ Git remote 'origin' is not configured" >&2
     exit 1
   fi
+}
+
+# Verify push (write) authentication to origin without creating or modifying
+# any remote ref. Reading via git ls-remote succeeds anonymously on public
+# repositories, so we probe git-receive-pack using git push --dry-run against a
+# throwaway ref name with interactive prompts disabled.
+check_auth() {
+  require_origin_remote
+
+  local remote_url
+  local transport="local"
+  remote_url="$(git remote get-url origin)"
+  if [[ "$remote_url" == https://* || "$remote_url" == http://* ]]; then
+    transport="HTTPS"
+  elif [[ "$remote_url" == ssh://* || "$remote_url" == git@* || "$remote_url" == *:* ]]; then
+    transport="SSH"
+  fi
+
+  echo "🔎 Checking Git push auth (dry-run — nothing pushed)" >&2
+  echo "   Remote:    origin" >&2
+  echo "   URL:       ${remote_url}" >&2
+  echo "   Transport: ${transport}" >&2
+
+  local output
+  local status=0
+  if [[ "$transport" == "SSH" && -z "${GIT_SSH_COMMAND:-}" ]]; then
+    output="$(GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" \
+      git push --dry-run origin "HEAD:refs/heads/__cur8s-auth-check__" 2>&1)" || status=$?
+  else
+    output="$(GIT_TERMINAL_PROMPT=0 \
+      git push --dry-run origin "HEAD:refs/heads/__cur8s-auth-check__" 2>&1)" || status=$?
+  fi
+
+  if [[ "$status" -ne 0 ]]; then
+    echo "❌ Git push authentication failed for origin" >&2
+    echo "   ${output}" >&2
+    if [[ "$transport" == "HTTPS" ]]; then
+      echo "   Ensure your Git credential helper is configured (for example: gh auth setup-git)" >&2
+    elif [[ "$transport" == "SSH" ]]; then
+      echo "   Ensure your SSH key is loaded (ssh-add -l) and authorized on the remote" >&2
+    fi
+    exit 1
+  fi
+
+  echo "✅ Git push authentication verified for origin (dry-run — no refs changed)" >&2
 }
 
 # Resolve COMPONENT_TAG on origin to its underlying commit SHA (empty if absent).
@@ -227,6 +272,7 @@ push_tag() {
 
 case "$1" in
   validate-semver) validate_semver ;;
+  check-auth) check_auth ;;
   require-cut-ready) require_cut_ready ;;
   require-local-tag) require_local_tag ;;
   require-origin-tag) require_origin_tag ;;

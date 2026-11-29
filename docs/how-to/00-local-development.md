@@ -206,21 +206,23 @@ explicitly authorized sequence described in
    mise run release:cut
    ```
 
-3. Push the release commit and tag atomically to `origin`:
+3. Push the release commit and tag atomically to `origin` (you can pre-check Git push auth anytime
+   with `mise run auth:check:git`):
 
    ```sh
    mise run release:publish:git
    ```
 
-4. Publish and verify the reproducible OCI artifact in `CUR8S_REGISTRY` (requires registry login,
-   for example `docker login ghcr.io`):
+4. Publish and verify the reproducible OCI artifact in `CUR8S_REGISTRY` (requires registry login
+   with `write:packages` scope; you can pre-check credentials anytime with
+   `mise run auth:check:oci`):
 
    ```sh
    mise run release:publish:oci
    ```
 
 5. Create the GitHub Release with `install.yaml` and verify the downloaded asset (requires `gh`
-   authenticated for the repository):
+   authenticated with write access; you can pre-check anytime with `mise run auth:check:gh`):
 
    ```sh
    mise run release:publish:gh

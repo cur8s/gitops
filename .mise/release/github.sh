@@ -9,8 +9,9 @@
 # GitHub Release notes record the already-verified OCI manifest digest so
 # operators can pin both channels to the same release.
 #
-# Run by release:publish:gh; not a mise task.
+# Run by auth:check:gh and release:publish:gh; not a mise task.
 #
+#   .mise/release/github.sh check-auth
 #   .mise/release/github.sh require-absent
 #   .mise/release/github.sh publish <oci_digest>
 #   .mise/release/github.sh verify-asset
@@ -25,7 +26,7 @@ set -euo pipefail
 : "${FLUX_BOOTSTRAP_MANIFEST:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 require-absent | publish <oci_digest> | verify-asset" >&2
+  echo "usage: $0 check-auth | require-absent | publish <oci_digest> | verify-asset" >&2
   exit 1
 }
 
@@ -58,6 +59,63 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+
+# Verify that gh is authenticated and has write permission to create releases on
+# repo_slug before attempting any publication steps. Queries repository metadata
+# read-only so no draft or release is created, and checks both repository push
+# permission and OAuth scopes (when using a classic PAT or gh OAuth token).
+check_auth() {
+  echo "🔎 Checking GitHub Release auth (read-only — no release created)" >&2
+  echo "   Repository: ${repo_slug}" >&2
+
+  if ! gh auth status -h github.com >/dev/null 2>&1; then
+    echo "   gh auth:    not logged in" >&2
+    echo "❌ Not logged in to GitHub (gh)" >&2
+    echo "   Run: gh auth login" >&2
+    exit 1
+  fi
+
+  local login
+  if login="$(gh api user -q .login 2>/dev/null)" && [[ -n "$login" ]]; then
+    echo "   gh auth:    user ${login}" >&2
+  elif [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    echo "   gh auth:    GITHUB_TOKEN (GitHub Actions)" >&2
+  else
+    echo "   gh auth:    token" >&2
+  fi
+
+  local response
+  local status=0
+  response="$(gh api -i "repos/${repo_slug}" 2>&1)" || status=$?
+  if [[ "$status" -ne 0 ]]; then
+    echo "❌ Failed to query ${repo_slug} via gh: ${response}" >&2
+    exit 1
+  fi
+
+  local scopes
+  scopes="$(awk '/^\r?$/{exit} tolower($0) ~ /^x-oauth-scopes:/{sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit}' <<<"$response")"
+  if [[ -n "$scopes" ]]; then
+    echo "   Scopes:     ${scopes}" >&2
+  fi
+
+  local body
+  body="$(awk 'found{print} /^\r?$/{found=1}' <<<"$response")"
+  local can_push
+  can_push="$(jq -r '.permissions.push // false' <<<"$body")"
+  if [[ "$can_push" != "true" ]]; then
+    echo "❌ Authenticated GitHub account lacks write permission on ${repo_slug}" >&2
+    echo "   Ensure your account/token has push (contents: write) access to ${repo_slug}" >&2
+    exit 1
+  fi
+
+  if [[ -n "$scopes" ]] && ! grep -Eq '(^|,[[:space:]]*)(repo|public_repo)($|,)' <<<"$scopes"; then
+    echo "❌ GitHub token lacks 'repo' or 'public_repo' scope needed to create releases" >&2
+    echo "   Run: gh auth refresh -h github.com -s repo" >&2
+    exit 1
+  fi
+
+  echo "✅ GitHub Release authentication verified for ${repo_slug} (read-only — nothing created)" >&2
+}
 
 # Enforce release immutability before writing anything: once GitHub Release
 # COMPONENT_TAG exists, never overwrite or edit it. Require an explicit 404 /
@@ -149,6 +207,12 @@ verify_asset() {
 }
 
 case "$1" in
+  check-auth)
+    if [[ $# -ne 1 ]]; then
+      usage
+    fi
+    check_auth
+    ;;
   require-absent)
     if [[ $# -ne 1 ]]; then
       usage

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="Verify and publish the OCI artifact to the remote registry"
 set -euo pipefail
-# Requires a clean checkout of tag COMPONENT_TAG matching origin and an absent
-# remote OCI tag. Runs verify:run to capture the tested digest, pushes the
-# reproducible OCI artifact, and verifies remote digest and annotations via oras.
+# Requires a clean checkout of tag COMPONENT_TAG matching origin, valid push
+# authentication, and an absent remote OCI tag. Runs verify:run to capture the
+# tested digest, pushes the reproducible OCI artifact, and verifies remote
+# digest and annotations via oras.
 .mise/release/git.sh require-origin-tag
+.mise/oci/oci.sh check-auth
 .mise/oci/oci.sh require-absent
 
 tested_digest_file="$(mktemp)"
