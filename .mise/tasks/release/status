@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Show release history across Git, OCI, and GitHub Releases"
+set -euo pipefail
+# Read-only overview of the configured package version and all releases
+# published across Git tags, CUR8S_REGISTRY, and GitHub Releases.
+head_sha="$(git rev-parse --short HEAD)"
+echo "Package: ${COMPONENT_NAME} ${COMPONENT_TAG} (upstream ${UPSTREAM_TAG}, HEAD ${head_sha})"
+echo ""
+.mise/release/git.sh list-tags
+echo ""
+.mise/oci/oci.sh list-tags
+echo ""
+.mise/release/github.sh list-releases

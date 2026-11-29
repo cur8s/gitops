@@ -9,12 +9,14 @@
 # GitHub Release notes record the already-verified OCI manifest digest so
 # operators can pin both channels to the same release.
 #
-# Run by auth:check:gh and release:publish:gh; not a mise task.
+# Run by auth:check:gh, release:status, release:list:gh, and release:publish:gh;
+# not a mise task.
 #
 #   .mise/release/github.sh check-auth
 #   .mise/release/github.sh require-absent
 #   .mise/release/github.sh publish <oci_digest>
 #   .mise/release/github.sh verify-asset
+#   .mise/release/github.sh list-releases
 set -euo pipefail
 : "${CUR8S_REGISTRY:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
@@ -26,7 +28,7 @@ set -euo pipefail
 : "${FLUX_BOOTSTRAP_MANIFEST:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 check-auth | require-absent | publish <oci_digest> | verify-asset" >&2
+  echo "usage: $0 check-auth | require-absent | publish <oci_digest> | verify-asset | list-releases" >&2
   exit 1
 }
 
@@ -206,6 +208,43 @@ verify_asset() {
   echo "✅ verified GitHub Release ${COMPONENT_TAG} install.yaml matches ${FLUX_BOOTSTRAP_MANIFEST} (sha256:${install_sha256})"
 }
 
+# List published GitHub Releases and their attached assets for repo_slug in a
+# single read-only API call.
+list_releases() {
+  echo "GitHub Releases (${repo_slug})"
+
+  if ! gh auth status -h github.com >/dev/null 2>&1; then
+    echo "❌ Not logged in to GitHub (gh) — run 'gh auth login'" >&2
+    exit 1
+  fi
+
+  local releases_json
+  releases_json="$(gh api "repos/${repo_slug}/releases?per_page=30")"
+
+  local rows
+  rows="$(jq -r '
+    if length == 0 then
+      empty
+    else
+      "TAG\tSTATE\tPUBLISHED\tASSETS\tTITLE",
+      (.[]
+        | (if .draft then "draft" elif .prerelease then "prerelease" else "published" end) as $state
+        | ((.published_at // .created_at // "-") | split("T")[0]) as $date
+        | (if (.assets | length) > 0 then ([.assets[].name] | join(",")) else "(none)" end) as $assets
+        | (if (.name // "") != "" then .name else "-" end) as $title
+        | "\(.tag_name)\t\($state)\t\($date)\t\($assets)\t\($title)"
+      )
+    end
+  ' <<<"$releases_json")"
+
+  if [[ -z "$rows" ]]; then
+    echo "  (none)"
+    return 0
+  fi
+
+  printf '%s\n' "$rows" | column -t -s $'\t' | sed 's/^/  /'
+}
+
 case "$1" in
   check-auth)
     if [[ $# -ne 1 ]]; then
@@ -230,6 +269,12 @@ case "$1" in
       usage
     fi
     verify_asset
+    ;;
+  list-releases)
+    if [[ $# -ne 1 ]]; then
+      usage
+    fi
+    list_releases
     ;;
   *) usage ;;
 esac

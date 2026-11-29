@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="List published GitHub Releases and assets"
+set -euo pipefail
+# Read-only listing of published GitHub Releases, dates, and attached assets
+# for the component repository.
+.mise/release/github.sh list-releases

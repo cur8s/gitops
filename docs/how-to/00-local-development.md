@@ -230,3 +230,12 @@ explicitly authorized sequence described in
 
 If any remote step fails before writing, fix the cause and re-run that single task; never retag or
 overwrite an already-published version.
+
+To inspect release history across all three channels without opening GitHub, run:
+
+```sh
+mise run release:status
+```
+
+You can also inspect an individual channel with `mise run release:list:git`,
+`mise run release:list:oci`, or `mise run release:list:gh`.

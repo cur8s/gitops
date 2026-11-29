@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="List published OCI artifacts in the remote registry"
+set -euo pipefail
+# Read-only SemVer-ordered listing of published OCI tags in
+# CUR8S_REGISTRY/COMPONENT_NAME with upstream version, Git revision, and digest.
+.mise/oci/oci.sh list-tags

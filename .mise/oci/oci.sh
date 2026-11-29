@@ -8,15 +8,17 @@
 # place so the writer and verifier stay in sync and both pushes produce the
 # exact same manifest digest.
 #
-# Run by dev:update, auth:check:oci, release:publish:{oci,gh}, and
-# .mise/cluster/install-component.sh; not a mise task.
+# Run by dev:update, auth:check:oci, release:status, release:list:oci,
+# release:publish:{oci,gh}, and .mise/cluster/install-component.sh; not a mise task.
 #
 #   .mise/oci/oci.sh push <registry> <tag>
 #   .mise/oci/oci.sh check-auth
 #   .mise/oci/oci.sh require-absent
 #   .mise/oci/oci.sh verify-published [expected_digest]
+#   .mise/oci/oci.sh list-tags
 #
-# Human status logs go to stderr so callers can capture stdout as a bare digest.
+# Human status logs for push and verify-published go to stderr so callers can
+# capture stdout as a bare digest; list-tags prints its table to stdout.
 set -euo pipefail
 : "${CUR8S_REGISTRY:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
@@ -27,7 +29,7 @@ set -euo pipefail
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 push <registry> <tag> | check-auth | require-absent | verify-published [expected_digest]" >&2
+  echo "usage: $0 push <registry> <tag> | check-auth | require-absent | verify-published [expected_digest] | list-tags" >&2
   exit 1
 }
 
@@ -433,6 +435,74 @@ verify_published() {
   echo "$remote_digest"
 }
 
+# List all published OCI tags in CUR8S_REGISTRY/COMPONENT_NAME sorted newest
+# SemVer first, with upstream provenance, Git revision, payload size, and
+# immutable manifest digest inspected via oras.
+list_tags() {
+  configure_registry "$CUR8S_REGISTRY"
+
+  local oci_repo="${CUR8S_REGISTRY}/${COMPONENT_NAME}"
+  echo "OCI artifacts (${oci_repo})"
+
+  local tags_output
+  local status=0
+  tags_output="$(oras repo tags "${oras_flags[@]}" "$oci_repo" 2>&1)" || status=$?
+  if [[ "$status" -ne 0 ]]; then
+    if grep -Eqi 'not found|manifest unknown|name unknown' <<<"$tags_output"; then
+      echo "  (none — repository does not yet exist)"
+      return 0
+    fi
+    echo "❌ failed to list OCI tags for ${oci_repo}: ${tags_output}" >&2
+    exit 1
+  fi
+
+  local sorted_tags
+  sorted_tags="$(jq -rn --arg raw "$tags_output" '
+    def sort_key($t):
+      if ($t | test("^v?[0-9]+\\.[0-9]+\\.[0-9]+$")) then
+        ($t | sub("^v"; "") | split(".") | map(tonumber)) as $v
+        | [0, -$v[0], -$v[1], -$v[2], $t]
+      else
+        [1, 0, 0, 0, $t]
+      end;
+    $raw | split("\n") | map(select(length > 0)) | sort_by(sort_key(.)) | .[]
+  ')"
+
+  if [[ -z "$sorted_tags" ]]; then
+    echo "  (none)"
+    return 0
+  fi
+
+  local rows
+  rows="$(printf 'TAG\tUPSTREAM\tREVISION\tSIZE\tDIGEST\n')"
+  local tag
+  local digest
+  local manifest_json
+  local row
+  while IFS= read -r tag; do
+    if [[ -z "$tag" ]]; then
+      continue
+    fi
+    digest="$(oras resolve "${oras_flags[@]}" "${oci_repo}:${tag}")"
+    manifest_json="$(oras manifest fetch "${oras_flags[@]}" "${oci_repo}@${digest}")"
+    row="$(jq -r --arg tag "$tag" --arg digest "$digest" '
+      def fmt_bytes:
+        if . >= 1048576 then "\((. / 1048576 * 10 | round) / 10) MB"
+        elif . >= 1024 then "\((. / 1024 * 10 | round) / 10) KB"
+        else "\(.) B"
+        end;
+      (.annotations["cur8s.io/upstream-version"] // "-") as $upstream
+      | ((.annotations["org.opencontainers.image.revision"] // "-")
+          | sub("@sha1:([0-9a-f]{7})[0-9a-f]{33}$"; "@sha1:\\1")) as $rev
+      | (((.layers // []) | map(.size // 0) | add) // 0 | fmt_bytes) as $size
+      | "\($tag)\t\($upstream)\t\($rev)\t\($size)\t\($digest)"
+    ' <<<"$manifest_json")"
+    rows="${rows}"$'\n'"${row}"
+  done <<<"$sorted_tags"
+
+  printf '%s\n' "$rows" | column -t -s $'\t' | sed 's/^/  /'
+}
+
 case "$1" in
   push)
     if [[ $# -ne 3 ]]; then
@@ -457,6 +527,12 @@ case "$1" in
       usage
     fi
     verify_published "${2:-}"
+    ;;
+  list-tags)
+    if [[ $# -ne 1 ]]; then
+      usage
+    fi
+    list_tags
     ;;
   *) usage ;;
 esac
