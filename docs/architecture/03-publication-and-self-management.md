@@ -135,8 +135,9 @@ controller installation.
 
 Consuming repositories own both the `OCIRepository` and the self-management `Kustomization`
 selecting `path: ./deploy` with pruning and health waiting enabled, as explained in the
-[overview](00-overview.md#self-management-boundary) and documented in the
-[user guide](../user-guide.md). This package does not ship a self-management manifest; its own
+[overview](00-overview.md#self-management-boundary) and documented in
+[Install and operate](../how-to/01-install-and-operate.md). This package does not ship a
+self-management manifest; its own
 [`test/sync.yaml`](../../test/sync.yaml) fixture is used only by disposable `dev` and `verify`
 clusters.
 
@@ -149,7 +150,8 @@ Bootstrap YAML is not the normal upgrade mechanism.
 If Flux cannot reconcile itself, recovery reapplies the matching static installation and restores
 the declared source and self-management configuration. Keeping bootstrap and OCI installation
 content aligned prevents the handoff from introducing a separately constructed controller
-installation. The [user guide](../user-guide.md) contains the current operator procedures.
+installation. See [Install and operate](../how-to/01-install-and-operate.md) for the operator
+procedures.
 
 ## Verification scope
 

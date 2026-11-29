@@ -100,5 +100,5 @@ Image Reflector Controller and Image Automation Controller remain excluded below
 | Source Watcher | Constructs deployment artifacts inside the cluster; Cur8s constructs them before publication. |
 
 These exclusions bound the package's operating model. The
-[user guide](../user-guide.md#installation-and-operation) explains how to install, operate, upgrade,
-and recover this selected installation.
+[install and operate guide](../how-to/01-install-and-operate.md) explains how to install, operate,
+upgrade, and recover this selected installation.

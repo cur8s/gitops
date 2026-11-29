@@ -57,5 +57,5 @@ artifact sources, selected versions, credentials, and integration with other com
 It serves the Cur8s operating model rather than every Flux use case. Application and component
 authors may choose their build-time rendering tools; the resulting artifacts must follow the
 package's reconciliation model. Detailed installation and recovery procedures belong in the
-[user guide](../user-guide.md), and the package mechanisms belong in
+[install and operate guide](../how-to/01-install-and-operate.md), and the package mechanisms belong in
 [architecture](../architecture/00-overview.md).

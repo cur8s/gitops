@@ -201,7 +201,8 @@ digest). Advancing the runtime is always a reviewed repository change:
    mise install
    ```
 
-6. If the tested Kubernetes minor changed, update [the user guide](../user-guide.md#kubernetes-compatibility).
+6. If the tested Kubernetes minor changed, update
+   [Install and operate](01-install-and-operate.md#kubernetes-compatibility).
 7. Run the drift, whitespace, and end-to-end verification gates:
 
    ```sh

@@ -14,5 +14,5 @@ owns the question you are considering.
 | 3 | [The package's opinion](02-the-opinion.md) | Controller selection, recommended source usage, Notification Controller contract, and exclusions. |
 
 Continue with the [architecture overview](../architecture/00-overview.md) to understand the package mechanisms, or use the
-[user guide](../user-guide.md) to install, operate, upgrade, and recover it. The
+[install and operate guide](../how-to/01-install-and-operate.md) to install, operate, upgrade, and recover it. The
 [documentation strategy](../README.md) explains how this collection is organized and maintained.

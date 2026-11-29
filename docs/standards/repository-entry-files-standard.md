@@ -6,6 +6,10 @@ version: 1
 
 # Repository entry files standard
 
+> [!NOTE]
+> Use this standard when writing or reviewing the root `README.md`, `AGENTS.md`, or directory
+> `README.md` files.
+
 This standard applies to the files people and coding agents read first: the root `README.md`,
 `AGENTS.md`, and README files inside directories. It is intended for experienced developers and
 coding agents who write or review those files.

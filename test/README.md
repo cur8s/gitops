@@ -10,5 +10,5 @@ published OCI artifact.
   [`dev:update`](../.mise/tasks/dev/update).
 
 [Local development](../docs/how-to/00-local-development.md) explains the disposable cluster
-workflows; the [user guide](../docs/user-guide.md) shows the production bootstrap manifests that
-consuming clusters own.
+workflows; [Install and operate](../docs/how-to/01-install-and-operate.md) shows the production
+bootstrap manifests that consuming clusters own.

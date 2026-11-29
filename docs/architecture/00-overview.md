@@ -25,7 +25,7 @@ the broader APIs they install are defined in [the package's opinion](../product/
 | Controller installation | Package repository | Captured upstream manifests composed with [`source configuration`](../../src/overlays/deploy/kustomization.yaml). |
 | Rendered deployment payload | Package repository | The committed [`rendered/`](../../rendered/) tree. |
 | Artifact location, version selection, and credentials | Consuming cluster definition | The `OCIRepository` used by that cluster. |
-| Self-management Kustomization | Consuming cluster definition | A Flux `Kustomization` referencing that source and the package's `./deploy` path (see the [user guide](../user-guide.md)). |
+| Self-management Kustomization | Consuming cluster definition | A Flux `Kustomization` referencing that source and the package's `./deploy` path (see [Install and operate](../how-to/01-install-and-operate.md)). |
 | Integration with other components | Consuming cluster definition | Its composition, ordering, and integration verification. |
 
 Cluster-specific source selection stays outside the reusable installation. The same package can
@@ -91,8 +91,8 @@ rather than claiming coverage of every Kubernetes distribution or patch.
 Consuming repositories own verification of their source configuration and interactions with other
 components.
 
-The [user guide](../user-guide.md) contains the current installation and operation procedures.
-Continue with [From source to artifact](01-source-to-artifact.md) for the rendering pipeline.
-The [metadata explanation](02-artifact-contents-and-metadata.md) identifies the artifact content.
-[Publication and self-management](03-publication-and-self-management.md) describes runtime
-verification and publication mechanics.
+See [Install and operate](../how-to/01-install-and-operate.md) for operator bootstrap, upgrade,
+and recovery procedures. Continue with [From source to artifact](01-source-to-artifact.md) for the
+rendering pipeline. The [metadata explanation](02-artifact-contents-and-metadata.md) identifies the
+artifact content. [Publication and self-management](03-publication-and-self-management.md) describes
+runtime verification and publication mechanics.

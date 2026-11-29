@@ -3,7 +3,7 @@
 > [!NOTE]
 > Use this document to choose where an explanation belongs, how to write it, and when to update it.
 
-This directory holds durable knowledge about the Flux package. The
+This directory holds durable knowledge about the Cur8s `gitops` package. The
 [repository README](../README.md) introduces the package and gives readers a reading order.
 [Repository entry files](standards/repository-entry-files-standard.md) defines the rules for that
 README, agent instructions, and directory READMEs.
@@ -17,8 +17,8 @@ explaining its mechanisms; let readers consult procedures and standards as their
 | --- | --- | --- |
 | [`product/`](product/README.md) | Audience, problem, intended value, pre-rendered-manifest philosophy, and the package's supported surface and boundaries. | Explain purpose and choices, with their rationale. |
 | [`architecture/`](architecture/README.md) | Package boundary, source-to-artifact pipeline, artifact contents and metadata, publication, and self-management. | Explain responsibilities, mechanisms, and invariants. |
-| [`how-to/`](how-to/00-local-development.md) | Local development, bootstrap, operation, upgrades, and recovery. | Give prerequisites, actions, and observable results. |
-| `standards/` | Agreed technical conventions and the reasons for them. | State rules, their scope, rationale, and examples. |
+| [`how-to/`](how-to/README.md) | Operator bootstrap, upgrades, and recovery; local development, verification, and release publication. | Give prerequisites, actions, and observable results. |
+| [`standards/`](standards/README.md) | Agreed technical conventions and the reasons for them. | State rules, their scope, rationale, and examples. |
 
 Use two-digit filename prefixes to suggest reading order within each category, starting at `00`.
 Entry files retain their conventional names. Keep existing published paths stable unless a move
@@ -39,23 +39,19 @@ when the collection needs its own orientation or reading path.
   material. Durable documents and code may refer to other durable documents and implementation
   evidence, but must not link or point into that work material.
 
-## Current reading path
-
-The existing documents remain authoritative until their replacements are reviewed and accepted.
-As each subject moves into a category, replace its entry here and repair affected links in the
-repository README and other documents.
+## Reading path
 
 | Document | Responsibility |
 | --- | --- |
 | [Vision](product/00-vision.md) | Why this package exists, its audience, success, and boundaries. |
 | [Pre-rendered manifests](product/01-pre-rendered-manifests.md) | Why artifacts are constructed before deployment, and the constraints on runtime composition and declared values. |
 | [The package's opinion](product/02-the-opinion.md) | Controller selection, source recommendations, Notification Controller contract, and exclusions. |
-| [User guide](user-guide.md) | Bootstrap, operation, upgrades, recovery, and their verification. |
-| [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, candidate environments, committed-tree verification, and lockfile refresh. |
+| [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
+| [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
 | [Architecture overview](architecture/00-overview.md) | Package and consumer responsibilities, bootstrap, and the self-management boundary. |
 | [From source to artifact](architecture/01-source-to-artifact.md) | Pinned inputs, explicit upstream capture, rendering, committed output, and verification boundaries. |
-| [Artifact contents and metadata](architecture/02-artifact-contents-and-metadata.md) | Applied content, descriptor fields, publication annotations, and file versus OCI identity. |
-| [Publication and self-management](architecture/03-publication-and-self-management.md) | The release contract, current automation, bootstrap readiness, self-management, and verification scope. |
+| [Artifact contents and metadata](architecture/02-artifact-contents-and-metadata.md) | Rendered installation payload, publication annotations, cluster-side identification, and reproducible OCI identity. |
+| [Publication and self-management](architecture/03-publication-and-self-management.md) | Release contract, monotonic release pipeline, partial-failure recovery, self-management, and verification scope. |
 | [Repository entry files standard](standards/repository-entry-files-standard.md) | What belongs in the root README, agent instructions, and directory READMEs. |
 | [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, `[env]` validation, file tasks, and `#MISE` headers. |
 | [Bash script standard](standards/bash-script-standard.md) | Linear task scripts, executed helpers, flat statements, self-contained comments, and `shellcheck` verification. |

@@ -26,8 +26,8 @@ rendered/
 Consuming clusters supply both the `OCIRepository` and the self-management `Kustomization`
 selecting `path: ./deploy`. Keeping `deploy/` aligns this package with the Cur8s phase-directory
 convention (`crds/`, `deploy/`, `finalize/`) shared across capability packages. The
-[overview](00-overview.md#self-management-boundary) defines that ownership boundary; the
-[user guide](../user-guide.md) shows the production manifests.
+[overview](00-overview.md#self-management-boundary) defines that ownership boundary;
+[Install and operate](../how-to/01-install-and-operate.md) shows the production manifests.
 
 Release metadata is carried as OCI manifest annotations rather than an inert file inside
 `rendered/`, because Flux already records directly applied ownership labels on resources
@@ -75,7 +75,8 @@ clean, tagged checkout verified against `origin`.
 
 The deploy overlay adds `cur8s.io/component: gitops` to installation resources. Consuming
 repositories may also place `cur8s.io/docs` and `cur8s.io/upstream-source` annotations on their
-self-management `Kustomization` (as shown in the [user guide](../user-guide.md) and used by this
+self-management `Kustomization` (as shown in
+[Install and operate](../how-to/01-install-and-operate.md) and used by this
 repository's local [`test/sync.yaml`](../../test/sync.yaml)). These are stable component markers,
 rather than version-bearing records.
 
