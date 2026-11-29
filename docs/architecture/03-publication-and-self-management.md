@@ -166,8 +166,8 @@ for investigation.
 
 Applying the rendered manifest to a live pinned API server and running Flux's preflight and
 readiness checks is the package's Kubernetes compatibility boundary (there is no separate static
-schema validator). Upstream Flux owns the supported Kubernetes version range (`1.35`–`1.37` for
-`v2.10.1`), while `KUBERNETES_VERSION` pins one explicit GA N-1 e2e target within that range. The
+schema validator). Upstream Flux owns the supported Kubernetes version range (`1.34`–`1.36` for
+`v2.9.6`), while `KUBERNETES_VERSION` pins one explicit GA N-1 e2e target within that range. The
 test establishes fresh installation, self-management, and tested-equals-published OCI digest
 identity on that selected runtime; it does not exercise version upgrades, rollback, or recovery from
 a failed GitOps engine.

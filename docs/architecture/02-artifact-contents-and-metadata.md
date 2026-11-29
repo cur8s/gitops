@@ -49,7 +49,7 @@ remote manifests with `oras`. It attaches these custom OCI manifest annotations 
 | `cur8s.io/component` | `COMPONENT_NAME` | `gitops` |
 | `cur8s.io/version` | `COMPONENT_TAG` (`v{{ env.COMPONENT_VERSION }}`) | `v0.1.0` |
 | `cur8s.io/upstream-source` | `UPSTREAM_SOURCE` | `https://github.com/fluxcd/flux2` |
-| `cur8s.io/upstream-version` | `UPSTREAM_TAG` (`v{{ env.UPSTREAM_VERSION }}`) | `v2.10.1` |
+| `cur8s.io/upstream-version` | `UPSTREAM_TAG` (`v{{ env.UPSTREAM_VERSION }}`) | `v2.9.6` |
 | `cur8s.io/docs` | `COMPONENT_DOCS` | `https://github.com/cur8s/gitops` |
 
 The script also sets canonical provenance inputs so OCI manifests do not vary across machines or
