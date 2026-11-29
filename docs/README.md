@@ -27,7 +27,8 @@ when the collection needs its own orientation or reading path.
 
 ## Writing and maintenance
 
-- Open each document with a short purpose callout saying what reading it enables someone to do.
+- Open a document with a short purpose callout when its title and headings do not make its scope
+  immediately obvious.
 - Give each subject one authoritative home. Other documents link to it and include only the
   context their readers need.
 - Publish explanations that stand alone for their stated scope. Distinguish accepted intent and
@@ -43,7 +44,7 @@ when the collection needs its own orientation or reading path.
 
 | Document | Responsibility |
 | --- | --- |
-| [Vision](product/00-vision.md) | Why this package exists, its audience, success, and boundaries. |
+| [Vision](product/00-vision.md) | What this package is, why it exists, and what distinguishes its approach. |
 | [Pre-rendered manifests](product/01-pre-rendered-manifests.md) | Why artifacts are constructed before deployment, and the constraints on runtime composition and declared values. |
 | [Constrained Flux installation](product/02-constrained-flux-installation.md) | Controller selection, source recommendations, Notification Controller contract, and exclusions. |
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |

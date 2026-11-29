@@ -9,7 +9,7 @@ owns the question you are considering.
 
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 1 | [Vision](00-vision.md) | Whom the package serves, its intended value, success conditions, and boundaries. |
+| 1 | [Vision](00-vision.md) | What this package is, why it exists, and what distinguishes its approach. |
 | 2 | [Pre-rendered manifests](01-pre-rendered-manifests.md) | Decisions before deployment, deterministic reconciliation, and explicitly declared environment values. |
 | 3 | [Constrained Flux installation](02-constrained-flux-installation.md) | Controller selection, recommended source usage, Notification Controller contract, and exclusions. |
 
