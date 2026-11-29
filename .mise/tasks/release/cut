@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Verify, commit version bump, and tag release locally"
+set -euo pipefail
+# Validates COMPONENT_VERSION and tag absence locally and on origin, runs full
+# drift and cluster verification, then commits mise.toml (if modified) and
+# creates the local annotated release tag without pushing.
+.mise/release/git.sh require-cut-ready
+mise run verify:run
+
+if [[ -n "$(git status --porcelain -- mise.toml)" ]]; then
+  git add mise.toml
+  git commit -m "chore(release): ${COMPONENT_TAG}"
+fi
+
+git tag -a "$COMPONENT_TAG" -m "Release ${COMPONENT_NAME} ${COMPONENT_TAG}"
+echo "✅ cut local release ${COMPONENT_TAG} at $(git rev-parse --short HEAD)"
+echo "   next: mise run release:publish:git"

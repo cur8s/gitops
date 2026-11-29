@@ -2,8 +2,10 @@
 # Install Flux and this component into an existing local cluster from artifacts/rendered/.
 # Runs Flux preflight checks, bootstraps Flux from FLUX_BOOTSTRAP_MANIFEST, waits for
 # Flux CRDs and controller Deployments to become ready, pushes the rendered artifact to
-# the cluster's local OCI registry, applies FLUX_SYNC_PATH, and waits until all
-# Flux sources and Kustomizations in flux-system report Ready.
+# the cluster's local OCI registry, applies FLUX_SYNC_PATH, waits until all Flux
+# sources and Kustomizations in flux-system report Ready, and verifies Flux reconciled
+# the exact pushed OCI manifest digest. When VERIFY_DIGEST_FILE is set, writes the
+# verified digest to that file.
 # Run by dev:create and verify:run after .mise/cluster/cluster.sh create; not a mise task.
 #
 #   .mise/cluster/install-component.sh dev|verify
@@ -37,7 +39,7 @@ kubectl --context "$kube_context" -n flux-system \
 # Push the rendered artifact from the host to the cluster's local registry
 # (localhost:<port>) before creating the OCIRepository so Flux finds it immediately.
 registry_host_address="$(.mise/cluster/cluster.sh registry-host-address "$target_cluster")"
-.mise/cluster/push-artifact.sh "$registry_host_address" "$artifact_tag"
+pushed_digest="$(.mise/cluster/push-artifact.sh "$registry_host_address" "$artifact_tag")"
 
 # Point Flux (inside the cluster) at that same local registry via its in-cluster
 # address (<cluster>-registry:5000), then apply the repo's declarative sync manifests.
@@ -54,4 +56,25 @@ kubectl --context "$kube_context" -n flux-system \
 kubectl --context "$kube_context" -n flux-system \
   wait kustomization --all --for=condition=Ready --timeout=5m
 
-echo "✅ $COMPONENT_NAME installed on $target_cluster ($kube_context)"
+# Assert that both the OCIRepository and self-management Kustomization converged
+# on the exact pushed OCI manifest digest.
+expected_revision="${artifact_tag}@${pushed_digest}"
+reconciled_revision="$(kubectl --context "$kube_context" -n flux-system \
+  get ocirepository "$COMPONENT_NAME" -o jsonpath='{.status.artifact.revision}')"
+applied_revision="$(kubectl --context "$kube_context" -n flux-system \
+  get kustomization "$COMPONENT_NAME" -o jsonpath='{.status.lastAppliedRevision}')"
+
+if [[ "$reconciled_revision" != "$expected_revision" ]]; then
+  echo "❌ OCIRepository/${COMPONENT_NAME} reconciled ${reconciled_revision:-<empty>}, expected ${expected_revision}" >&2
+  exit 1
+fi
+if [[ "$applied_revision" != "$expected_revision" ]]; then
+  echo "❌ Kustomization/${COMPONENT_NAME} applied ${applied_revision:-<empty>}, expected ${expected_revision}" >&2
+  exit 1
+fi
+
+if [[ -n "${VERIFY_DIGEST_FILE:-}" ]]; then
+  printf '%s\n' "$pushed_digest" > "$VERIFY_DIGEST_FILE"
+fi
+
+echo "✅ $COMPONENT_NAME installed on $target_cluster ($kube_context, $pushed_digest)"

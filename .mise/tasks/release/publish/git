@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Push the local release commit and tag to origin"
+set -euo pipefail
+# Requires a clean working tree with local tag COMPONENT_TAG at HEAD and absent
+# on origin; pushes the release branch and tag atomically without publishing
+# OCI artifacts or GitHub Releases.
+.mise/release/git.sh require-local-tag
+.mise/release/git.sh push-tag
+echo "   next: mise run release:publish:oci"

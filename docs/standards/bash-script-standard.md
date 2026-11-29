@@ -77,6 +77,6 @@ Apply every applicable convention in this section.
 warnings:
 
 ```sh
-bash -n .mise/cluster/*.sh .mise/tasks/*/*
-mise exec -- shellcheck .mise/cluster/*.sh .mise/tasks/*/*
+find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
+find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```

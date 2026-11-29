@@ -35,7 +35,7 @@ Apply every applicable convention in this section.
 **Rule:**
 
 - Pin tools that control builds, pipelines, runtime operations, or script linting.
-- Leave standard host utilities (`docker`, `git`, `bash`, `curl`, `openssl`, `jq`) unmanaged by
+- Leave standard host utilities (`docker`, `git`, `bash`, `curl`, `openssl`, `jq`, `gh`) unmanaged by
   mise and list them as host prerequisites in documentation.
 
 ---
@@ -79,16 +79,17 @@ Apply every applicable convention in this section.
 
 **Rule:**
 
-- Define tasks as executable files under `.mise/tasks/<namespace>/<action>` rather than inline
-  `[tasks.*]` tables in `mise.toml`.
-- Place supporting helper scripts and configuration outside `.mise/tasks/` so mise never discovers
-  them as tasks.
+- Define tasks as executable files under `.mise/tasks/<namespace>/<action>` (or nested namespaces
+  such as `.mise/tasks/<namespace>/<subnamespace>/<action>`) rather than inline `[tasks.*]` tables
+  in `mise.toml`.
+- Place supporting helper scripts and configuration outside `.mise/tasks/` (for example under
+  `.mise/cluster/` or `.mise/release/`) so mise never discovers them as tasks.
 
 ---
 
 ### MISE-006: Keep `#MISE description` short and scannable
 
-**Applies to:** `#MISE description="..."` headers in `.mise/tasks/*/*`.
+**Applies to:** `#MISE description="..."` headers in task scripts under `.mise/tasks/`.
 
 **Rule:**
 
@@ -100,7 +101,7 @@ Apply every applicable convention in this section.
 
 ### MISE-007: Use `#MISE depends` for unconditional prerequisites and `mise run` for ordered checks
 
-**Applies to:** Task composition in `.mise/tasks/*/*`.
+**Applies to:** Task composition in task scripts under `.mise/tasks/`.
 
 **Rule:**
 

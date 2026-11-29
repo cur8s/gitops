@@ -22,9 +22,10 @@ Restoring them is part of this work:
   in order:
   1. `mise run release:publish:oci` (verifies clean tagged checkout + `origin`, runs `verify:run`,
      pushes reproducible OCI artifact, verifies remote digest and `cur8s.io/*` annotations).
-  2. `mise run release:sign:oci` (keyless Sigstore/OIDC signing using `id-token: write`, verifying
+  2. `mise run release:sign:oci` *(to be added with `cosign` pin in `mise.toml` as part of this
+     parked CI/signing work — keyless Sigstore/OIDC signing using `id-token: write`, verifying
      against the workflow URI identity `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`
-     so no personal email is logged in Rekor).
+     so no personal email is logged in Rekor)*.
   3. `mise run release:publish:gh` (verifies GHCR artifact matches `vX.Y.Z@sha1:<HEAD>`, creates
      the GitHub Release with `install.yaml` and verified OCI digest, and verifies the download).
   Splitting these into dependent jobs (or steps) lets GitHub Actions' "Re-run failed jobs" recover

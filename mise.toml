@@ -1,10 +1,10 @@
 # Pinned Kubernetes/pipeline toolchain for byte-for-byte reproducible renders
 # and isolated local k3d clusters. System prerequisites (docker, git, bash,
-# curl, openssl, jq) ride the host; mise.lock pins tool download checksums.
+# curl, openssl, jq, gh) ride the host; mise.lock pins tool download checksums.
 #
-# Tasks live as executable scripts under .mise/tasks/<namespace>/<action>
-# (run `mise tasks` to list them). Supporting helpers and config live under
-# .mise/cluster/ so they are never discovered as tasks; see .mise/README.md.
+# Tasks live as executable scripts under .mise/tasks/ (run `mise tasks` to list
+# them). Supporting helpers and config live under .mise/cluster/ and
+# .mise/release/ so they are never discovered as tasks; see .mise/README.md.
 
 [settings]
 # mise.lock records each tool's download URL and checksum per platform;
@@ -16,7 +16,7 @@ lockfile = true
 locked = true
 
 [env]
-# Cur8s organization-wide OCI registry targeted by release:publish (dev and
+# Cur8s organization-wide OCI registry targeted by release:publish:oci (dev and
 # verify push to the k3d cluster's local registry via .mise/cluster/push-artifact.sh).
 CUR8S_REGISTRY = "ghcr.io/cur8s"
 
@@ -65,4 +65,5 @@ flux2 = "{{ env.UPSTREAM_VERSION }}"
 kustomize = "5.8.1"
 kubectl = "{{ env.KUBERNETES_VERSION }}"
 k3d = "5.9.0"
+oras = "1.4.0"
 shellcheck = "0.11.0"

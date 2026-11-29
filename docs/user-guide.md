@@ -24,13 +24,15 @@ verification within Flux's supported range; it does not narrow Flux's upstream c
 The package is installed once and then continuously manages its own installation. Each release
 provides two matching distribution forms built from the same rendered controller manifests:
 
-1. An immutable OCI artifact (`oci://ghcr.io/cur8s/gitops:<version>`), which is the steady-state
-   deployment source.
-2. A static bootstrap manifest (`install.yaml`), attached to the GitHub release.
+1. An immutable OCI artifact (`oci://ghcr.io/cur8s/gitops:<tag>`, for example `v0.1.0`), which is
+   the steady-state deployment source.
+2. A static bootstrap manifest (`install.yaml`), attached to the matching GitHub Release (`v0.1.0`).
 
-Package versions use independent bare `MAJOR.MINOR.PATCH` Semantic Versions (for example `0.1.0`,
-with no `v` prefix on the OCI tag). Upstream Flux versions are recorded separately in the
-artifact's `cur8s.yaml` release descriptor and OCI annotations; see
+Package releases use independent `v`-prefixed `MAJOR.MINOR.PATCH` Semantic Version tags (`vX.Y.Z`,
+for example `v0.1.0`) consistently across Git tags, GitHub Releases, OCI tags, and the
+`cur8s.io/version` OCI annotation. Upstream Flux versions are recorded separately in the OCI
+manifest annotations (`cur8s.io/upstream-version` and `cur8s.io/upstream-source`), surfaced
+in-cluster through `OCIRepository.status.artifact.metadata`; see
 [Version identity and immutable publication](architecture/03-publication-and-self-management.md#version-identity-and-immutable-publication).
 
 The bootstrap manifest exists because `kubectl` can apply YAML directly but cannot apply an
@@ -57,7 +59,7 @@ large Flux CRDs):
 
 ```sh
 kubectl apply --server-side -f \
-  https://github.com/cur8s/gitops/releases/download/<version>/install.yaml
+  https://github.com/cur8s/gitops/releases/download/v0.1.0/install.yaml
 ```
 
 #### 2. Wait for CRDs and controllers
@@ -79,8 +81,8 @@ version runs) and the self-management `Kustomization` (how Flux reconciles its o
 The Cur8s `gitops` package does not ship a `sync.yaml` manifest.
 
 Commit a self-management manifest in your consuming repository (for example,
-`flux-self-management.yaml`), setting `spec.ref.tag` to the exact bare SemVer tag you bootstrapped
-in step 1:
+`flux-self-management.yaml`), setting `spec.ref.tag` to the exact `v`-prefixed SemVer tag you
+bootstrapped in step 1:
 
 ```yaml
 apiVersion: source.toolkit.fluxcd.io/v1
@@ -92,9 +94,9 @@ spec:
   interval: 10m
   url: oci://ghcr.io/cur8s/gitops
   ref:
-    # Bare Cur8s SemVer package tag (MAJOR.MINOR.PATCH, no "v" prefix).
-    # Optionally add `digest: sha256:...` to pin the exact OCI manifest digest.
-    tag: "0.1.0"
+    # Cur8s SemVer package tag (vMAJOR.MINOR.PATCH).
+    # Optionally add `digest: sha256:...` (from the GitHub Release notes) to pin the exact digest.
+    tag: "v0.1.0"
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -106,7 +108,7 @@ metadata:
     cur8s.io/upstream-source: https://github.com/fluxcd/flux2
 spec:
   interval: 10m
-  # Select only deploy/ so the inert cur8s.yaml descriptor at the artifact root is ignored.
+  # Cur8s phase-directory convention (deploy/ holds the installation manifests).
   path: ./deploy
   prune: true
   wait: true
@@ -136,7 +138,7 @@ kubectl apply -f flux-self-management.yaml
     secretRef:
       name: oci-registry-auth
     ref:
-      tag: "0.1.0"
+      tag: "v0.1.0"
   ```
 
 #### 4. Verify the handoff

@@ -7,8 +7,8 @@
 ## Set up the repository
 
 Install the [software prerequisites](../../README.md#prerequisites) and start the Docker daemon.
-The task scripts also use Git, Bash, curl, OpenSSL, jq, and standard shell utilities from the host.
-Run the following from the repository root:
+The task scripts also use Git, Bash, curl, OpenSSL, jq, `gh` (for GitHub Release publication), and
+standard shell utilities from the host. Run the following from the repository root:
 
 ```sh
 mise trust
@@ -43,8 +43,7 @@ source files and regenerate their output; do not hand-edit the rendered files.
 
 `build:render` first removes the whole `artifacts/` tree, then regenerates the rendered payload.
 Captured upstream input and authored configuration survive cleanup. Keep all hand-authored files
-outside `artifacts/`; `artifacts/oci/` is reserved for future generated packaging output and is
-also removed by cleanup. If the captured manifest is missing, run `mise run upstream:fetch`, then
+outside `artifacts/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
 render again. Rendering itself does not fetch upstream or require a cluster.
 
 [From source to artifact](../architecture/01-source-to-artifact.md) explains the input boundary
@@ -98,8 +97,8 @@ Check whitespace in both unstaged and staged changes (and lint bash scripts when
 ```sh
 git diff --check
 git diff --cached --check
-bash -n .mise/cluster/*.sh .mise/tasks/*/*
-mise exec -- shellcheck .mise/cluster/*.sh .mise/tasks/*/*
+find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
+find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```
 
 Commit changed captured inputs or authored configuration together with their regenerated output
@@ -119,8 +118,9 @@ After the committed-tree check, the task creates the verify cluster from the pin
 derived from `KUBERNETES_VERSION`, asserts that both `kubectl` and the Kubernetes API server match
 that version, runs `flux check --pre`, boots Flux, pushes to its local registry, and verifies
 self-management. Expected result: the task exits successfully
-and removes its cluster and registry. It exercises fresh installation and self-management on the
-selected runtime; the [verification scope](../architecture/03-publication-and-self-management.md#verification-scope-and-remaining-publication-work)
+and removes its cluster and registry. It exercises fresh installation, self-management, and
+reconciled OCI digest verification on the selected runtime; the
+[verification scope](../architecture/03-publication-and-self-management.md#verification-scope)
 describes its limits.
 
 If the cluster stage fails, the environment is retained for inspection. Diagnose it with the
@@ -192,6 +192,39 @@ digest). Advancing the runtime is always a reviewed repository change:
    ```
 
 The development and verify tasks push to local registries. Remote publication is a separate,
-explicitly authorized operation described in
-[Publication and self-management](../architecture/03-publication-and-self-management.md); it is
-not a setup or verification step.
+explicitly authorized sequence described in
+[Publication and self-management](../architecture/03-publication-and-self-management.md):
+
+## Cut and publish a release
+
+1. Commit all working changes and bump `COMPONENT_VERSION` in [`mise.toml`](../../mise.toml) (skip
+   the edit if cutting an already-committed unreleased version such as `0.1.0`).
+2. Cut the local release (validates SemVer and tag absence, runs `verify:run`, commits `mise.toml`
+   when modified, and creates the local annotated `vX.Y.Z` tag without pushing):
+
+   ```sh
+   mise run release:cut
+   ```
+
+3. Push the release commit and tag atomically to `origin`:
+
+   ```sh
+   mise run release:publish:git
+   ```
+
+4. Publish and verify the reproducible OCI artifact in `CUR8S_REGISTRY` (requires registry login,
+   for example `docker login ghcr.io`):
+
+   ```sh
+   mise run release:publish:oci
+   ```
+
+5. Create the GitHub Release with `install.yaml` and verify the downloaded asset (requires `gh`
+   authenticated for the repository):
+
+   ```sh
+   mise run release:publish:gh
+   ```
+
+If any remote step fails before writing, fix the cause and re-run that single task; never retag or
+overwrite an already-published version.

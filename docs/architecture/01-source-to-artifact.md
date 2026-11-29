@@ -20,9 +20,9 @@ implicitly capturing it again.
 
 `UPSTREAM_VERSION` selects the upstream Flux release (provenance metadata) alongside the pinned
 Flux CLI. `COMPONENT_VERSION` is authored independently as a `MAJOR.MINOR.PATCH` Semantic Version for
-this component package. `COMPONENT_NAME` sets the capability package
-identity (`gitops`). Together these feed the rendered descriptor and OCI metadata independently of
-how manifests are captured and transformed.
+this component package, and `COMPONENT_TAG` derives its `v`-prefixed external release tag
+(`vX.Y.Z`). `COMPONENT_NAME` sets the capability package identity (`gitops`). Together these feed
+OCI metadata and release tagging independently of how manifests are captured and transformed.
 
 The captured manifest is committed upstream input. It is generated rather than hand-authored,
 but retaining it allows rendering to consume a reviewed snapshot without reaching for upstream
@@ -38,14 +38,14 @@ inputs belong in [`upstream/`](../../upstream/README.md) and authored configurat
 
 | Directory | Role | Git treatment |
 | --- | --- | --- |
-| `artifacts/rendered/` | Complete regenerated deployment payload (`deploy/flux.yaml` and the `cur8s.yaml` release descriptor). | Committed for review with its producing input or configuration change. |
-| `artifacts/oci/` | Reserved for a future locally packaged OCI artifact. | Ignored; no local packaging step is implemented yet. |
+| `artifacts/rendered/` | Complete regenerated deployment payload (`deploy/flux.yaml`). | Committed for review with its producing input or configuration change. |
 
 The entire `artifacts/` tree is disposable. Keep all authored content, including orientation
-README files, outside it. Deleting it and running `build:render` restores the rendered files
-solely from captured inputs, authored configuration, and pinned configuration/tools. Capture
-is an explicit input update, not part of ordinary regeneration. No local packaged OCI output is
-needed by the current render or publisher.
+README files, outside it. Deleting it and running `build:render` restores the rendered file solely
+from captured inputs, authored configuration, and pinned tools. Capture is an explicit input update,
+not part of ordinary regeneration. Reproducible OCI packaging runs directly from
+`artifacts/rendered/` via `flux push artifact --reproducible`, so no separate on-disk OCI layout is
+stored under `artifacts/`.
 
 Flattening these local paths does not change the registry identity `gitops`, the artifact's
 internal `deploy/` directory, or the self-management path `./deploy`.
@@ -59,7 +59,7 @@ operation. Their pipeline responsibilities are:
 | --- | --- | --- |
 | [`upstream:fetch`](../../.mise/tasks/upstream/fetch) | The pinned Flux CLI and selected release. | Replaces only `upstream/flux.yaml` with the captured installation manifest. |
 | [`build:clean`](../../.mise/tasks/build/clean) | No inputs. | Removes the whole generated `artifacts/` tree, preserving captured and authored inputs. |
-| [`build:render`](../../.mise/tasks/build/render) | Captured manifest, authored configuration, pinned Kustomize, and component identity. | Runs clean, then writes the controller installation and release descriptor under `artifacts/rendered/`. |
+| [`build:render`](../../.mise/tasks/build/render) | Captured manifest, authored configuration, and pinned Kustomize. | Runs clean, then writes `artifacts/rendered/deploy/flux.yaml`. |
 
 ```mermaid
 flowchart LR
@@ -81,9 +81,8 @@ script checks that prerequisite, so a missing input fails visibly after generate
 removed. Rendering does not invoke capture; the captured input remains available after cleaning.
 
 Kustomize composes the captured installation with the authored deploy overlay. The overlay adds
-the Cur8s component label and preserves resource ordering with FIFO sorting. The render script
-then generates the inert release descriptor. It does not query a cluster to choose installation
-resources.
+the Cur8s component label and preserves resource ordering with FIFO sorting. It does not query a
+cluster to choose installation resources.
 
 ## The committed review surface
 
@@ -91,15 +90,10 @@ The rendered tree is the payload that publication consumes. Change captured inpu
 configuration, then regenerate that tree; do not hand-edit the generated output. Review the
 resulting source and rendered changes together.
 
-Rendering from the same captured inputs, authored configuration, component identity, and pinned
-toolchain must reproduce the same file content. The descriptor excludes a render timestamp and
-Git revision, which would otherwise make output change independently of those inputs. Registry
-annotations and the distinction between file content and OCI packaging are described in the
+Rendering from the same captured inputs, authored configuration, and pinned toolchain reproduces
+the exact same file bytes. Registry annotations, canonical `--source`/`--revision` inputs, and
+reproducible OCI packaging are described in the
 [artifact metadata explanation](02-artifact-contents-and-metadata.md).
-
-This reproducibility requirement concerns the rendered files. It does not, by itself, prove that
-separate OCI pushes have identical manifest digests or that every target Kubernetes runtime accepts
-the installation.
 
 ## What verification establishes
 
@@ -112,14 +106,17 @@ its updated output is uncommitted.
 After that check, verification creates a disposable cluster with
 [`.mise/cluster/cluster.sh`](../../.mise/cluster/cluster.sh) and installs into it with
 [`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh), which boots Flux,
-publishes the payload to its local registry, and verifies self-management using the repo-local
-[`test/sync.yaml`](../../test/sync.yaml) fixture (`FLUX_SYNC_PATH` in `mise.toml`). Drift
-checking evaluates agreement with the recorded files;
-the cluster test evaluates installation and reconciliation on its selected runtime. The verify task
-combines both checks. [`dev:create`](../../.mise/tasks/dev/create) and
+publishes the payload reproducibly to its local registry, verifies self-management using the
+repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture (`FLUX_SYNC_PATH` in `mise.toml`), and
+asserts that `OCIRepository/gitops` and `Kustomization/gitops` converged on the exact pushed OCI
+manifest digest. Drift checking evaluates agreement with the recorded files; the cluster test
+evaluates installation and reconciliation on its selected runtime. The verify task combines both
+checks. [`dev:create`](../../.mise/tasks/dev/create) and
 [`dev:update`](../../.mise/tasks/dev/update) run `build:render` automatically without fetching upstream.
 
-[`release:publish`](../../.mise/tasks/release/publish) publishes the existing rendered payload without
-fetching or rendering. Publication behavior and release acceptance requirements are separate from
-rendering; the [publication explanation](03-publication-and-self-management.md)
-describes that boundary.
+Release publication ([`release:cut`](../../.mise/tasks/release/cut),
+[`release:publish:git`](../../.mise/tasks/release/publish/git),
+[`release:publish:oci`](../../.mise/tasks/release/publish/oci), and
+[`release:publish:gh`](../../.mise/tasks/release/publish/gh)) builds on that verified tree and
+enforces tested-equals-published digests across both channels; the
+[publication explanation](03-publication-and-self-management.md) describes that boundary.
