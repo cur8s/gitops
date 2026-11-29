@@ -20,8 +20,8 @@ locked = true
 # verify push to the k3d cluster's local registry via .mise/cluster/push-artifact.sh).
 CUR8S_REGISTRY = "ghcr.io/cur8s"
 
-# Component package identity and independent SemVer (MAJOR.MINOR.PATCH), written
-# into cur8s.yaml by build:render and attached as cur8s.io/* OCI annotations.
+# Component package identity and independent SemVer (MAJOR.MINOR.PATCH),
+# attached as cur8s.io/* OCI annotations and used to derive release tags.
 COMPONENT_NAME = "gitops"
 COMPONENT_VERSION = "0.1.0"
 COMPONENT_SOURCE = "https://github.com/cur8s/gitops"
@@ -50,6 +50,7 @@ FLUX_SYNC_PATH = "test/sync.yaml"
 # k3s packaging revision suffix).
 # ------------------------------------------------------------------------------
 
+COMPONENT_TAG = "v{{ env.COMPONENT_VERSION }}"
 UPSTREAM_TAG = "v{{ env.UPSTREAM_VERSION }}"
 # `k3s1` is the k3s packaging revision, not a second Kubernetes version.
 K3S_IMAGE = "rancher/k3s:v{{ env.KUBERNETES_VERSION }}-k3s1"

@@ -5,7 +5,7 @@
 #   .mise/cluster/push-artifact.sh <registry> <tag>
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
-: "${COMPONENT_VERSION:?must be set (mise.toml [env]); run through mise}"
+: "${COMPONENT_TAG:?must be set (mise.toml [env]); run through mise}"
 : "${UPSTREAM_SOURCE:?must be set (mise.toml [env]); run through mise}"
 : "${UPSTREAM_TAG:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
@@ -47,13 +47,13 @@ revision="${ref}@sha1:$(git rev-parse HEAD)"
 echo "📦 $artifact_url"
 # Push artifacts/rendered/ with OCI manifest metadata so the artifact can be
 # inspected in the registry without pulling it: --source/--revision record git
-# provenance at push time, and cur8s.io/* mirrors cur8s.yaml.
+# provenance at push time, and cur8s.io/* carries component release metadata.
 flux push artifact "$artifact_url" \
   --path="$artifact_dir" \
   --source="$(git config --get remote.origin.url || echo unknown)" \
   --revision="$revision" \
   --annotations="cur8s.io/component=${COMPONENT_NAME}" \
-  --annotations="cur8s.io/version=${COMPONENT_VERSION}" \
+  --annotations="cur8s.io/version=${COMPONENT_TAG}" \
   --annotations="cur8s.io/upstream-source=${UPSTREAM_SOURCE}" \
   --annotations="cur8s.io/upstream-version=${UPSTREAM_TAG}" \
   --annotations="cur8s.io/docs=${COMPONENT_DOCS}" \
