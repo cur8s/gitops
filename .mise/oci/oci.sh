@@ -493,7 +493,7 @@ list_tags() {
         end;
       (.annotations["cur8s.io/upstream-version"] // "-") as $upstream
       | ((.annotations["org.opencontainers.image.revision"] // "-")
-          | sub("@sha1:([0-9a-f]{7})[0-9a-f]{33}$"; "@sha1:\\1")) as $rev
+          | sub("@sha1:(?<sha>[0-9a-f]{7})[0-9a-f]{33}$"; "@sha1:\(.sha)")) as $rev
       | (((.layers // []) | map(.size // 0) | add) // 0 | fmt_bytes) as $size
       | "\($tag)\t\($upstream)\t\($rev)\t\($size)\t\($digest)"
     ' <<<"$manifest_json")"
