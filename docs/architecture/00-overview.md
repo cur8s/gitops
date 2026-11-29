@@ -22,7 +22,7 @@ the broader APIs they install are defined in [the package's opinion](../product/
 | Responsibility | Owner | Implementation |
 | --- | --- | --- |
 | Upstream and package identity | Package repository | Version and identity declarations in [`mise.toml`](../../mise.toml). |
-| Controller installation | Package repository | Captured upstream manifests composed with [`source configuration`](../../src/config/overlays/deploy/kustomization.yaml). |
+| Controller installation | Package repository | Captured upstream manifests composed with [`source configuration`](../../src/overlays/deploy/kustomization.yaml). |
 | Rendered deployment payload | Package repository | The committed [`rendered/`](../../rendered/) tree. |
 | Artifact location, version selection, and credentials | Consuming cluster definition | The `OCIRepository` used by that cluster. |
 | Self-management Kustomization | Consuming cluster definition | A Flux `Kustomization` referencing that source and the package's `./deploy` path (see the [user guide](../user-guide.md)). |

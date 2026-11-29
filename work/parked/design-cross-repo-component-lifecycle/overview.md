@@ -8,7 +8,7 @@ summary: "Settle and document the cross-repository lifecycle patterns needed for
 **Pick up** when starting the next Cur8s component repository (such as `certificates` / cert-manager), where Helm charts, multi-stage Kustomizations, and consuming a published `gitops` release become concrete.
 
 The mechanical conventions and single-component workflow are settled in this repository:
-- Directory layout (`upstream/`, `src/config/`, committed `rendered/deploy/flux.yaml`,
+- Directory layout (`upstream/`, `src/`, committed `rendered/deploy/flux.yaml`,
   without `cur8s.yaml` or an on-disk OCI layout): [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).
 - Six mise namespaces (`auth:`, `upstream:`, `build:`, `dev:`, `verify:`, `release:`, including
   `auth:check:{git,oci,gh}` and `release:publish:{git,oci,gh}`) and standalone `.mise/cluster/`,

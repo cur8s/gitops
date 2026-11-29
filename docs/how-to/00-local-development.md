@@ -28,7 +28,7 @@ ignored `.kube/config`. Use `mise run` for tasks, or `mise exec -- kubectl ...` 
 
 ## Regenerate the deployment payload
 
-Edit authored installation configuration under [`src/config/`](../../src/README.md). The captured
+Edit authored installation configuration under [`src/`](../../src/README.md). The captured
 upstream manifest lives in [`upstream/flux.yaml`](../../upstream/flux.yaml); refresh it explicitly
 when changing the selected upstream release, as described below.
 
@@ -65,7 +65,7 @@ controllers become `Available`, the payload is pushed to the new cluster's local
 repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture is applied, and `OCIRepository/gitops`
 and `Kustomization/gitops` report Ready.
 
-After further edits under `src/config/`, push the regenerated payload to the running `dev` cluster
+After further edits under `src/`, push the regenerated payload to the running `dev` cluster
 and reconcile immediately:
 
 ```sh

@@ -44,7 +44,7 @@ current docs and `mise.toml`, and is in Git history before the commit that trimm
 - The `product/` file list is revisited once the vision is agreed.
 
 **Current implemented layout:** architecture and navigation describe captured inputs under
-`upstream/`, authored configuration under `src/config/`, and disposable generated output under
+`upstream/`, authored configuration under `src/`, and disposable generated output under
 `rendered/`, with `rendered/deploy/flux.yaml` committed (without `cur8s.yaml` or an on-disk OCI
 layout), as documented in
 [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).

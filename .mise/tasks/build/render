@@ -12,6 +12,6 @@ fi
 echo "🔨 Rendering opinionated config → rendered/ ..."
 mkdir -p rendered/deploy
 kustomize build --load-restrictor=LoadRestrictionsNone \
-  src/config/overlays/deploy > rendered/deploy/flux.yaml
+  src/overlays/deploy > rendered/deploy/flux.yaml
 
 echo "   ✅ rendered/deploy/flux.yaml"
