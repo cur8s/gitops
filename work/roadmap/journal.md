@@ -288,3 +288,59 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
 - **Deferred:** Keyless OIDC Cosign signing (`release:sign:oci`) and `.github/workflows/` CI/release
   automation remain parked in
   [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md).
+
+### 2026-11-29 — Add upgrade and recovery verification (Draft)
+
+- **Accomplishments:** Extended end-to-end verification beyond fresh bootstrap to test in-place OCI
+  self-upgrades and Server-Side Apply bootstrap recovery on the disposable `verify` cluster, added
+  read-only multi-channel release inspection tasks, and proved a real Flux minor-version upgrade
+  from published `v0.1.0` (`v2.9.6`) to `v2.10.1` (commits `3dfb7ec`, `9e7891b`, `fb62769`,
+  `64c20bc`, `0d2f0a2`):
+  - Added read-only release history tasks (`release:status` and `release:list:{git,oci,gh}`) backed
+    by `list-tags` / `list-releases` in [`.mise/release/git.sh`](../../.mise/release/git.sh),
+    [`.mise/oci/oci.sh`](../../.mise/oci/oci.sh), and
+    [`.mise/release/github.sh`](../../.mise/release/github.sh) (`3dfb7ec`, `fb62769`).
+  - Re-cut and published `v0.1.0` on Flux `v2.9.6` (`9e7891b`, latest `2.9.x` patch before `2.10`)
+    so the repository has a real published pre-`2.10` release tag baseline for upgrade testing.
+  - Extended [`.mise/oci/oci.sh`](../../.mise/oci/oci.sh) `push` with optional `[artifact_dir]` and
+    `[revision]` arguments (preserving default behavior for all existing callers) and implemented
+    standalone `mise run verify:upgrade` backed by
+    [`.mise/cluster/verify-upgrade.sh`](../../.mise/cluster/verify-upgrade.sh) (`64c20bc`).
+  - Updated durable documentation: [User guide](../../docs/user-guide.md) (roll-forward /
+    no-downgrade **Rollback policy** and `--force-conflicts` in **Recovery** step 1),
+    [Publication and self-management](../../docs/architecture/03-publication-and-self-management.md)
+    (`## Verification scope`), [Local development](../../docs/how-to/00-local-development.md), and
+    [`.mise/README.md`](../../.mise/README.md).
+  - Bumped `UPSTREAM_VERSION` back to `2.10.1` across `mise.toml`, `mise.lock` (all four platforms),
+    `upstream/flux.yaml`, `artifacts/rendered/deploy/flux.yaml`, and Kubernetes compatibility docs
+    (`1.35`–`1.37`) (`0d2f0a2`).
+- **Key decisions:**
+  - Kept `verify:upgrade` as a standalone task alongside `verify:run` rather than folding it into
+    `verify:run`, keeping fresh-install and `VERIFY_DIGEST_FILE` release verification fast and
+    separate.
+  - Kept a single-version working tree (`artifacts/rendered/` holds only the current version),
+    extracting the baseline via `git archive` from the previous `vX.Y.Z` Git release tag (excluding
+    `COMPONENT_TAG`, falling back to `COMPONENT_TAG` when no earlier tag exists, with
+    `VERIFY_BASELINE_REF` override) and pushing local `:from` / `:to` tags to `gitops-verify`'s
+    disposable registry.
+  - Documented roll-forward / no-downgrade as the rollback policy (Kubernetes does not safely
+    downgrade CRD schemas or stored API versions) and kept multi-hop historical Flux matrices and
+    older toolchain pins out of scope.
+- **Learning:**
+  - The first live `verify:upgrade` run caught a real Server-Side Apply conflict in the documented
+    recovery procedure: once `kustomize-controller` takes over self-management, bare
+    `kubectl apply --server-side -f install.yaml` fails with field-manager conflicts against
+    `kustomize-controller` on `ResourceQuota/critical-pods-flux-system` (`.spec.hard.pods`) and all
+    three controller Deployments (`limits.cpu`, `GOMEMLIMIT`, `RUNTIME_NAMESPACE`). Adding
+    `--force-conflicts` to recovery allows `install.yaml` to reapply cleanly, and reconciling
+    `Kustomization/gitops` afterward proves Flux reclaims ownership without drift.
+- **Verification:** `bash -n`, `mise exec -- shellcheck` (0 warnings), `git diff --check`,
+  `mise tasks`, live `mise run release:status` / `release:list:oci`, live `mise run verify:upgrade`
+  across three baselines on pinned `v1.36.6+k3s1` (`v0.1.0 → v0.1.0/v2.9.6`, real patch upgrade
+  `VERIFY_BASELINE_REF=fd1f1ba` `v2.9.0 → v2.9.6`, and real minor upgrade
+  `v0.1.0/v2.9.6 → HEAD/v2.10.1` converging on `to@sha256:9c9c39b7...` with all three controllers
+  `Available` at `v2.10.1` and SSA recovery + Flux reclaim passing), and live `mise run verify:run`
+  on `0d2f0a2` (matching digest `sha256:9c9c39b7e8880659d8efc9e76257a39964d9f187e8ec4b93319b9efd623d8772`)
+  all passed with cluster cleanup.
+- **Handoff:** Cutting and publishing the next package release shipping Flux `v2.10.1` (bumping
+  `COMPONENT_VERSION` in `mise.toml`) remains for the owner when ready.

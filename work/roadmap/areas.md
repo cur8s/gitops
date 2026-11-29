@@ -22,24 +22,7 @@ depth-first and breadth-first work.
 
 | Work area | Rationale |
 | --- | --- |
-| Verification and upstream currency | Extends e2e verification beyond fresh install to test in-place OCI self-upgrades and bootstrap recovery against real Git release tags (starting from `v0.1.0`) on top of the settled package contract, pinned Kubernetes test runtime, current Flux `v2.10.1` release, and hardened release pipeline. |
-| Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, after verification and release procedures settle. |
-
-## Verification and upstream currency
-
-Cover self-managed upgrades and recovery against real release tags on top of the pinned Kubernetes
-test runtime and current Flux release.
-
-**Work**
-
-- [Add upgrade and recovery verification](../todo/7-test-upgrades-and-recovery/overview.md)
-
-**Why / what this unlocks**
-
-Dependable verification coverage against a known Kubernetes N-1 runtime and proven upgrade/recovery
-behavior before cutting 1.0 releases.
-
----
+| Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, now that the package contract, verification, and release procedures have settled. |
 
 ## Documentation structure
 

@@ -96,6 +96,15 @@ owner has agreed the topic order for the review rounds.
   published and verified the first live `v0.1.0` release (`5ba00d4`) across Git, GHCR, and GitHub
   Releases, drafted the closeout account in [Journal](journal.md), and removed
   `work/todo/6-harden-release-publication/`.
+- 2026-11-29: Added read-only release inspection tasks (`release:status`,
+  `release:list:{git,oci,gh}` in `3dfb7ec`, `fb62769`), re-published `v0.1.0` on Flux `v2.9.6`
+  (`9e7891b`) as a pre-`2.10` baseline, implemented standalone `mise run verify:upgrade` backed by
+  `.mise/cluster/verify-upgrade.sh` and extended `.mise/oci/oci.sh` (`64c20bc`), caught and fixed
+  the `--force-conflicts` SSA recovery requirement in [User guide](../../docs/user-guide.md)
+  alongside the roll-forward / no-downgrade rollback policy and updated verification docs, bumped
+  Flux back to `v2.10.1` (`0d2f0a2`) and verified a live `v0.1.0 (v2.9.6) → v2.10.1` upgrade +
+  recovery and fresh `verify:run`, drafted the closeout account in [Journal](journal.md), and
+  removed `work/todo/7-test-upgrades-and-recovery/`.
 
 ---
 
