@@ -47,6 +47,7 @@ when the collection needs its own orientation or reading path.
 | [Vision](product/00-vision.md) | What this package is, why it exists, and what distinguishes its approach. |
 | [Pre-rendered manifests](product/01-pre-rendered-manifests.md) | Why artifacts are constructed before deployment, and the constraints on runtime composition and declared values. |
 | [Constrained Flux installation](product/02-constrained-flux-installation.md) | Controller selection, source recommendations, Notification Controller contract, and exclusions. |
+| [Kubernetes API only](product/03-kubernetes-api-only.md) | Headless operation, optional layered inspection tools, and why Flux was chosen over Argo CD and Carvel. |
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
 | [Architecture overview](architecture/00-overview.md) | Package and consumer responsibilities, bootstrap, and the self-management boundary. |

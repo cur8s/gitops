@@ -22,7 +22,7 @@ Four choices define this approach:
   understand ([Constrained Flux installation](02-constrained-flux-installation.md)).
 - **No extra UI, just Kubernetes:** Manage everything through standard Kubernetes resources, with
   no separate dashboard or workflow tool to learn or maintain, so humans, scripts, and AI agents
-  all share the same interface.
+  all share the same interface ([Kubernetes API only](03-kubernetes-api-only.md)).
 - **Simple bootstrap and self-management:** Install onto a bare cluster with no pre-existing
   registry credentials, then let Flux reconcile itself from there
   ([Architecture overview](../architecture/00-overview.md),
