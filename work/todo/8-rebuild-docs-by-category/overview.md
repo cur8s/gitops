@@ -43,8 +43,10 @@ current docs and `mise.toml`, and is in Git history before the commit that trimm
   end.
 - The `product/` file list is revisited once the vision is agreed.
 
-**Current implemented layout:** architecture and navigation now describe captured inputs under
+**Current implemented layout:** architecture and navigation describe captured inputs under
 `upstream/`, authored configuration under `src/config/`, and disposable generated output under
-`artifacts/`, with the rendered subtree committed and future local OCI packaging ignored, as
+`artifacts/`, with `artifacts/rendered/` committed (and `cur8s.yaml` plus the unused
+`artifacts/oci/` placeholder being dropped in
+[Harden OCI packaging and release publication](../6-harden-release-publication/plan.md)), as
 documented in [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).
 How-to replacement, standards, and final documentation consistency work remain open.

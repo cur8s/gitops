@@ -16,22 +16,41 @@ Restoring them is part of this work:
 
 - `ci.yml` runs the drift and e2e gates (`mise run verify:run`) on pushes to `main` and on pull
   requests.
-- `release.yml` runs on a release tag: checks the tag matches `CUR8S_VERSION`, runs verification,
-  logs in to `ghcr.io`, publishes the OCI artifact, and creates the GitHub release with
-  `install.yaml`.
+- `release.yml` runs on a `v*` release tag (matching `COMPONENT_TAG` in `mise.toml`): logs in to
+  `ghcr.io` with `GITHUB_TOKEN`, then runs the runner-agnostic release tasks defined in
+  [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/overview.md)
+  in order:
+  1. `mise run release:publish:oci` (verifies clean tagged checkout + `origin`, runs `verify:run`,
+     pushes reproducible OCI artifact, verifies remote digest and `cur8s.io/*` annotations).
+  2. `mise run release:sign:oci` (keyless Sigstore/OIDC signing using `id-token: write`, verifying
+     against the workflow URI identity `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`
+     so no personal email is logged in Rekor).
+  3. `mise run release:publish:gh` (verifies GHCR artifact matches `vX.Y.Z@sha1:<HEAD>`, creates
+     the GitHub Release with `install.yaml` and verified OCI digest, and verifies the download).
+  Splitting these into dependent jobs (or steps) lets GitHub Actions' "Re-run failed jobs" recover
+  a partial failure cleanly without re-running earlier steps.
 
 The preserved workflow sources retain historical task and path examples. On resumption, adapt
-callers to the current task interface (`upstream:*`, `build:*`, `dev:*`, `verify:*`, `release:*`)
-and implemented layout: captured `upstream/flux.yaml`, authored `src/config/`, and committed
-`artifacts/rendered/`.
+callers to the current task interface (`upstream:*`, `build:*`, `dev:*`, `verify:*`, `release:cut`,
+`release:publish:{git,oci,gh}`, `release:sign:oci`) and implemented layout: captured
+`upstream/flux.yaml`, authored `src/config/`, and committed `artifacts/rendered/deploy/flux.yaml`.
 
-When picking this up, also incorporate the CI concerns recorded elsewhere:
+When picking this up, also incorporate these CI concerns:
 
 - **CI release safety:** per-version concurrency that never cancels an in-progress publication;
   third-party GitHub Actions pinned to immutable commit SHAs; tag check in `release.yml` matching
-  `CUR8S_VERSION` in `mise.toml`; and alignment with whatever publication safeguards land in
-  [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/overview.md)
-  (immutability preflight, partial-success recovery, post-publish verification, and signing).
+  `COMPONENT_TAG` in `mise.toml`; least-privilege permissions (`contents: write`, `packages: write`,
+  `id-token: write` for keyless OIDC signing); and alignment with the safeguards from
+  [Harden OCI packaging and release publication](../../todo/6-harden-release-publication/overview.md).
+- **Keyless signing & optional extensions (to review when resuming):**
+  - Keep `release:sign:oci` OIDC-only in CI so every signed Cur8s artifact carries the workflow URI
+    identity rather than a personal email, matching consumer `OCIRepository.spec.verify` policies.
+  - *Proposal:* support `workflow_dispatch` (with a `tag` input) in `release.yml` (or a dedicated
+    signing workflow) so a developer can trigger CI signing/publication for an already-pushed tag
+    from a laptop via `gh workflow run`.
+  - *Proposal:* decide whether to also attach cryptographic verification for the GitHub Release
+    `install.yaml` asset (either `cosign sign-blob` uploading `install.yaml.sigstore.json` or
+    `actions/attest-build-provenance` verified with `gh attestation verify`).
 - **Mise in GitHub Actions:** action pinning, caching, and locked installs following
   [Mise standard](../../../docs/standards/mise-standard.md).
 - **CI runner architecture:** running the pinned Kubernetes test runtime (`KUBERNETES_VERSION` /
