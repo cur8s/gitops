@@ -4,10 +4,10 @@ set -euo pipefail
 # Checks render drift, creates the disposable verify cluster, and runs in-place
 # OCI self-upgrade (from the previous Git release tag or VERIFY_BASELINE_REF)
 # plus Server-Side Apply bootstrap recovery.
-kube_context="$(.mise/cluster/cluster.sh context verify)"
+kube_context="$(scripts/cluster/cluster.sh context verify)"
 
 # Refuse to start if a leftover verify cluster exists from an earlier failed run.
-if .mise/cluster/cluster.sh status verify >/dev/null 2>&1; then
+if scripts/cluster/cluster.sh status verify >/dev/null 2>&1; then
   echo "❌ verify cluster already exists ($kube_context) — inspect it or run 'mise run verify:clean' first" >&2
   exit 1
 fi
@@ -26,9 +26,9 @@ fi
 echo "✅ committed tree matches the render"
 
 # Upgrade and recovery verification: deleted on pass, kept on failure.
-if .mise/cluster/cluster.sh create verify && .mise/cluster/verify-upgrade.sh && flux --context "$kube_context" get all -A; then
+if scripts/cluster/cluster.sh create verify && scripts/cluster/verify-upgrade.sh && flux --context "$kube_context" get all -A; then
   echo "✅ upgrade and recovery verification passed — deleting the verify cluster"
-  .mise/cluster/cluster.sh delete verify
+  scripts/cluster/cluster.sh delete verify
 else
   exit_code=$?
   echo "❌ upgrade and recovery verification failed (exit $exit_code) — verify cluster preserved ($kube_context)"

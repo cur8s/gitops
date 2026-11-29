@@ -4,7 +4,7 @@ set -euo pipefail
 # Validates COMPONENT_VERSION and tag absence locally and on origin, runs full
 # drift and cluster verification, then commits mise.toml (if modified) and
 # creates the local annotated release tag without pushing.
-.mise/release/git.sh require-cut-ready
+scripts/release/git.sh require-cut-ready
 mise run verify:run
 
 if [[ -n "$(git status --porcelain -- mise.toml)" ]]; then

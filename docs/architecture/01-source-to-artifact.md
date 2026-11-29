@@ -103,8 +103,8 @@ surface. The current check includes staged changes, so a correct regeneration st
 its updated output is uncommitted.
 
 After that check, verification creates a disposable cluster with
-[`.mise/cluster/cluster.sh`](../../.mise/cluster/cluster.sh) and installs into it with
-[`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh), which boots Flux,
+[`scripts/cluster/cluster.sh`](../../scripts/cluster/cluster.sh) and installs into it with
+[`scripts/cluster/install-component.sh`](../../scripts/cluster/install-component.sh), which boots Flux,
 publishes the payload reproducibly to its local registry, verifies self-management using the
 repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture (`FLUX_SYNC_PATH` in `mise.toml`), and
 asserts that `OCIRepository/gitops` and `Kustomization/gitops` converged on the exact pushed OCI

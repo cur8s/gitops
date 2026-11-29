@@ -2,5 +2,5 @@
 #MISE description="Show dev cluster, registry, and Flux status"
 set -euo pipefail
 # Reports cluster, API, registry, and Flux state; exits non-zero if the cluster does not exist.
-.mise/cluster/cluster.sh status dev
-flux --context "$(.mise/cluster/cluster.sh context dev)" get all -A
+scripts/cluster/cluster.sh status dev
+flux --context "$(scripts/cluster/cluster.sh context dev)" get all -A

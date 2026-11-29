@@ -35,11 +35,11 @@ and surfaces OCI revision, digest, and annotations on `OCIRepository.status.arti
 
 ## Publication annotations
 
-[`.mise/oci/oci.sh`](../../.mise/oci/oci.sh) (used by
+[`scripts/oci/oci.sh`](../../scripts/oci/oci.sh) (used by
 [`release:publish:oci`](../../.mise/tasks/release/publish/oci),
 [`release:publish:gh`](../../.mise/tasks/release/publish/gh),
 [`dev:update`](../../.mise/tasks/dev/update), and
-[`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh)) packages and
+[`scripts/cluster/install-component.sh`](../../scripts/cluster/install-component.sh)) packages and
 pushes `rendered/` with `flux push artifact --reproducible --output=json` and inspects
 remote manifests with `oras`. It attaches these custom OCI manifest annotations from
 [`mise.toml`](../../mise.toml):
@@ -66,7 +66,7 @@ checkout modes:
 See the [Flux OCI metadata documentation](https://fluxcd.io/flux/cheatsheets/oci-artifacts/) for
 how Flux stores and exposes these annotations.
 
-The destination tag is passed explicitly to `.mise/oci/oci.sh push`. Local `dev` and
+The destination tag is passed explicitly to `scripts/oci/oci.sh push`. Local `dev` and
 `verify` pushes use fixed tags (`dev` and `verify`) in disposable k3d registries, while
 `release:publish:oci` always publishes to `CUR8S_REGISTRY` at `COMPONENT_TAG` (`vX.Y.Z`) from a
 clean, tagged checkout verified against `origin`.
@@ -91,7 +91,7 @@ An [OCI descriptor digest](https://github.com/opencontainers/image-spec/blob/mai
 identifies the exact bytes of the OCI manifest, covering both the compressed payload layer and its
 manifest metadata.
 
-[`.mise/oci/oci.sh`](../../.mise/oci/oci.sh) passes
+[`scripts/oci/oci.sh`](../../scripts/oci/oci.sh) passes
 [`--reproducible`](https://fluxcd.io/flux/cmd/flux_push_artifact/) (normalizing
 `org.opencontainers.image.created` to `1970-01-01T00:00:00Z` and tar timestamps) together with
 canonical `--source` and `--revision` values. Because all inputs are deterministic for a tagged

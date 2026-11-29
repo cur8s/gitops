@@ -3,4 +3,4 @@
 set -euo pipefail
 # Read-only SemVer-ordered listing of local and origin Git tags, showing
 # where each tag exists and flagging any commit mismatch.
-.mise/release/git.sh list-tags
+scripts/release/git.sh list-tags

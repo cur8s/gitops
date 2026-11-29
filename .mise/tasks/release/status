@@ -6,8 +6,8 @@ set -euo pipefail
 head_sha="$(git rev-parse --short HEAD)"
 echo "Package: ${COMPONENT_NAME} ${COMPONENT_TAG} (upstream ${UPSTREAM_TAG}, HEAD ${head_sha})"
 echo ""
-.mise/release/git.sh list-tags
+scripts/release/git.sh list-tags
 echo ""
-.mise/oci/oci.sh list-tags
+scripts/oci/oci.sh list-tags
 echo ""
-.mise/release/github.sh list-releases
+scripts/release/github.sh list-releases

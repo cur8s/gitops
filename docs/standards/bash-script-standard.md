@@ -1,13 +1,14 @@
 ---
 title: Bash script standard
-scope: Executable task and helper scripts under .mise/
+scope: Executable task scripts under .mise/tasks/ and helper scripts under scripts/
 version: 1
 ---
 
 # Bash script standard
 
 > [!NOTE]
-> Use this standard when writing, modifying, or reviewing bash scripts under `.mise/`.
+> Use this standard when writing, modifying, or reviewing bash scripts under `.mise/tasks/` or
+> `scripts/`.
 
 ## Required Conventions
 
@@ -21,14 +22,14 @@ Apply every applicable convention in this section.
 
 - Write task scripts top-to-bottom with no shell functions, `case` dispatchers, or `trap` handlers.
 - Handle cleanup or failure reporting inline with `if ... else ... fi` rather than `trap`.
-- Reserve multi-action dispatch (`case` and functions) for dedicated helper scripts outside
-  `.mise/tasks/`.
+- Reserve multi-action dispatch (`case` and functions) for dedicated helper scripts under
+  `scripts/`.
 
 ---
 
 ### BASH-002: Execute shared helpers, guard required env vars, and never source them
 
-**Applies to:** Helper scripts outside `.mise/tasks/`.
+**Applies to:** Helper scripts under `scripts/`.
 
 **Rule:**
 
@@ -43,7 +44,7 @@ Apply every applicable convention in this section.
 
 ### BASH-003: Keep statements flat and guard truncating pipes under `pipefail`
 
-**Applies to:** Every script under `.mise/`.
+**Applies to:** Every script under `.mise/tasks/` and `scripts/`.
 
 **Rule:**
 
@@ -58,7 +59,7 @@ Apply every applicable convention in this section.
 
 ### BASH-004: Keep script comments self-contained and contract-first
 
-**Applies to:** Comments across `.mise/`.
+**Applies to:** Comments across `.mise/tasks/` and `scripts/`.
 
 **Rule:**
 
@@ -71,12 +72,12 @@ Apply every applicable convention in this section.
 
 ### BASH-005: Verify scripts with `bash -n` and pinned `shellcheck`
 
-**Applies to:** Any edit to scripts under `.mise/`.
+**Applies to:** Any edit to scripts under `.mise/tasks/` or `scripts/`.
 
 **Rule:** Before committing script changes, run syntax checking and static analysis with zero
 warnings:
 
 ```sh
-find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
-find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
+find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
+find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```

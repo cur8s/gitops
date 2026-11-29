@@ -11,8 +11,8 @@ The mechanical conventions and single-component workflow are settled in this rep
 - Directory layout (`upstream/`, `src/`, committed `rendered/deploy/flux.yaml`,
   without `cur8s.yaml` or an on-disk OCI layout): [From source to artifact](../../../docs/architecture/01-source-to-artifact.md).
 - Six mise namespaces (`auth:`, `upstream:`, `build:`, `dev:`, `verify:`, `release:`, including
-  `auth:check:{git,oci,gh}` and `release:publish:{git,oci,gh}`) and standalone `.mise/cluster/`,
-  `.mise/oci/`, and `.mise/release/` helpers: [Local development](../../../docs/how-to/00-local-development.md), [Mise standard](../../../docs/standards/mise-standard.md), and [Bash script standard](../../../docs/standards/bash-script-standard.md).
+  `auth:check:{git,oci,gh}` and `release:publish:{git,oci,gh}`) and standalone `scripts/cluster/`,
+  `scripts/oci/`, and `scripts/release/` helpers: [Local development](../../../docs/how-to/00-local-development.md), [Mise standard](../../../docs/standards/mise-standard.md), and [Bash script standard](../../../docs/standards/bash-script-standard.md).
 - Independent SemVer (`vX.Y.Z` tags across Git, GitHub Releases, OCI, and `cur8s.io/version`) and eight agreed capability package names (`gitops`, `certificates`, `secrets`, `gateway`, `postgres`, `metrics`, `logging`, `grafana`): [Publication and self-management](../../../docs/architecture/03-publication-and-self-management.md#version-identity-and-immutable-publication).
 
 **Remaining cross-repo design work to settle when resuming:**

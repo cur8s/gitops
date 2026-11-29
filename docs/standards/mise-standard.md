@@ -73,17 +73,18 @@ Apply every applicable convention in this section.
 
 ---
 
-### MISE-005: Separate file tasks from supporting helpers under `.mise/`
+### MISE-005: Separate file tasks under `.mise/tasks/` from supporting helpers under `scripts/`
 
-**Applies to:** Directory layout under `.mise/`.
+**Applies to:** Task layout under `.mise/` and supporting helpers under `scripts/`.
 
 **Rule:**
 
 - Define tasks as executable files under `.mise/tasks/<namespace>/<action>` (or nested namespaces
   such as `.mise/tasks/<namespace>/<subnamespace>/<action>`) rather than inline `[tasks.*]` tables
   in `mise.toml`.
-- Place supporting helper scripts and configuration outside `.mise/tasks/` (for example under
-  `.mise/cluster/`, `.mise/oci/`, or `.mise/release/`) so mise never discovers them as tasks.
+- Keep `.mise/` to `tasks/` only; place supporting helper scripts and configuration under `scripts/`
+  (for example under `scripts/cluster/`, `scripts/oci/`, or `scripts/release/`) so mise never
+  discovers them as tasks.
 
 ---
 

@@ -9,7 +9,7 @@
 # Run by auth:check:git, release:cut, release:status, release:list:git, and
 # release:publish:{git,oci,gh}; not a mise task.
 #
-#   .mise/release/git.sh validate-semver|check-auth|require-cut-ready|require-local-tag|require-origin-tag|push-tag|list-tags
+#   scripts/release/git.sh validate-semver|check-auth|require-cut-ready|require-local-tag|require-origin-tag|push-tag|list-tags
 set -euo pipefail
 : "${COMPONENT_VERSION:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_TAG:?must be set (mise.toml [env]); run through mise}"

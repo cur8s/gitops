@@ -3,4 +3,4 @@
 set -euo pipefail
 # Verifies read-only that gh is authenticated with write permission on the
 # target repository before running release:publish:gh.
-.mise/release/github.sh check-auth
+scripts/release/github.sh check-auth

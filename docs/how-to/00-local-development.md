@@ -92,13 +92,14 @@ the additional guarantee that fresh capture and rendering match the recorded fil
 
 ## Verify the committed result
 
-Check whitespace in both unstaged and staged changes (and lint bash scripts when `.mise/` changed):
+Check whitespace in both unstaged and staged changes (and lint bash scripts when `.mise/tasks/` or
+`scripts/` changed):
 
 ```sh
 git diff --check
 git diff --cached --check
-find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
-find .mise -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
+find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
+find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```
 
 Commit changed captured inputs or authored configuration together with their regenerated output

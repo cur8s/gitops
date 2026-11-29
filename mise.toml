@@ -3,8 +3,8 @@
 # curl, openssl, jq, gh) ride the host; mise.lock pins tool download checksums.
 #
 # Tasks live as executable scripts under .mise/tasks/ (run `mise tasks` to list
-# them). Supporting helpers and config live under .mise/cluster/, .mise/oci/,
-# and .mise/release/ so they are never discovered as tasks; see .mise/README.md.
+# them). Supporting helpers and config live under scripts/cluster/,
+# scripts/oci/, and scripts/release/; see scripts/README.md.
 
 [settings]
 # mise.lock records each tool's download URL and checksum per platform;
@@ -17,7 +17,7 @@ locked = true
 
 [env]
 # Cur8s organization-wide OCI registry targeted by release:publish:oci (dev and
-# verify push to the k3d cluster's local registry via .mise/oci/oci.sh).
+# verify push to the k3d cluster's local registry via scripts/oci/oci.sh).
 CUR8S_REGISTRY = "ghcr.io/cur8s"
 
 # Component package identity and independent SemVer (MAJOR.MINOR.PATCH),

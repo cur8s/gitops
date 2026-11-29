@@ -6,9 +6,9 @@
 # sources and Kustomizations in flux-system report Ready, and verifies Flux reconciled
 # the exact pushed OCI manifest digest. When VERIFY_DIGEST_FILE is set, writes the
 # verified digest to that file.
-# Run by dev:create and verify:run after .mise/cluster/cluster.sh create; not a mise task.
+# Run by dev:create and verify:run after scripts/cluster/cluster.sh create; not a mise task.
 #
-#   .mise/cluster/install-component.sh dev|verify
+#   scripts/cluster/install-component.sh dev|verify
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
 : "${KUBECONFIG:?must be set (mise.toml [env]); run through mise}"
@@ -28,7 +28,7 @@ artifact_tag="$target_cluster"
 # Server-side apply handles the large CRDs cleanly.
 # Wait for Flux CRDs to be Established and controller Deployments Available
 # before creating any Flux custom resources.
-kube_context="$(.mise/cluster/cluster.sh context "$target_cluster")"
+kube_context="$(scripts/cluster/cluster.sh context "$target_cluster")"
 flux --context "$kube_context" check --pre
 kubectl --context "$kube_context" apply --server-side -f "$FLUX_BOOTSTRAP_MANIFEST"
 kubectl --context "$kube_context" wait crd -l app.kubernetes.io/part-of=flux \
@@ -38,12 +38,12 @@ kubectl --context "$kube_context" -n flux-system \
 
 # Push the rendered artifact from the host to the cluster's local registry
 # (localhost:<port>) before creating the OCIRepository so Flux finds it immediately.
-registry_host_address="$(.mise/cluster/cluster.sh registry-host-address "$target_cluster")"
-pushed_digest="$(.mise/oci/oci.sh push "$registry_host_address" "$artifact_tag")"
+registry_host_address="$(scripts/cluster/cluster.sh registry-host-address "$target_cluster")"
+pushed_digest="$(scripts/oci/oci.sh push "$registry_host_address" "$artifact_tag")"
 
 # Point Flux (inside the cluster) at that same local registry via its in-cluster
 # address (<cluster>-registry:5000), then apply the repo's declarative sync manifests.
-registry_cluster_address="$(.mise/cluster/cluster.sh registry-cluster-address "$target_cluster")"
+registry_cluster_address="$(scripts/cluster/cluster.sh registry-cluster-address "$target_cluster")"
 oci_repository_url="oci://${registry_cluster_address}/${COMPONENT_NAME}"
 flux --context "$kube_context" create source oci "$COMPONENT_NAME" \
   --url "$oci_repository_url" \

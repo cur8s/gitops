@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Repo-local self-management Kustomization for dev and verify clusters.
 #
-# Applied by .mise/cluster/install-component.sh and dev:update after Flux's
+# Applied by scripts/cluster/install-component.sh and dev:update after Flux's
 # CRDs are Established and controllers are Available. From then on Flux
 # reconciles its own install from the local k3d registry's OCI artifact.
 #

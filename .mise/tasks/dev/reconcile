@@ -3,5 +3,5 @@
 set -euo pipefail
 # Targets only this repo's component (the Kustomization named after it,
 # with its source), never every Kustomization on the cluster.
-flux --context "$(.mise/cluster/cluster.sh context dev)" -n flux-system \
+flux --context "$(scripts/cluster/cluster.sh context dev)" -n flux-system \
   reconcile kustomization "$COMPONENT_NAME" --with-source

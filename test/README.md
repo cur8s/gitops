@@ -6,7 +6,7 @@ published OCI artifact.
 
 - [`sync.yaml`](sync.yaml): the local self-management `Kustomization` referenced by
   `FLUX_SYNC_PATH` in [`mise.toml`](../mise.toml) and applied by
-  [`.mise/cluster/install-component.sh`](../.mise/cluster/install-component.sh) and
+  [`scripts/cluster/install-component.sh`](../scripts/cluster/install-component.sh) and
   [`dev:update`](../.mise/tasks/dev/update).
 
 [Local development](../docs/how-to/00-local-development.md) explains the disposable cluster

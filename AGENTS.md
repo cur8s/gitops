@@ -22,8 +22,8 @@
 
 ## Mise and task scripts
 
-- When editing `mise.toml` or scripts under `.mise/`, follow `docs/standards/mise-standard.md` and
-  `docs/standards/bash-script-standard.md`.
+- When editing `mise.toml` or scripts under `.mise/` or `scripts/`, follow
+  `docs/standards/mise-standard.md` and `docs/standards/bash-script-standard.md`.
 
 ## Verification
 

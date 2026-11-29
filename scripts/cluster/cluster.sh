@@ -8,9 +8,9 @@
 # side without sharing state, colliding on host ports, or touching any cluster
 # this repository did not create.
 #
-# Run by dev:*, verify:*, and .mise/cluster/install-component.sh; not a mise task.
+# Run by dev:*, verify:*, and scripts/cluster/install-component.sh; not a mise task.
 #
-#   .mise/cluster/cluster.sh create|delete|status|registry-host-address|registry-cluster-address|context dev|verify
+#   scripts/cluster/cluster.sh create|delete|status|registry-host-address|registry-cluster-address|context dev|verify
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
 # Require the repo-local kubeconfig so k3d never writes to ~/.kube/config.
@@ -46,7 +46,7 @@ create() {
   # k3d waits for the Kubernetes API server before returning, and wires the
   # cluster's containerd to trust the dedicated local registry container.
   k3d cluster create "$cluster_name" \
-    --config .mise/cluster/k3d-config.yaml \
+    --config scripts/cluster/k3d-config.yaml \
     --image "$K3S_IMAGE" \
     --registry-create "$registry_container"
 

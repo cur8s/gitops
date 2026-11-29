@@ -5,9 +5,9 @@ set -euo pipefail
 # authentication, and an absent remote OCI tag. Runs verify:run to capture the
 # tested digest, pushes the reproducible OCI artifact, and verifies remote
 # digest and annotations via oras.
-.mise/release/git.sh require-origin-tag
-.mise/oci/oci.sh check-auth
-.mise/oci/oci.sh require-absent
+scripts/release/git.sh require-origin-tag
+scripts/oci/oci.sh check-auth
+scripts/oci/oci.sh require-absent
 
 tested_digest_file="$(mktemp)"
 if VERIFY_DIGEST_FILE="$tested_digest_file" mise run verify:run; then
@@ -24,12 +24,12 @@ if [[ ! "$tested_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
   exit 1
 fi
 
-pushed_digest="$(.mise/oci/oci.sh push "$CUR8S_REGISTRY" "$COMPONENT_TAG")"
+pushed_digest="$(scripts/oci/oci.sh push "$CUR8S_REGISTRY" "$COMPONENT_TAG")"
 if [[ "$pushed_digest" != "$tested_digest" ]]; then
   echo "❌ pushed OCI digest ${pushed_digest} does not match tested digest ${tested_digest}" >&2
   exit 1
 fi
 
-.mise/oci/oci.sh verify-published "$tested_digest" >/dev/null
+scripts/oci/oci.sh verify-published "$tested_digest" >/dev/null
 echo "✅ published and verified oci://${CUR8S_REGISTRY}/${COMPONENT_NAME}:${COMPONENT_TAG}@${tested_digest}"
 echo "   next: mise run release:publish:gh"

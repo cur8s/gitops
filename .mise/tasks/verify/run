@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #MISE description="Check drift and run the end-to-end cluster verification"
 set -euo pipefail
-kube_context="$(.mise/cluster/cluster.sh context verify)"
+kube_context="$(scripts/cluster/cluster.sh context verify)"
 
 # Refuse to start if a leftover verify cluster exists from an earlier failed run.
-if .mise/cluster/cluster.sh status verify >/dev/null 2>&1; then
+if scripts/cluster/cluster.sh status verify >/dev/null 2>&1; then
   echo "❌ verify cluster already exists ($kube_context) — inspect it or run 'mise run verify:clean' first" >&2
   exit 1
 fi
@@ -23,9 +23,9 @@ fi
 echo "✅ committed tree matches the render"
 
 # End-to-end cluster verification: deleted on pass, kept on failure.
-if .mise/cluster/cluster.sh create verify && .mise/cluster/install-component.sh verify && flux --context "$kube_context" get all -A; then
+if scripts/cluster/cluster.sh create verify && scripts/cluster/install-component.sh verify && flux --context "$kube_context" get all -A; then
   echo "✅ verification passed — deleting the verify cluster"
-  .mise/cluster/cluster.sh delete verify
+  scripts/cluster/cluster.sh delete verify
 else
   exit_code=$?
   echo "❌ verification failed (exit $exit_code) — verify cluster preserved ($kube_context)"

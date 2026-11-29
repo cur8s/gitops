@@ -111,7 +111,7 @@ rejected alternatives and trade-offs behind this model.
 
 Once a production version is published, it must keep identifying the same content. Development
 tags (`dev` and `verify`) live only in disposable local k3d registries via
-[`.mise/oci/oci.sh`](../../.mise/oci/oci.sh); production releases always
+[`scripts/oci/oci.sh`](../../scripts/oci/oci.sh); production releases always
 target `CUR8S_REGISTRY` at `COMPONENT_TAG` (`vX.Y.Z`) with preflight immutability checks.
 
 ## Bootstrap before self-management
@@ -123,10 +123,10 @@ declared OCI source.
 
 | Stage | Required state | Current local operation |
 | --- | --- | --- |
-| Install controllers | The selected Flux installation resources exist in the cluster. | [`.mise/cluster/install-component.sh`](../../.mise/cluster/install-component.sh) (called by [`dev:create`](../../.mise/tasks/dev/create) and [`verify:run`](../../.mise/tasks/verify/run) after `.mise/cluster/cluster.sh create`) applies the locally rendered installation with server-side apply. |
-| Establish readiness | Required CRDs and controllers are usable before Flux custom resources are applied. | `.mise/cluster/install-component.sh` waits for Flux CRDs (`app.kubernetes.io/part-of=flux`) to be `Established` and controller Deployments to be `Available`. |
-| Declare self-management | A source selects the artifact and a Kustomization selects its installation content. | `.mise/cluster/install-component.sh` pushes the reproducible artifact, creates the local OCI source, and applies the repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture (`FLUX_SYNC_PATH`) after CRD and controller readiness. |
-| Verify convergence | The declared artifact is acquired and its installation is healthy. | `.mise/cluster/install-component.sh` waits for `OCIRepository` and `Kustomization` Ready and asserts both converged on `<tag>@<pushed_digest>`. |
+| Install controllers | The selected Flux installation resources exist in the cluster. | [`scripts/cluster/install-component.sh`](../../scripts/cluster/install-component.sh) (called by [`dev:create`](../../.mise/tasks/dev/create) and [`verify:run`](../../.mise/tasks/verify/run) after `scripts/cluster/cluster.sh create`) applies the locally rendered installation with server-side apply. |
+| Establish readiness | Required CRDs and controllers are usable before Flux custom resources are applied. | `scripts/cluster/install-component.sh` waits for Flux CRDs (`app.kubernetes.io/part-of=flux`) to be `Established` and controller Deployments to be `Available`. |
+| Declare self-management | A source selects the artifact and a Kustomization selects its installation content. | `scripts/cluster/install-component.sh` pushes the reproducible artifact, creates the local OCI source, and applies the repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture (`FLUX_SYNC_PATH`) after CRD and controller readiness. |
+| Verify convergence | The declared artifact is acquired and its installation is healthy. | `scripts/cluster/install-component.sh` waits for `OCIRepository` and `Kustomization` Ready and asserts both converged on `<tag>@<pushed_digest>`. |
 
 The local source uses the disposable cluster's registry and selected test tag. Production source
 coordinates, credentials, and the selected release version belong to the consuming cluster
@@ -154,8 +154,8 @@ installation. The [user guide](../user-guide.md) contains the current operator p
 ## Verification scope
 
 [`verify:run`](../../.mise/tasks/verify/run) captures upstream, renders, and checks agreement with
-the committed files before creating a disposable cluster with `.mise/cluster/cluster.sh` and
-installing into it with `.mise/cluster/install-component.sh`. That flow creates the cluster from the
+the committed files before creating a disposable cluster with `scripts/cluster/cluster.sh` and
+installing into it with `scripts/cluster/install-component.sh`. That flow creates the cluster from the
 explicit `K3S_IMAGE` tag derived from `KUBERNETES_VERSION` in [`mise.toml`](../../mise.toml) (with
 `kubectl` pinned to the same version), asserts that both the `kubectl` client and Kubernetes API
 server versions match `KUBERNETES_VERSION` (allowing k3s' `+k3s…` suffix), runs `flux check --pre`,
@@ -173,7 +173,7 @@ tested-equals-published OCI digest identity on that selected runtime.
 
 [`verify:upgrade`](../../.mise/tasks/verify/upgrade) reuses the same disposable `verify` cluster to
 verify in-place OCI self-upgrades and bootstrap recovery via
-[`.mise/cluster/verify-upgrade.sh`](../../.mise/cluster/verify-upgrade.sh). It extracts the
+[`scripts/cluster/verify-upgrade.sh`](../../scripts/cluster/verify-upgrade.sh). It extracts the
 baseline `rendered/` payload (falling back to `artifacts/rendered/` for older release tags) from
 the previous Git release tag (or `VERIFY_BASELINE_REF`) with
 `git archive` without modifying the working tree, bootstraps that baseline, establishes

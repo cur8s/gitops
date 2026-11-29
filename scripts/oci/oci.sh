@@ -9,14 +9,14 @@
 # exact same manifest digest.
 #
 # Run by dev:update, auth:check:oci, release:status, release:list:oci,
-# release:publish:{oci,gh}, .mise/cluster/install-component.sh, and
-# .mise/cluster/verify-upgrade.sh; not a mise task.
+# release:publish:{oci,gh}, scripts/cluster/install-component.sh, and
+# scripts/cluster/verify-upgrade.sh; not a mise task.
 #
-#   .mise/oci/oci.sh push <registry> <tag> [artifact_dir] [revision]
-#   .mise/oci/oci.sh check-auth
-#   .mise/oci/oci.sh require-absent
-#   .mise/oci/oci.sh verify-published [expected_digest]
-#   .mise/oci/oci.sh list-tags
+#   scripts/oci/oci.sh push <registry> <tag> [artifact_dir] [revision]
+#   scripts/oci/oci.sh check-auth
+#   scripts/oci/oci.sh require-absent
+#   scripts/oci/oci.sh verify-published [expected_digest]
+#   scripts/oci/oci.sh list-tags
 #
 # Human status logs for push and verify-published go to stderr so callers can
 # capture stdout as a bare digest; list-tags prints its table to stdout.

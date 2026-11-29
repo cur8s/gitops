@@ -14,10 +14,10 @@
 # registry exercises a full steady-state upgrade and recovery cycle without
 # modifying the working tree or requiring older toolchain pins.
 #
-# Run by verify:upgrade after .mise/cluster/cluster.sh create verify; not a mise task.
+# Run by verify:upgrade after scripts/cluster/cluster.sh create verify; not a mise task.
 #
-#   .mise/cluster/verify-upgrade.sh
-#   VERIFY_BASELINE_REF=<git-ref> .mise/cluster/verify-upgrade.sh
+#   scripts/cluster/verify-upgrade.sh
+#   VERIFY_BASELINE_REF=<git-ref> scripts/cluster/verify-upgrade.sh
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_TAG:?must be set (mise.toml [env]); run through mise}"
@@ -41,7 +41,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-kube_context="$(.mise/cluster/cluster.sh context verify)"
+kube_context="$(scripts/cluster/cluster.sh context verify)"
 
 # Select the baseline Git ref to upgrade from. An explicit VERIFY_BASELINE_REF
 # override wins (useful for testing against an older commit or tag). Otherwise,
@@ -184,12 +184,12 @@ kubectl --context "$kube_context" -n flux-system \
 # subsequent upgrade starts from the same state as a production cluster.
 # Host tools push via localhost:<port>; Flux pulls from <cluster>-registry:5000.
 echo "📦 [2/5] Establishing self-management on :from (${baseline_ref})..."
-registry_host_address="$(.mise/cluster/cluster.sh registry-host-address verify)"
-registry_cluster_address="$(.mise/cluster/cluster.sh registry-cluster-address verify)"
+registry_host_address="$(scripts/cluster/cluster.sh registry-host-address verify)"
+registry_cluster_address="$(scripts/cluster/cluster.sh registry-cluster-address verify)"
 oci_repository_url="oci://${registry_cluster_address}/${COMPONENT_NAME}"
 
 baseline_revision="${baseline_ref}@sha1:${baseline_sha}"
-from_digest="$(.mise/oci/oci.sh push "$registry_host_address" from "${baseline_dir}/${baseline_payload_dir}" "$baseline_revision")"
+from_digest="$(scripts/oci/oci.sh push "$registry_host_address" from "${baseline_dir}/${baseline_payload_dir}" "$baseline_revision")"
 
 flux --context "$kube_context" create source oci "$COMPONENT_NAME" \
   --url "$oci_repository_url" \
@@ -205,7 +205,7 @@ assert_revisions "from@${from_digest}"
 # Step 3: Push the candidate working-tree rendered/ as :to using the
 # standard oci.sh push contract. The cluster remains on :from until step 4.
 echo "📦 [3/5] Pushing candidate payload as :to (${COMPONENT_TAG}, ${UPSTREAM_TAG})..."
-to_digest="$(.mise/oci/oci.sh push "$registry_host_address" to)"
+to_digest="$(scripts/oci/oci.sh push "$registry_host_address" to)"
 
 # Step 4: Trigger an in-place self-upgrade by switching only OCIRepository's
 # tag from :from to :to (never kubectl apply on flux.yaml), then reconcile and

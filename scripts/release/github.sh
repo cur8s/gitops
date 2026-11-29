@@ -12,11 +12,11 @@
 # Run by auth:check:gh, release:status, release:list:gh, and release:publish:gh;
 # not a mise task.
 #
-#   .mise/release/github.sh check-auth
-#   .mise/release/github.sh require-absent
-#   .mise/release/github.sh publish <oci_digest>
-#   .mise/release/github.sh verify-asset
-#   .mise/release/github.sh list-releases
+#   scripts/release/github.sh check-auth
+#   scripts/release/github.sh require-absent
+#   scripts/release/github.sh publish <oci_digest>
+#   scripts/release/github.sh verify-asset
+#   scripts/release/github.sh list-releases
 set -euo pipefail
 : "${CUR8S_REGISTRY:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"

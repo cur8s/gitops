@@ -4,10 +4,10 @@
 set -euo pipefail
 # Requires a running dev cluster; pushes the rendered artifact, applies
 # FLUX_SYNC_PATH, and triggers immediate reconciliation.
-if ! registry_host_address="$(.mise/cluster/cluster.sh registry-host-address dev 2>/dev/null)"; then
+if ! registry_host_address="$(scripts/cluster/cluster.sh registry-host-address dev 2>/dev/null)"; then
   echo "❌ dev cluster is not running — run 'mise run dev:create' first" >&2
   exit 1
 fi
-.mise/oci/oci.sh push "$registry_host_address" dev >/dev/null
-kubectl --context "$(.mise/cluster/cluster.sh context dev)" apply -f "$FLUX_SYNC_PATH"
+scripts/oci/oci.sh push "$registry_host_address" dev >/dev/null
+kubectl --context "$(scripts/cluster/cluster.sh context dev)" apply -f "$FLUX_SYNC_PATH"
 mise run dev:reconcile

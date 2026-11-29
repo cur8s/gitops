@@ -3,4 +3,4 @@
 set -euo pipefail
 # Read-only SemVer-ordered listing of published OCI tags in
 # CUR8S_REGISTRY/COMPONENT_NAME with upstream version, Git revision, and digest.
-.mise/oci/oci.sh list-tags
+scripts/oci/oci.sh list-tags
