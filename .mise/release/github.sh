@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
-# Check, create, and verify GitHub Releases and their install.yaml asset via gh.
+# Own the GitHub Release distribution channel: immutability preflight, release
+# creation with the static install.yaml bootstrap asset, and download
+# verification.
+#
+# A bare cluster needs static YAML (install.yaml) to bootstrap Flux before Flux
+# can reconcile the OCI artifact. Both channels must ship the exact same
+# rendered bytes (FLUX_BOOTSTRAP_MANIFEST) under the same vX.Y.Z tag, and the
+# GitHub Release notes record the already-verified OCI manifest digest so
+# operators can pin both channels to the same release.
+#
 # Run by release:publish:gh; not a mise task.
 #
 #   .mise/release/github.sh require-absent
@@ -24,11 +33,16 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
   usage
 fi
 
+# gh is an unmanaged host prerequisite (authenticated locally by the developer
+# or via GITHUB_TOKEN in CI); fail fast with a clear message if it is absent.
 if ! command -v gh >/dev/null 2>&1; then
   echo "❌ gh CLI is required on the host to manage GitHub Releases" >&2
   exit 1
 fi
 
+# Derive the canonical <owner>/<repo> slug from COMPONENT_SOURCE and pass it
+# explicitly via -R so gh never guesses the target repository from local Git
+# remotes (such as forks or secondary remotes).
 repo_slug="${COMPONENT_SOURCE#https://github.com/}"
 repo_slug="${repo_slug%.git}"
 repo_slug="${repo_slug%/}"
@@ -45,6 +59,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Enforce release immutability before writing anything: once GitHub Release
+# COMPONENT_TAG exists, never overwrite or edit it. Require an explicit 404 /
+# "release not found" response rather than treating any non-zero exit as absent
+# so expired gh auth or API failures abort instead of looking like a free tag.
 require_absent() {
   local output
   local status=0
@@ -61,6 +79,12 @@ require_absent() {
   exit 1
 }
 
+# Create the GitHub Release and attach the exact committed bootstrap manifest
+# under the stable consumer-facing asset name "install.yaml" without
+# re-rendering. Records both the verified OCI manifest digest and install.yaml
+# SHA-256 (via openssl, which is portable across macOS and Linux) in the notes,
+# and passes --verify-tag so GitHub refuses to create a tag implicitly if
+# release:publish:git has not already pushed COMPONENT_TAG.
 publish() {
   local oci_digest="$1"
   if [[ ! "$oci_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
@@ -98,6 +122,9 @@ NOTES
   echo "✅ created GitHub Release ${COMPONENT_TAG} on ${repo_slug} with install.yaml (sha256:${install_sha256})"
 }
 
+# Post-publish verification: download install.yaml back from GitHub and assert
+# it is byte-for-byte identical to FLUX_BOOTSTRAP_MANIFEST, proving the static
+# bootstrap channel serves the exact same bytes packaged into the OCI artifact.
 verify_asset() {
   if [[ ! -f "$FLUX_BOOTSTRAP_MANIFEST" ]]; then
     echo "❌ bootstrap manifest missing: ${FLUX_BOOTSTRAP_MANIFEST}" >&2

@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Manage this repository's local k3d clusters (dev and verify).
-# Tasks run this helper; it is not a mise task. Clusters are named from
-# COMPONENT_NAME and the target: <component>-dev and <component>-verify.
+# Own the lifecycle and addressing of this repository's disposable local k3d
+# clusters (dev and verify).
+#
+# Keeping two isolated clusters (<component>-dev and <component>-verify), each
+# with its own local OCI registry and the repo-local KUBECONFIG, lets
+# interactive development and clean-room end-to-end verification run side by
+# side without sharing state, colliding on host ports, or touching any cluster
+# this repository did not create.
+#
+# Run by dev:*, verify:*, and .mise/cluster/install-component.sh; not a mise task.
 #
 #   .mise/cluster/cluster.sh create|delete|status|registry-host-address|registry-cluster-address|context dev|verify
-#
-# Each cluster gets its own local OCI registry: container <name>-registry,
-# reached in-cluster as <name>-registry:5000 and from the host on a port k3d
-# picks, so clusters coexist without port conflicts.
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
-# k3d writes contexts here; unset, it would write ~/.kube/config.
+# Require the repo-local kubeconfig so k3d never writes to ~/.kube/config.
 : "${KUBECONFIG:?must be set (mise.toml [env]); run through mise}"
 : "${KUBERNETES_VERSION:?must be set (mise.toml [env]); run through mise}"
 : "${K3S_IMAGE:?must be set (mise.toml [env]); run through mise}"
@@ -25,25 +28,32 @@ cluster_name="$COMPONENT_NAME-$2"
 kube_context="k3d-$cluster_name"
 registry_container="$cluster_name-registry"
 
+# Look up the ephemeral host port Docker assigned to this cluster's registry.
+# Letting k3d pick an open host port instead of hard-coding one lets dev,
+# verify, and other local clusters coexist without port conflicts. Host tools
+# push via this localhost:<port> address, while Flux inside the cluster pulls
+# from the stable in-cluster name <registry_container>:5000.
 registry_host_address() {
   local port
   port="$(docker inspect -f '{{(index .NetworkSettings.Ports "5000/tcp" 0).HostPort}}' "$registry_container")"
   echo "localhost:$port"
 }
 
-# Create the cluster from K3S_IMAGE, verify client and server Kubernetes
-# versions match KUBERNETES_VERSION, and wait until the local registry responds.
-# Fails if a cluster with the same name already exists.
+# Provision a fresh cluster and registry from the pinned Kubernetes runtime so
+# local runs always start from a known-clean state (fails if the cluster
+# already exists so stale state is never reused silently).
 create() {
-  # Create the k3d cluster and its dedicated local OCI registry.
-  # k3d waits for the Kubernetes API server before returning.
+  # k3d waits for the Kubernetes API server before returning, and wires the
+  # cluster's containerd to trust the dedicated local registry container.
   k3d cluster create "$cluster_name" \
     --config .mise/cluster/k3d-config.yaml \
     --image "$K3S_IMAGE" \
     --registry-create "$registry_container"
 
-  # Query both client and server Kubernetes versions and fail fast if either
-  # diverges from KUBERNETES_VERSION (allowing k3s' +k3s... server suffix).
+  # End-to-end verification is our Kubernetes compatibility boundary, so prove
+  # both the pinned kubectl client and the live API server actually match
+  # KUBERNETES_VERSION before installing any manifests (k3s appends a +k3s...
+  # packaging suffix to the server version).
   local version_json client_version server_version expected_version
   expected_version="v${KUBERNETES_VERSION}"
   version_json="$(kubectl --context "$kube_context" version -o json)"
@@ -59,20 +69,26 @@ create() {
     exit 1
   fi
 
-  # Wait for the local OCI registry to accept requests (k3d does not wait for it).
+  # k3d waits for the API server, not the sidecar registry container. Block
+  # until /v2/ responds so the immediate OCI push during installation cannot
+  # race with registry startup.
   local address
   address="$(registry_host_address)"
   curl -sf --retry 30 --retry-delay 2 --retry-all-errors "http://$address/v2/" >/dev/null
   echo "✅ cluster $cluster_name (context $kube_context), registry $address (in-cluster $registry_container:5000)"
 }
 
-# Succeeds when the cluster is already gone; k3d removes its registry too.
+# Tear down the cluster and its attached registry/network. Succeeds even when
+# the cluster is already gone so cleanup tasks are safe to re-run after failed
+# or partial runs.
 delete() {
   k3d cluster delete "$cluster_name"
 }
 
-# Fails only when the cluster does not exist; a stopped or unhealthy cluster
-# is reported, not failed.
+# Report whether the cluster exists and whether its API and registry are
+# reachable. Fails only when the cluster does not exist so verify:run can use
+# the exit code to detect leftover verify clusters, while dev:status can still
+# diagnose a stopped or unhealthy cluster without aborting.
 status() {
   k3d cluster list "$cluster_name"
   if kubectl --context "$kube_context" get nodes >/dev/null 2>&1; then

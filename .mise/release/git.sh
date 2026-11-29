@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# Validate Git release state and push release tags atomically to origin.
+# Enforce Git release preconditions and push release tags atomically to origin.
+#
+# An immutable vX.Y.Z Git tag on origin is the anchor for the whole release
+# pipeline: release:cut validates and creates the tag locally, release:publish:git
+# publishes it to origin, and release:publish:{oci,gh} refuse to write to any
+# downstream channel unless clean HEAD matches that exact tag on origin.
+#
 # Run by release:cut and release:publish:{git,oci,gh}; not a mise task.
 #
 #   .mise/release/git.sh validate-semver|require-cut-ready|require-local-tag|require-origin-tag|push-tag
@@ -16,6 +22,9 @@ if [[ $# -ne 1 ]]; then
   usage
 fi
 
+# Reject malformed versions, leading zeros, or mismatched tag prefixes before
+# any verification or remote call so Git tags, GitHub Releases, OCI tags, and
+# cur8s.io/version annotations always share the exact same vMAJOR.MINOR.PATCH.
 validate_semver() {
   local semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
   if [[ ! "$COMPONENT_VERSION" =~ $semver_regex ]]; then
@@ -45,6 +54,12 @@ require_origin_remote() {
   fi
 }
 
+# Resolve COMPONENT_TAG on origin to its underlying commit SHA (empty if absent).
+# Annotated tags (created by release:cut) store a tag-object SHA at
+# refs/tags/<tag> and the peeled commit SHA at refs/tags/<tag>^{}; preferring
+# the peeled ref lets us compare annotated and lightweight tags alike directly
+# against HEAD. Under set -e, network or auth failures abort rather than looking
+# like a missing tag.
 query_origin_tag_sha() {
   local lines
   local peeled_sha=""
@@ -68,6 +83,14 @@ query_origin_tag_sha() {
   fi
 }
 
+# Preflight for release:cut before running the expensive verify:run cluster test.
+# Ensures the target version does not already exist locally or on origin, and
+# permits only two starting states:
+#   - Clean tree: cutting an already-committed unreleased version (e.g. v0.1.0).
+#   - Only mise.toml modified (on a branch, never detached): cutting after a
+#     version bump that release:cut will commit only if verify:run passes.
+# Any other uncommitted change is rejected so unrelated edits are never silently
+# swept into a release commit or tagged unverified.
 require_cut_ready() {
   validate_semver
   require_origin_remote
@@ -113,6 +136,9 @@ require_cut_ready() {
   echo "✅ ready to cut ${COMPONENT_TAG} (version ${COMPONENT_VERSION})"
 }
 
+# Preflight for release:publish:git: confirm release:cut already tagged clean
+# HEAD locally and that origin does not yet have COMPONENT_TAG, preventing
+# accidental tag overwrites or pushing from a different commit.
 require_local_tag() {
   validate_semver
   require_origin_remote
@@ -141,6 +167,11 @@ require_local_tag() {
   echo "✅ local tag ${COMPONENT_TAG} matches HEAD (${head_sha}) and is absent on origin"
 }
 
+# Preflight for downstream publish tasks (release:publish:oci and
+# release:publish:gh): prove the checked-out commit is clean and matches the
+# published tag on origin so neither channel can ever ship artifacts for an
+# unpushed, modified, or wrong commit (works on both branch and detached-tag
+# checkouts).
 require_origin_tag() {
   validate_semver
   require_origin_remote
@@ -173,6 +204,10 @@ require_origin_tag() {
   echo "✅ origin tag ${COMPONENT_TAG} matches clean HEAD (${head_sha})"
 }
 
+# Push the release commit and tag to origin without ever creating an orphaned
+# tag. On a branch, --atomic ensures that if the branch push is rejected (e.g.
+# origin moved ahead), the tag is not pushed alone. On a detached HEAD, verify
+# the commit is already reachable from an origin branch before pushing the tag.
 push_tag() {
   local branch
   branch="$(git branch --show-current)"
