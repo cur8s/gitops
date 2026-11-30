@@ -7,8 +7,8 @@
 Read [Constrained Flux installation](../product/02-constrained-flux-installation.md) for which
 controllers are installed and excluded. Read
 [Pre-rendered manifests](../product/01-pre-rendered-manifests.md) for the reconciliation model, and
-[Publication and self-management](../architecture/03-publication-and-self-management.md) for the
-release contract and self-management boundary.
+[Architecture overview](../architecture/00-overview.md) for the ownership and self-management
+boundary.
 
 ## Prerequisites and compatibility
 
@@ -25,7 +25,8 @@ release contract and self-management boundary.
 
 Upstream Flux versions are recorded separately in OCI annotations (`cur8s.io/upstream-version`,
 `cur8s.io/upstream-source`) and surfaced in-cluster on `OCIRepository.status.artifact.metadata`;
-see [Version identity and immutable publication](../architecture/03-publication-and-self-management.md#version-identity-and-immutable-publication).
+see [Independent versioning](../product/04-independent-versioning.md) and
+[Package contract](../architecture/01-package-contract.md).
 
 ### Kubernetes compatibility
 
@@ -154,7 +155,7 @@ operation.
 
 Once self-management is active, Flux continuously reconciles its own installation from the OCI
 artifact declared in your consuming repository (see
-[Operation and recovery after the handoff](../architecture/03-publication-and-self-management.md#operation-and-recovery-after-the-handoff)).
+[Bootstrap, self-management, and recovery](../architecture/00-overview.md#bootstrap-self-management-and-recovery)).
 Inspect the reconciled revision, OCI metadata, and controller health at any time:
 
 ```sh

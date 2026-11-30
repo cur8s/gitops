@@ -25,7 +25,6 @@ Those goals are also why this package uses Flux rather than two widely used alte
 
 Flux operates strictly through declarative Kubernetes resources, requires no bundled UI, and is
 modular enough to ship only the controllers needed
-([Constrained Flux installation](02-constrained-flux-installation.md)). To see how this package is
-built, packaged, and reconciled, continue to the
-[Architecture overview](../architecture/00-overview.md), or jump straight to
-[Install and operate](../how-to/01-install-and-operate.md).
+([Constrained Flux installation](02-constrained-flux-installation.md)). Continue to
+[Independent versioning](04-independent-versioning.md) for why this package is named and versioned
+as its own curated capability rather than mirroring upstream Flux tags.

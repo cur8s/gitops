@@ -46,9 +46,9 @@ Captured upstream input and authored configuration survive cleanup. Keep all han
 outside `rendered/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
 render again. Rendering itself does not fetch upstream or require a cluster.
 
-[From source to artifact](../architecture/01-source-to-artifact.md) explains the input boundary
-and committed review surface. [Artifact contents and metadata](../architecture/02-artifact-contents-and-metadata.md)
-identifies the generated files.
+[Repository and build pipeline](../architecture/02-repository-and-build.md) explains the input
+boundary and committed review surface. [Package contract](../architecture/01-package-contract.md)
+identifies the generated payload and its metadata.
 
 ## Try an uncommitted candidate locally
 
@@ -120,8 +120,8 @@ derived from `KUBERNETES_VERSION`, asserts that both `kubectl` and the Kubernete
 that version, runs `flux check --pre`, boots Flux, pushes to its local registry, and verifies
 self-management. Expected result: the task exits successfully
 and removes its cluster and registry. It exercises fresh installation, self-management, and
-reconciled OCI digest verification on the selected runtime; the
-[verification scope](../architecture/03-publication-and-self-management.md#verification-scope)
+reconciled OCI digest verification on the selected runtime;
+[Verification and its boundaries](../architecture/02-repository-and-build.md#verification-and-its-boundaries)
 describes its limits.
 
 If the cluster stage fails, the environment is retained for inspection. Diagnose it with the
@@ -212,7 +212,7 @@ digest). Advancing the runtime is always a reviewed repository change:
 
 The development and verify tasks push to local registries. Remote publication is a separate,
 explicitly authorized sequence described in
-[Publication and self-management](../architecture/03-publication-and-self-management.md):
+[Release pipeline](../architecture/03-release-pipeline.md):
 
 ## Cut and publish a release
 

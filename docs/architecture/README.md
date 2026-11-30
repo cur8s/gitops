@@ -1,19 +1,29 @@
 # Architecture
 
-> [!NOTE]
-> Follow this reading path to understand the package boundary, rendering pipeline, artifact
-> identity, and handoff to Flux self-management.
+These documents are split into two parts: **package and cluster architecture** for operators and
+builders using `gitops`, followed by **repository and delivery architecture** for maintainers
+working inside this repository.
 
-Read the overview first, then consult the explanation that owns the mechanism you are considering.
+## Package and cluster architecture
+
+Read these two documents to understand how `gitops` runs in a cluster, how other packages and
+cluster repositories build on top of it, and what each release guarantees.
 
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 1 | [Overview](00-overview.md) | Package and consumer responsibilities, bootstrap, and the self-management boundary. |
-| 2 | [From source to artifact](01-source-to-artifact.md) | Pinned inputs, explicit upstream capture, rendering, committed output, and verification boundaries. |
-| 3 | [Artifact contents and metadata](02-artifact-contents-and-metadata.md) | Rendered installation payload, publication annotations, cluster-side identification, and reproducible OCI identity. |
-| 4 | [Publication and self-management](03-publication-and-self-management.md) | Release contract, monotonic release pipeline, partial-failure recovery, self-management, and verification scope. |
+| 1 | [Architecture overview](00-overview.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| 2 | [Package contract](01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
 
-The [product documents](../product/README.md) explain the purpose and choices this architecture
-supports. Use the [install and operate guide](../how-to/01-install-and-operate.md) for installation,
-upgrade, and recovery procedures, and the [documentation strategy](../README.md) when maintaining
-these explanations.
+## Repository and delivery architecture
+
+Continue here if you maintain or contribute to this repository.
+
+| Order | Document | What it explains |
+| --- | --- | --- |
+| 3 | [Repository and build pipeline](02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
+| 4 | [Release pipeline](03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |
+
+The [product documents](../product/README.md) explain the purpose and choices behind this design.
+Use [Install and operate](../how-to/01-install-and-operate.md) for cluster operations and
+[Local development](../how-to/00-local-development.md) for local build, verification, and release
+commands.

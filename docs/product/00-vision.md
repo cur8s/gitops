@@ -12,7 +12,7 @@ GitOps engine is the foundation that makes that possible: you can inspect what w
 reaches a cluster, trust that the same inputs produce the same result across environments, roll out
 patches only when you choose, and recover without detective work.
 
-Four choices define this approach:
+Five choices define this approach:
 
 - **Render before deploying:** Build the final manifests before deployment so the published
   artifact and declared environment inputs determine exactly what runs, making every change
@@ -23,6 +23,10 @@ Four choices define this approach:
 - **No extra UI, just Kubernetes:** Manage everything through standard Kubernetes resources, with
   no separate dashboard or workflow tool to learn or maintain, so humans, scripts, and AI agents
   all share the same interface ([Kubernetes API only](03-kubernetes-api-only.md)).
+- **Versioned as a capability, not a Flux mirror:** Manage Flux and its opinionated configuration
+  as one curated unit—which is why this package is named `gitops` rather than `flux` and carries
+  its own Semantic Version, while still surfacing the bundled Flux version so you can always
+  identify what is running ([Independent versioning](04-independent-versioning.md)).
 - **Simple bootstrap and self-management:** Install onto a bare cluster with no pre-existing
   registry credentials, then let Flux reconcile itself from there
   ([Architecture overview](../architecture/00-overview.md),

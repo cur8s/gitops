@@ -16,7 +16,7 @@ explaining its mechanisms; let readers consult procedures and standards as their
 | Category | Responsibility | Writing form |
 | --- | --- | --- |
 | [`product/`](product/README.md) | Audience, problem, intended value, pre-rendered-manifest philosophy, and the package's supported surface and boundaries. | Explain purpose and choices, with their rationale. |
-| [`architecture/`](architecture/README.md) | Package boundary, source-to-artifact pipeline, artifact contents and metadata, publication, and self-management. | Explain responsibilities, mechanisms, and invariants. |
+| [`architecture/`](architecture/README.md) | Package and cluster architecture (ownership, bootstrap, self-management, extensibility, contract) and repository delivery architecture (build, verification, release pipeline). | Explain responsibilities, mechanisms, and invariants. |
 | [`how-to/`](how-to/README.md) | Operator bootstrap, upgrades, and recovery; local development, verification, and release publication. | Give prerequisites, actions, and observable results. |
 | [`standards/`](standards/README.md) | Agreed technical conventions and the reasons for them. | State rules, their scope, rationale, and examples. |
 
@@ -48,12 +48,13 @@ when the collection needs its own orientation or reading path.
 | [Pre-rendered manifests](product/01-pre-rendered-manifests.md) | Why manifests are rendered before deployment, OCI artifact distribution, and permitted environment values. |
 | [Constrained Flux installation](product/02-constrained-flux-installation.md) | Which Flux controllers are installed, which are excluded, and why. |
 | [Kubernetes API only](product/03-kubernetes-api-only.md) | Why there is no built-in UI, optional client-side tools like Headlamp and k9s, and why Flux over Argo CD and Carvel. |
+| [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
-| [Architecture overview](architecture/00-overview.md) | Package and consumer responsibilities, bootstrap, and the self-management boundary. |
-| [From source to artifact](architecture/01-source-to-artifact.md) | Pinned inputs, explicit upstream capture, rendering, committed output, and verification boundaries. |
-| [Artifact contents and metadata](architecture/02-artifact-contents-and-metadata.md) | Rendered installation payload, publication annotations, cluster-side identification, and reproducible OCI identity. |
-| [Publication and self-management](architecture/03-publication-and-self-management.md) | Release contract, monotonic release pipeline, partial-failure recovery, self-management, and verification scope. |
+| [Architecture overview](architecture/00-overview.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| [Package contract](architecture/01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
+| [Repository and build pipeline](architecture/02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
+| [Release pipeline](architecture/03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |
 | [Repository entry files standard](standards/repository-entry-files-standard.md) | What belongs in the root README, agent instructions, and directory READMEs. |
 | [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, `[env]` validation, file tasks, and `#MISE` headers. |
 | [Bash script standard](standards/bash-script-standard.md) | Linear task scripts, executed helpers, flat statements, self-contained comments, and `shellcheck` verification. |
