@@ -1,55 +1,42 @@
 # Independent versioning
 
-This package is named `gitops`, not `flux`, because Cur8s treats upstream Flux plus its curated
-configuration as one opinionated platform capability. That curated unit carries its own
-`MAJOR.MINOR.PATCH` Semantic Version (`vX.Y.Z`) across Git tags, GitHub Releases, and OCI tags—
-independent of upstream Flux's version number.
+This package is named `gitops`, not `flux`, because Cur8s treats Flux and its curated configuration
+as a single product. It carries its own [Semantic Version](https://semver.org/) rather than
+mirroring Flux's version number: a Flux release tells you what upstream shipped; a `gitops` release
+tells you what will actually run on your cluster.
 
-## Compatibility contract over upstream numbers
+Upstream Flux and Cur8s configuration change on different schedules. Even when the bundled Flux
+release stays the same, a change to labels, overlays, or defaults still requires a new immutable
+release. Tying the package tag to Flux's version leaves no clean way to ship that change: reusing
+Flux's tag (`v2.10.1`) would overwrite an immutable release, adding a fourth number (`v2.10.1.1`)
+breaks Semantic Versioning, build metadata (`v2.10.1+r.1`) is ignored in version comparisons and
+illegal in OCI tags, and prerelease suffixes (`v2.10.1-r.1`) sort *before* the release they patch.
+Giving the package its own version avoids those compromises—version bumps follow what actually
+changes for operators, whether the change comes from a new Flux release or from Cur8s's own
+manifests.
 
-SemVer increments reflect the impact on this package's documented compatibility contract, whether a
-change originates in upstream Flux or in Cur8s's own manifests and defaults:
+Every release uses a leading `v`—for example `v0.1.0`—and keeps that exact string everywhere the
+release appears. Stripping the `v` in one place while keeping it in another forces operators and
+scripts to translate version strings between tools and invites subtle mismatches. Keeping the `v`
+prefix everywhere also matches the convention upstream Flux and the Kubernetes ecosystem already
+use:
 
-- **MAJOR:** An incompatible change to documented behavior or interfaces.
-- **MINOR:** Backward-compatible new functionality or capabilities.
-- **PATCH:** Backward-compatible fixes, packaging corrections, or dependency updates.
+| Where you see it | Release `v0.1.0` |
+| --- | --- |
+| Git tag | `v0.1.0` |
+| GitHub Release | `v0.1.0` (with `install.yaml`) |
+| OCI registry | `oci://ghcr.io/cur8s/gitops:v0.1.0` |
+| OCI annotations | `cur8s.io/version: v0.1.0` |
 
-An upstream major, minor, or patch label is a useful signal, not a mechanical rule: a Cur8s-only
-change can trigger any appropriate increment, and an upstream update is bumped according to how it
-affects consumers of this package.
+Once a tag is published, it never changes. If a release introduces a problem, recovery always moves
+forward to a new patch version rather than overwriting a published tag or downgrading Flux's CRDs,
+which Kubernetes cannot safely roll back.
 
-## Why not reuse Flux's version?
+A tag like `v0.1.0` has one trade-off: it does not tell you which Flux release is inside. Every
+OCI artifact therefore records the bundled Flux version (such as `v2.10.1`) in its OCI manifest
+annotations, which Flux exposes inside the cluster on the `OCIRepository` status—so you can always
+see both versions together ([Package contract](../architecture/01-package-contract.md)).
 
-Upstream Flux and Cur8s packaging evolve on different schedules. A Cur8s-only manifest fix still
-needs a new immutable release even when the bundled Flux version has not changed. Trying to encode
-both into an upstream-derived tag breaks either SemVer or OCI immutability:
-
-| Rejected scheme | Example | Why it fails |
-| --- | --- | --- |
-| Reuse upstream version | `2.10.1` | A Cur8s-only fix cannot be released without overwriting an immutable tag. |
-| Fourth numeric component | `2.10.1.1` | Violates SemVer's `MAJOR.MINOR.PATCH` structure. |
-| SemVer build metadata | `2.10.1+r.1` | Ignored by SemVer precedence, and `+` is invalid in OCI tags. |
-| Prerelease suffix | `2.10.1-r.1` | SemVer sorts prereleases *before* the base version and ties history to upstream. |
-
-## Identifying what is running
-
-The trade-off of independent versioning is that a package tag like `v0.1.0` does not by itself name
-the bundled Flux version. Cur8s compensates by attaching upstream provenance directly to every
-published OCI artifact and surfacing it inside the cluster, so operators can inspect both the
-Cur8s package version and the exact Flux release running on a cluster at any time (see
-[Package contract](../architecture/01-package-contract.md)).
-
-Across the broader Cur8s platform, each capability (`gitops`, databases, ingress, observability,
-and so on) versions independently under `ghcr.io/cur8s/<name>`, while a separate platform bill of
-materials (BOM) pins tested combinations of exact capability versions together.
-
-## Immutable releases and roll-forward recovery
-
-Once a release tag (`vX.Y.Z`) is published, its content never changes. Because Kubernetes cannot
-safely downgrade Flux CRD schemas or stored API versions, upgrades are strictly forward-only: if a
-release introduces a defect, recovery rolls forward to a new immutable patch version rather than
-overwriting or downgrading an existing tag.
-
-To see how this package is structured, bootstrapped, and self-managed in a cluster, continue to the
-[Architecture overview](../architecture/00-overview.md), or jump straight to
+Continue to the [Architecture overview](../architecture/00-overview.md) for how this package is
+structured, bootstrapped, and self-managed in a cluster, or jump straight to
 [Install and operate](../how-to/01-install-and-operate.md).
