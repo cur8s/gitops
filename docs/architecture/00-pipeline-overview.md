@@ -1,9 +1,9 @@
 # Pipeline overview
 
-This repository turns upstream Flux into a reviewed, immutable OCI artifact and matching bootstrap
-manifest through a four-stage pipeline: **fetch upstream, transform, verify, and release**. Every
-stage has a dedicated home in the repository and a clear boundary so routine builds stay offline,
-reviewers see the exact YAML that ships, and published artifacts match what passed verification.
+Every Cur8s package repository turns an upstream project into a reviewed, immutable OCI artifact
+through the same four-stage pipeline: **fetch upstream, transform, verify, and release**.
+Separating these stages keeps everyday builds offline, lets reviewers inspect the exact YAML that
+ships, and guarantees published artifacts match what passed verification.
 
 ```mermaid
 flowchart LR
@@ -12,21 +12,36 @@ flowchart LR
     V --> R["4. Release<br/>Git, GHCR, GitHub"]
 ```
 
-| Stage | Repository paths | Key architectural decision |
-| --- | --- | --- |
-| 1. Fetch upstream | [`upstream/`](../../upstream/README.md) | Capture upstream manifests explicitly and commit the snapshot in Git so routine builds never silently drift when upstream changes. |
-| 2. Transform | [`src/`](../../src/README.md) → [`rendered/deploy/flux.yaml`](../../rendered/deploy/flux.yaml) | Apply authored overlays to the captured snapshot to produce final static YAML in a disposable `rendered/` tree, committed so reviewers inspect the exact bytes that will ship. |
-| 3. Verify | [`test/`](../../test/README.md) | Prove both zero build drift and live cluster behavior on a disposable, version-pinned k3d cluster using test fixtures kept outside `src/` and `rendered/`. |
-| 4. Release | [`.mise/tasks/`](../../.mise/README.md) & [`scripts/`](../../scripts/README.md) | Package `rendered/` deterministically and publish monotonically across Git, GHCR, and GitHub Releases so the locally tested OCI digest matches what ships. |
+1. **Fetch upstream ([`upstream/`](../../upstream/README.md)):** Pull or generate the raw upstream
+   inputs (release YAML, Helm chart, or CLI export) and commit them in Git as a known, versioned
+   baseline to customize.
+2. **Transform ([`src/`](../../src/README.md) → `rendered/`):** Apply the customizations in `src/`
+   to produce the final Kubernetes manifests under `rendered/`, committed so anyone can review
+   exactly what will ship.
+3. **Verify ([`test/`](../../test/README.md)):** Confirm the build reproduces cleanly from source
+   and prove the rendered package works on a local Kubernetes cluster.
+4. **Release (`rendered/` → Git, GHCR, GitHub):** Tag the release and publish `rendered/` as an
+   immutable OCI artifact (alongside any release assets).
 
-[`mise.toml`](../../mise.toml) and [`mise.lock`](../../mise.lock) tie all four stages together in
-two ways. First, they pin every version (`UPSTREAM_VERSION`, `COMPONENT_VERSION`,
-`KUBERNETES_VERSION`) and checksum-lock every tool (`flux2`, `kustomize`, `kubectl`, `k3d`, `oras`)
-so any laptop or CI runner produces identical bytes. Second, `mise` provides the runner-agnostic
-task interface under `.mise/tasks/` so local development and automated workflows execute the exact
-same pipeline.
+Every stage runs identically on a developer's laptop and in CI (such as GitHub Actions), which
+requires matching tool versions and environment settings everywhere. [mise](https://mise.jdx.dev/)
+handles both: [`mise.toml`](../../mise.toml) pins tool versions and shared configuration,
+[`mise.lock`](../../mise.lock) checksum-locks downloads across supported platforms, and
+[`.mise/tasks/`](../../.mise/README.md) exposes each stage as a runnable task
+([Mise standard](../standards/mise-standard.md)).
 
-Once a release is published, consuming clusters bootstrap once from `install.yaml` and reconcile
-continuously from the OCI artifact ([Bootstrap and self-management](05-bootstrap-and-self-management.md)).
-Continue to [Fetch and render](01-fetch-and-render.md) for how upstream Flux manifests are captured
-and transformed.
+The automation itself is plain Bash calling those pinned CLIs alongside standard host tools such as
+`git`, `curl`, and `jq`. Putting the logic in linear task scripts under `.mise/tasks/` and shared
+helpers under [`scripts/`](../../scripts/README.md) avoids custom build frameworks and keeps
+pipeline behavior out of CI-specific workflow YAML
+([Bash script standard](../standards/bash-script-standard.md)).
+
+For verification, [k3d](https://k3d.io/) on Docker spins up a version-pinned local Kubernetes
+cluster and a throwaway OCI registry for each run. Pushing an artifact, installing the package, and
+verifying reconciliation stay completely local—no shared test cluster or cloud account required.
+
+Put together, a laptop or CI runner needs only `mise` and Docker: `mise` provides the locked
+toolchain and task entry points, Bash glues the CLIs together across every stage, and Docker runs
+the ephemeral clusters and registries that verify the result. The remaining documents in this
+directory show how this package implements each stage, starting with
+[Fetch and render](01-fetch-and-render.md).
