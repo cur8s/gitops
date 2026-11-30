@@ -28,8 +28,10 @@ exact artifact version it wants to run and declares any values specific to that 
 Flux reconciles the cluster mechanically—applying those manifests and correcting drift without ever
 rendering charts, discovering newer versions, or branching on live cluster state.
 
-Because every structural decision is already settled before the artifact is published, the same
-package can be reviewed once and promoted across clusters without rebuilding it.
+Publishing releases to an OCI registry separates distribution from the source repository and build
+tools. Git stays focused on authored configuration and review history, while an OCI artifact
+carries a content digest, can be promoted across clusters without rebuilding, and fits into
+standard registry replication, access control, and verification.
 
 ## Permitted composition and environment values
 

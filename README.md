@@ -22,7 +22,7 @@ templates resolved at runtime.
 
 1. [Vision](docs/product/00-vision.md): what this package is, why it exists, and what distinguishes its approach.
 2. [Pre-rendered manifests](docs/product/01-pre-rendered-manifests.md): which decisions resolve before deployment and what reconciliation may compose.
-3. [Constrained Flux installation](docs/product/02-constrained-flux-installation.md): installed controllers, source recommendations, and capability boundaries.
+3. [Constrained Flux installation](docs/product/02-constrained-flux-installation.md): which Flux controllers are installed, which are excluded, and why.
 4. [Kubernetes API only](docs/product/03-kubernetes-api-only.md): why there is no built-in UI, optional inspection tools, and why Flux over Argo CD or Carvel.
 5. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
 6. [Architecture overview](docs/architecture/00-overview.md): package ownership, bootstrap, and self-management.

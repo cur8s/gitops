@@ -4,8 +4,8 @@
 > Use this guide to bootstrap, verify, upgrade, and recover the Cur8s `gitops` package on a
 > Kubernetes cluster.
 
-Read [Constrained Flux installation](../product/02-constrained-flux-installation.md) for controller
-selection, source recommendations, and the Notification Controller contract. Read
+Read [Constrained Flux installation](../product/02-constrained-flux-installation.md) for which
+controllers are installed and excluded. Read
 [Pre-rendered manifests](../product/01-pre-rendered-manifests.md) for the reconciliation model, and
 [Publication and self-management](../architecture/03-publication-and-self-management.md) for the
 release contract and self-management boundary.
