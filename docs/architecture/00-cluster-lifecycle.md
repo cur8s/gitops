@@ -1,16 +1,14 @@
-# Architecture overview
+# Cluster lifecycle and extensibility
 
-The Cur8s `gitops` package (`ghcr.io/cur8s/gitops`) delivers a pre-rendered, constrained Flux
-installation—the source, kustomize, and notification controllers—under an independent Semantic
-Version. Its runtime design separates **what this package ships** (the static controller
-installation) from **what each consuming cluster owns** (where to fetch it, which version to run,
-and everything built on top of it).
+The `gitops` package delivers only the static Flux controller installation (the source, kustomize,
+and notification controllers). Everything specific to a cluster—where to fetch the package, which
+version to run, and what else gets reconciled—belongs to the consuming cluster's GitOps repository.
 
 ## Ownership boundary
 
-Cluster-specific coordinates, version choices, and registry credentials stay outside the package.
-The same published release therefore reconciles identically from `ghcr.io`, a private mirror, or a
-local registry without rebuilding.
+Keeping cluster-specific coordinates, version choices, and registry credentials out of the package
+lets the same published release reconcile identically from `ghcr.io`, a private mirror, or a local
+registry without rebuilding.
 
 | Responsibility | Owner | Mechanism |
 | --- | --- | --- |
@@ -21,9 +19,9 @@ local registry without rebuilding.
 
 ## Bootstrap, self-management, and recovery
 
-Flux cannot reconcile itself before its CRDs and controllers exist. Each release ships the exact
-same rendered controller installation in two forms: a static `install.yaml` asset on GitHub
-Releases for bootstrap and recovery, and an immutable OCI artifact for steady-state reconciliation.
+Flux cannot reconcile itself before its CRDs and controllers exist. Each release therefore ships
+the exact same rendered installation as a static `install.yaml` asset on GitHub Releases for
+bootstrap and recovery, and as an immutable OCI artifact for steady-state reconciliation.
 
 ```mermaid
 flowchart LR
@@ -82,5 +80,4 @@ the rest of the platform and its applications:
 
 For operator commands covering bootstrap, inspection, upgrades, and recovery, see
 [Install and operate](../how-to/01-install-and-operate.md). Continue to
-[Package contract](01-package-contract.md) for what each release ships and how to inspect it in a
-registry or cluster.
+[Package contract](01-package-contract.md) for what each release ships and how to inspect it.

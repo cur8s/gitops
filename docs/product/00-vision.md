@@ -29,7 +29,7 @@ Five choices define this approach:
   identify what is running ([Independent versioning](04-independent-versioning.md)).
 - **Simple bootstrap and self-management:** Install onto a bare cluster with no pre-existing
   registry credentials, then let Flux reconcile itself from there
-  ([Architecture overview](../architecture/00-overview.md),
+  ([Cluster lifecycle and extensibility](../architecture/00-cluster-lifecycle.md),
   [Install and operate](../how-to/01-install-and-operate.md)).
 
 At the heart of this approach is a hard line between **decision time** outside the cluster and

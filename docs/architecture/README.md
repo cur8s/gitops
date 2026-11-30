@@ -1,22 +1,17 @@
 # Architecture
 
-These documents are split into two parts: **package and cluster architecture** for operators and
-builders using `gitops`, followed by **repository and delivery architecture** for maintainers
-working inside this repository.
+These documents cover two distinct halves: **package and cluster architecture** for operators and
+builders using `gitops`, and **repository and delivery architecture** for maintainers working inside
+this repository.
 
 ## Package and cluster architecture
 
-Read these two documents to understand how `gitops` runs in a cluster, how other packages and
-cluster repositories build on top of it, and what each release guarantees.
-
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 1 | [Architecture overview](00-overview.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| 1 | [Cluster lifecycle and extensibility](00-cluster-lifecycle.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
 | 2 | [Package contract](01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
 
 ## Repository and delivery architecture
-
-Continue here if you maintain or contribute to this repository.
 
 | Order | Document | What it explains |
 | --- | --- | --- |

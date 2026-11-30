@@ -51,7 +51,7 @@ when the collection needs its own orientation or reading path.
 | [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
-| [Architecture overview](architecture/00-overview.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| [Cluster lifecycle and extensibility](architecture/00-cluster-lifecycle.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
 | [Package contract](architecture/01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
 | [Repository and build pipeline](architecture/02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
 | [Release pipeline](architecture/03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |

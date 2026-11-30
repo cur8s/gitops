@@ -7,8 +7,8 @@
 Read [Constrained Flux installation](../product/02-constrained-flux-installation.md) for which
 controllers are installed and excluded. Read
 [Pre-rendered manifests](../product/01-pre-rendered-manifests.md) for the reconciliation model, and
-[Architecture overview](../architecture/00-overview.md) for the ownership and self-management
-boundary.
+[Cluster lifecycle and extensibility](../architecture/00-cluster-lifecycle.md) for the ownership
+and self-management boundary.
 
 ## Prerequisites and compatibility
 
@@ -155,7 +155,7 @@ operation.
 
 Once self-management is active, Flux continuously reconciles its own installation from the OCI
 artifact declared in your consuming repository (see
-[Bootstrap, self-management, and recovery](../architecture/00-overview.md#bootstrap-self-management-and-recovery)).
+[Bootstrap, self-management, and recovery](../architecture/00-cluster-lifecycle.md#bootstrap-self-management-and-recovery)).
 Inspect the reconciled revision, OCI metadata, and controller health at any time:
 
 ```sh
