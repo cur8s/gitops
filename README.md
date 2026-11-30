@@ -26,7 +26,7 @@ templates resolved at runtime.
 4. [Kubernetes API only](docs/product/03-kubernetes-api-only.md): why there is no built-in UI, optional inspection tools, and why Flux over Argo CD or Carvel.
 5. [Independent versioning](docs/product/04-independent-versioning.md): why this package is named `gitops` with its own SemVer, provenance visibility, and roll-forward immutability.
 6. [Bootstrap and self-management](docs/architecture/00-bootstrap-and-self-management.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
-7. [Package contract](docs/architecture/01-package-contract.md): dual-channel layout, `cur8s.io/*` OCI annotations, cluster inspection, and digest pinning.
+7. [Release artifacts](docs/architecture/01-release-artifacts.md): dual-channel layout, `cur8s.io/*` OCI annotations, cluster inspection, and digest pinning.
 8. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
 9. [Repository and build pipeline](docs/architecture/02-repository-and-build.md): repo layout, pinned inputs, explicit capture, deterministic rendering, and verification.
 10. [Release pipeline](docs/architecture/03-release-pipeline.md): reproducible OCI packaging, monotonic publication stages, and partial-failure recovery.

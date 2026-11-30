@@ -47,4 +47,4 @@ Whether run by hand or by automation, the lifecycle follows three stages:
 
 For operator commands covering bootstrap, inspection, upgrades, and recovery, see
 [Install and operate](../how-to/01-install-and-operate.md). Continue to
-[Package contract](01-package-contract.md) for what each release ships and how to inspect it.
+[Release artifacts](01-release-artifacts.md) for what each release ships and how to inspect it.

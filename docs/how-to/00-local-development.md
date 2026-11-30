@@ -47,7 +47,7 @@ outside `rendered/`. If the captured manifest is missing, run `mise run upstream
 render again. Rendering itself does not fetch upstream or require a cluster.
 
 [Repository and build pipeline](../architecture/02-repository-and-build.md) explains the input
-boundary and committed review surface. [Package contract](../architecture/01-package-contract.md)
+boundary and committed review surface. [Release artifacts](../architecture/01-release-artifacts.md)
 identifies the generated payload and its metadata.
 
 ## Try an uncommitted candidate locally

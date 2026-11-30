@@ -26,7 +26,7 @@ bootstrap and self-management lifecycle.
 Upstream Flux versions are recorded separately in OCI annotations (`cur8s.io/upstream-version`,
 `cur8s.io/upstream-source`) and surfaced in-cluster on `OCIRepository.status.artifact.metadata`;
 see [Independent versioning](../product/04-independent-versioning.md) and
-[Package contract](../architecture/01-package-contract.md).
+[Release artifacts](../architecture/01-release-artifacts.md).
 
 ### Kubernetes compatibility
 
