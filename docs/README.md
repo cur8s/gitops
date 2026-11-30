@@ -52,9 +52,10 @@ when the collection needs its own orientation or reading path.
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
 | [Bootstrap and self-management](architecture/00-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery. |
-| [Release artifacts](architecture/01-release-artifacts.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
-| [Repository and build pipeline](architecture/02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
-| [Release pipeline](architecture/03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |
+| [Release artifacts](architecture/01-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
+| [Building the manifests](architecture/02-building-the-manifests.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
+| [Verification](architecture/03-verification.md) | Render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries. |
+| [Release pipeline](architecture/04-release-pipeline.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
 | [Repository entry files standard](standards/repository-entry-files-standard.md) | What belongs in the root README, agent instructions, and directory READMEs. |
 | [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, `[env]` validation, file tasks, and `#MISE` headers. |
 | [Bash script standard](standards/bash-script-standard.md) | Linear task scripts, executed helpers, flat statements, self-contained comments, and `shellcheck` verification. |

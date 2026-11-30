@@ -46,7 +46,7 @@ Captured upstream input and authored configuration survive cleanup. Keep all han
 outside `rendered/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
 render again. Rendering itself does not fetch upstream or require a cluster.
 
-[Repository and build pipeline](../architecture/02-repository-and-build.md) explains the input
+[Building the manifests](../architecture/02-building-the-manifests.md) explains the input
 boundary and committed review surface. [Release artifacts](../architecture/01-release-artifacts.md)
 identifies the generated payload and its metadata.
 
@@ -121,7 +121,7 @@ that version, runs `flux check --pre`, boots Flux, pushes to its local registry,
 self-management. Expected result: the task exits successfully
 and removes its cluster and registry. It exercises fresh installation, self-management, and
 reconciled OCI digest verification on the selected runtime;
-[Verification and its boundaries](../architecture/02-repository-and-build.md#verification-and-its-boundaries)
+[Verification](../architecture/03-verification.md)
 describes its limits.
 
 If the cluster stage fails, the environment is retained for inspection. Diagnose it with the
@@ -212,7 +212,7 @@ digest). Advancing the runtime is always a reviewed repository change:
 
 The development and verify tasks push to local registries. Remote publication is a separate,
 explicitly authorized sequence described in
-[Release pipeline](../architecture/03-release-pipeline.md):
+[Release pipeline](../architecture/04-release-pipeline.md):
 
 ## Cut and publish a release
 

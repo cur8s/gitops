@@ -1,5 +1,5 @@
 # Authored configuration
 
 Keep authored installation overlays here. Change these inputs and re-render their output together.
-[Repository and build pipeline](../docs/architecture/02-repository-and-build.md) explains their
+[Building the manifests](../docs/architecture/02-building-the-manifests.md) explains their
 ownership and the generated review surface.

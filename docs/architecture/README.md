@@ -9,14 +9,15 @@ this repository.
 | Order | Document | What it explains |
 | --- | --- | --- |
 | 1 | [Bootstrap and self-management](00-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery. |
-| 2 | [Release artifacts](01-release-artifacts.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
+| 2 | [Release artifacts](01-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
 
 ## Repository and delivery architecture
 
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 3 | [Repository and build pipeline](02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
-| 4 | [Release pipeline](03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |
+| 3 | [Building the manifests](02-building-the-manifests.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
+| 4 | [Verification](03-verification.md) | Render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries. |
+| 5 | [Release pipeline](04-release-pipeline.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
 
 The [product documents](../product/README.md) explain the purpose and choices behind this design.
 Use [Install and operate](../how-to/01-install-and-operate.md) for cluster operations and

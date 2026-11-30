@@ -18,6 +18,5 @@ rather than sourcing them; each script guards its required environment variables
   `release:*` tasks.
 
 See the [Bash script standard](../docs/standards/bash-script-standard.md) for conventions,
-[Repository and build pipeline](../docs/architecture/02-repository-and-build.md#verification-and-its-boundaries)
-for verification boundaries, and [Release pipeline](../docs/architecture/03-release-pipeline.md)
-for publication invariants.
+[Verification](../docs/architecture/03-verification.md) for verification boundaries, and
+[Release pipeline](../docs/architecture/04-release-pipeline.md) for publication invariants.

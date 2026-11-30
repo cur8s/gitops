@@ -34,4 +34,4 @@ implemented.
 
 If you are consuming or building on `gitops`, continue to
 [Install and operate](../how-to/01-install-and-operate.md). If you maintain or contribute to this
-repository, continue to [Repository and build pipeline](02-repository-and-build.md).
+repository, continue to [Building the manifests](02-building-the-manifests.md).
