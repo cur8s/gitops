@@ -61,3 +61,6 @@ compare across environments, but it does not guarantee identical runtime behavio
 Kubernetes still validates every resource against its API server, controllers still react to live
 cluster conditions, and an incompatible Kubernetes version remains incompatible. End-to-end
 verification against the target Kubernetes version is still required before publishing a release.
+
+Continue to [Constrained Flux installation](02-constrained-flux-installation.md) for which Flux
+controllers this package installs and leaves out.
