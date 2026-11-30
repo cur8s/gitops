@@ -37,6 +37,6 @@ OCI artifact therefore records the bundled Flux version (such as `v2.10.1`) in i
 annotations, which Flux exposes inside the cluster on the `OCIRepository` status—so you can always
 see both versions together ([Package contract](../architecture/01-package-contract.md)).
 
-Continue to [Cluster lifecycle and extensibility](../architecture/00-cluster-lifecycle.md) for how
-this package is structured, bootstrapped, and self-managed in a cluster, or jump straight to
+Continue to [Bootstrap and self-management](../architecture/00-bootstrap-and-self-management.md)
+for how this package bootstraps and reconciles itself in a cluster, or jump straight to
 [Install and operate](../how-to/01-install-and-operate.md).

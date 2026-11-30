@@ -8,7 +8,7 @@ this repository.
 
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 1 | [Cluster lifecycle and extensibility](00-cluster-lifecycle.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| 1 | [Bootstrap and self-management](00-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery. |
 | 2 | [Package contract](01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
 
 ## Repository and delivery architecture

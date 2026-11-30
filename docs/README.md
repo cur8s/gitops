@@ -16,7 +16,7 @@ explaining its mechanisms; let readers consult procedures and standards as their
 | Category | Responsibility | Writing form |
 | --- | --- | --- |
 | [`product/`](product/README.md) | Audience, problem, intended value, pre-rendered-manifest philosophy, and the package's supported surface and boundaries. | Explain purpose and choices, with their rationale. |
-| [`architecture/`](architecture/README.md) | Package and cluster architecture (ownership, bootstrap, self-management, extensibility, contract) and repository delivery architecture (build, verification, release pipeline). | Explain responsibilities, mechanisms, and invariants. |
+| [`architecture/`](architecture/README.md) | Package and cluster architecture (bootstrap, self-management, contract) and repository delivery architecture (build, verification, release pipeline). | Explain responsibilities, mechanisms, and invariants. |
 | [`how-to/`](how-to/README.md) | Operator bootstrap, upgrades, and recovery; local development, verification, and release publication. | Give prerequisites, actions, and observable results. |
 | [`standards/`](standards/README.md) | Agreed technical conventions and the reasons for them. | State rules, their scope, rationale, and examples. |
 
@@ -51,7 +51,7 @@ when the collection needs its own orientation or reading path.
 | [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
 | [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
-| [Cluster lifecycle and extensibility](architecture/00-cluster-lifecycle.md) | Ownership boundary, two-phase bootstrap, self-management handoff, upgrades, recovery, and building on top of this engine. |
+| [Bootstrap and self-management](architecture/00-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery. |
 | [Package contract](architecture/01-package-contract.md) | Dual-channel payload layout, `cur8s.io/*` OCI annotations, cluster-side inspection, and digest pinning. |
 | [Repository and build pipeline](architecture/02-repository-and-build.md) | Repository layout, pinned inputs, explicit upstream capture, deterministic rendering, and verification boundaries. |
 | [Release pipeline](architecture/03-release-pipeline.md) | Reproducible OCI packaging, monotonic release invariants, four-stage publication, and partial-failure recovery. |

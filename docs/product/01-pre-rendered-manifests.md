@@ -52,7 +52,7 @@ declared inputs—changing them changes the desired manifests even when the arti
 the same. The `gitops` package's own controller installation needs no substitution at all: its
 manifests are fully rendered before publication, and the consuming cluster supplies only the
 artifact source, version, and self-management `Kustomization` (see
-[Cluster lifecycle and extensibility](../architecture/00-cluster-lifecycle.md)).
+[Bootstrap and self-management](../architecture/00-bootstrap-and-self-management.md)).
 
 ## Boundaries of this guarantee
 

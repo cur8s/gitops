@@ -11,8 +11,8 @@ that owns the question you are considering.
 | 4 | [Kubernetes API only](03-kubernetes-api-only.md) | Why there is no built-in UI, optional client-side tools like Headlamp and k9s, and why Flux over Argo CD and Carvel. |
 | 5 | [Independent versioning](04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
 
-Continue with [Cluster lifecycle and extensibility](../architecture/00-cluster-lifecycle.md) to
-understand how `gitops` runs in a cluster, or use the
+Continue with [Bootstrap and self-management](../architecture/00-bootstrap-and-self-management.md)
+to understand how `gitops` bootstraps and reconciles itself, or use the
 [install and operate guide](../how-to/01-install-and-operate.md) to install, operate, upgrade, and
 recover it. The [documentation strategy](../README.md) explains how this collection is organized
 and maintained.
