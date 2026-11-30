@@ -1,85 +1,63 @@
 # Pre-rendered manifests
 
-> [!NOTE]
-> Read this document to understand why Cur8s constructs deployment artifacts before they reach
-> the cluster, and what remains permissible during reconciliation.
+Every Cur8s package and application reconciled by this GitOps engine follows one rule: render the
+final Kubernetes manifests before publication, never inside the cluster. Versioning a template in
+Git does not preserve the YAML it will produce; publishing the rendered manifests does.
 
-The [vision](00-vision.md) calls for a GitOps engine that operators can understand, reproduce,
-and recover. That requires an inspectable deployment payload and an explicit account of every
-input that affects it. Versioning a template does not, by itself, preserve the manifests it will
-produce.
+## Why in-cluster rendering breaks predictability
 
-## Resolve choices before deployment
-
-Cur8s separates constructing a deployment artifact from reconciling it. Build-time tools resolve
-templates, dependencies, component versions, and choices about which resources to include. The
-result is published as an immutable artifact that operators can inspect before deployment.
-
-The cluster definition selects that artifact and declares any environment-specific inputs.
-Reconciliation applies the resulting manifests and corrects drift. It must not choose newer
-versions, render Helm charts, or decide which resources to create by discovering the cluster's
-capabilities or existing objects.
-
-| Stage | Responsibility | Recorded result |
-| --- | --- | --- |
-| Artifact construction | Resolve templates, dependencies, versions, and resource structure. | An inspectable, immutable deployment artifact. |
-| Cluster declaration | Select the artifact version and declare environment values. | Versioned intent outside the cluster. |
-| Reconciliation | Compose declared inputs and converge toward their manifests. | Applied resources and observable reconciliation status. |
-
-This is the meaning of **render once, reconcile forever**: publication preserves the result of
-the construction process, and reconciliation repeatedly applies the declared payload.
-
-## Why in-cluster rendering obscures intent
-
-A chart can branch on the APIs available in a cluster or query existing objects. Helm provides
-these capabilities through
+Tools like Helm let templates inspect a live cluster while rendering—checking installed APIs or
+querying existing resources through
 [cluster capability checks and resource lookups](https://docs.helm.sh/docs/chart_template_guide/function_list/#kubernetes-and-chart-functions).
-When rendering depends on those observations, the chart version and values alone do not determine
-the resulting manifests. Two clusters with the same declared chart inputs can produce different
-resources, and a later render can differ after the cluster changes.
+Once output depends on live cluster state, a chart version and values file no longer determine what
+actually gets deployed. Two clusters given the exact same inputs can end up with different
+resources, and re-rendering the same chart after a Kubernetes upgrade or CRD change can silently
+alter its output. When something breaks, troubleshooting or recovery means reconstructing not just
+the declared configuration, but the cluster state that existed when the chart last rendered.
 
-An operator investigating that difference must recover both the declared inputs and the relevant
-cluster state at the time of rendering. Recovery can then depend on recreating the conditions that
-produced the original installation. Cur8s resolves those choices before publication so the
-deployment artifact preserves the result directly.
+Moving rendering out of the cluster solves this without banning Helm or other templating tools.
+Package authors can still use Helm, Kustomize, or any build-time generator they prefer—they simply
+publish the rendered YAML instead of the unresolved chart.
 
-Helm and other rendering tools remain useful during artifact construction. Their output, rather
-than their unresolved templates, becomes the deployment payload.
+## Render once, reconcile forever
+
+Separating build time from reconciliation splits delivery into three clean stages:
+
+| Stage | What happens | Recorded output |
+| --- | --- | --- |
+| Build and publish | Resolve templates, Helm charts, component versions, and resource structure. | An immutable, inspectable OCI artifact. |
+| Cluster declaration | Select the artifact version and declare any per-cluster values. | Versioned configuration outside the cluster. |
+| Reconciliation | Combine the artifact with declared values, apply the manifests, and correct drift. | Applied resources and live reconciliation status. |
+
+Because every choice that shapes the manifests is already settled in the published artifact,
+reconciliation stays strictly mechanical: Flux applies what was declared and never renders charts,
+discovers newer versions, or branches on live cluster state.
 
 ## Permitted composition and environment values
 
-A deployment artifact may contain complete manifests or Kustomize composition whose output is
-determined by the artifact's files and explicitly declared values. Structural composition is
-permitted when it introduces no discovery of dependencies or choices based on live cluster state.
+Real clusters are never identical—development, staging, and production need different domains, DNS
+zones, and secret references. If the published artifact is immutable, those per-cluster values
+still need a safe way in.
 
-The operating model also permits Flux's
+Reconciliation allows two deterministic mechanisms: combining static files from the artifact with
+Kustomize overlays (without remote dependencies or live cluster lookups), and substituting declared
+values into fixed fields through Flux's
 [`postBuild.substituteFrom`](https://fluxcd.io/flux/components/kustomize/kustomizations/#post-build-variable-substitution)
-to supply environment values from explicitly referenced ConfigMaps and Secrets. Those resources
-form part of the cluster's declared state. For example, a declared domain value can fill a field
-in an existing resource while its resource structure remains fixed.
+using explicitly referenced ConfigMaps and Secrets. A public domain name, cluster identifier, or
+secret reference can fill a field in an existing resource; environment inputs must never introduce
+new resource structure, toggle features, or pull undeclared dependencies.
 
-This is a constraint on how Cur8s uses substitution: values must not introduce new resource
-structure or select undeclared dependencies. Inspecting the artifact alone is insufficient when
-it uses substitution; the referenced declarations are part of its inputs too. A change to those
-inputs changes the intended state even when the artifact version stays the same.
+Whenever a package uses substitution, those referenced ConfigMaps and Secrets become part of its
+declared inputs—changing them changes the desired manifests even when the artifact version stays
+the same. The `gitops` package's own controller installation needs no substitution at all: its
+manifests are fully rendered before publication, and the consuming cluster supplies only the
+artifact source, version, and self-management `Kustomization` (see
+[Architecture overview](../architecture/00-overview.md)).
 
-The Flux package's own controller installation is fully rendered before publication. The consuming
-cluster declares the artifact source, version, and self-management `Kustomization`, which reconciles
-those manifests without environment substitution. The
-[architecture overview](../architecture/00-overview.md) explains that package boundary and handoff.
+## Boundaries of this guarantee
 
-## What operators gain
-
-- **Review:** Inspect the deployment payload before it reaches a cluster, including the declared
-  values needed to derive the applied manifests.
-- **Comparison:** Explain differences between environments through their selected artifacts and
-  explicit inputs.
-- **Reproduction:** Derive the same desired manifests from the same artifact and declared values
-  without reconstructing historical cluster observations.
-- **Recovery:** Reapply recorded intent, including the GitOps engine's installation, rather than
-  rerunning a construction process against a damaged cluster.
-
-These guarantees concern declared manifests. Kubernetes still validates them against its APIs,
-and controllers respond to observed conditions. Identical desired manifests do not imply identical
-runtime behavior or make an incompatible Kubernetes version compatible. Verification must still
-establish that the selected installation works on its target runtime.
+Pre-rendering makes the desired manifests reproducible, auditable ahead of time, and easy to
+compare across environments, but it does not guarantee identical runtime behavior everywhere.
+Kubernetes still validates every resource against its API server, controllers still react to live
+cluster conditions, and an incompatible Kubernetes version remains incompatible. End-to-end
+verification against the target Kubernetes version is still required before publishing a release.
