@@ -21,17 +21,15 @@ publish the rendered YAML instead of the unresolved chart.
 
 ## Render once, reconcile forever
 
-Separating build time from reconciliation splits delivery into three clean stages:
+Once rendering happens at build time, delivering software to a cluster follows a straightforward
+sequence. First, a package author resolves templates, Helm charts, and version choices once and
+publishes the finished YAML as an immutable OCI artifact. Next, a cluster repository picks the
+exact artifact version it wants to run and declares any values specific to that cluster. Finally,
+Flux reconciles the cluster mechanically—applying those manifests and correcting drift without ever
+rendering charts, discovering newer versions, or branching on live cluster state.
 
-| Stage | What happens | Recorded output |
-| --- | --- | --- |
-| Build and publish | Resolve templates, Helm charts, component versions, and resource structure. | An immutable, inspectable OCI artifact. |
-| Cluster declaration | Select the artifact version and declare any per-cluster values. | Versioned configuration outside the cluster. |
-| Reconciliation | Combine the artifact with declared values, apply the manifests, and correct drift. | Applied resources and live reconciliation status. |
-
-Because every choice that shapes the manifests is already settled in the published artifact,
-reconciliation stays strictly mechanical: Flux applies what was declared and never renders charts,
-discovers newer versions, or branches on live cluster state.
+Because every structural decision is already settled before the artifact is published, the same
+package can be reviewed once and promoted across clusters without rebuilding it.
 
 ## Permitted composition and environment values
 
