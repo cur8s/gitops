@@ -1,29 +1,43 @@
 # Verification
 
-Reviewing rendered YAML in Git is not enough on its own: static review cannot prove that another
-machine reproduces the exact same bytes, or that CRDs, controller startup, self-management,
-in-place upgrades, and recovery actually work against a real Kubernetes API server.
+Static review and schema linters are not enough—this repository verifies every change against a
+live Kubernetes cluster before a release is cut. Verification runs inside a disposable k3d cluster
+with a throwaway OCI registry and a repo-local kubeconfig, so tests stay isolated from any external
+cluster.
 
-Before a release is cut, verification proves both reproducibility and live cluster behavior on
-disposable k3d clusters:
+```mermaid
+flowchart LR
+    D(["Fresh-render check<br/>upstream/ & rendered/"]) --> K["Pinned k3d cluster<br/>+ local OCI registry"]
+    K --> R(["verify:run<br/>bootstrap & self-manage"])
+    K --> U(["verify:upgrade<br/>upgrade & recovery"])
+```
 
-- **No build drift (`verify:run`):** Re-runs `upstream:fetch` and `build:render` and fails on any
-  uncommitted diff under `upstream/` or `rendered/`, proving the committed YAML reproduces
-  byte-for-byte.
-- **Bootstrap and self-management (`verify:run`):** Boots a pinned `rancher/k3s` cluster matching
-  `KUBERNETES_VERSION`, runs Flux's preflight check, bootstraps `rendered/deploy/flux.yaml`, and
-  confirms Flux reconciles itself from the local registry at the exact pushed OCI digest (using the
-  repo-local [`test/sync.yaml`](../../test/sync.yaml) fixture).
-- **Upgrade and recovery (`verify:upgrade`):** Bootstraps the previous release tag, upgrades in
-  place via OCI to the current render without accidental pruning, and reapplies
-  `rendered/deploy/flux.yaml` with server-side apply to confirm recovery.
+Both [`verify:run`](../../.mise/tasks/verify/run) and
+[`verify:upgrade`](../../.mise/tasks/verify/upgrade) start with a fresh-render check: they re-run
+`upstream:fetch` and `build:render` and fail if `upstream/` or `rendered/` differs from what is
+committed in Git. That catches hand-edited generated files or missed re-renders after changing
+`mise.toml` or `src/` before spinning up a cluster.
 
-Applying the rendered YAML to a live pinned API server is this package's Kubernetes compatibility
-check; there is no separate static schema validator. Upstream Flux owns the supported Kubernetes
-version range, while `KUBERNETES_VERSION` pins one explicit target—the latest reviewed patch of the
-Kubernetes GA N-1 minor—within that range. Package verification does not cover Flux downgrades
-(unsupported), multi-hop upgrade matrices, or consumer-specific cluster integrations.
+Once that check passes, the two tasks verify live cluster behavior:
 
-For verification commands and how to advance the pinned Kubernetes runtime, see
+- **[`verify:run`](../../.mise/tasks/verify/run)** tests a fresh install: it runs Flux's preflight
+  check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local registry, and
+  applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself at the exact
+  pushed OCI digest.
+- **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery: it
+  bootstraps the previous release tag, upgrades in place through the local registry without pruning
+  live controllers, and reapplies `rendered/deploy/flux.yaml` with server-side apply to confirm
+  bootstrap recovery.
+
+Passing runs delete the cluster automatically; failed runs preserve it for debugging until
+[`verify:clean`](../../.mise/tasks/verify/clean) removes it.
+
+`KUBERNETES_VERSION` in [`mise.toml`](../../mise.toml) pins both `kubectl` and the k3s cluster
+image to the latest reviewed patch of the Kubernetes GA N-1 minor. Upstream Flux owns the broader
+Kubernetes compatibility range—testing against that single live target proves API-server
+compatibility without claiming coverage of Flux downgrades (unsupported), multi-hop upgrade
+matrices, or consumer-specific cluster integrations.
+
+For verification commands and advancing the pinned Kubernetes version, see
 [Local development](../how-to/00-local-development.md). Continue to
 [Release artifacts](03-release-artifacts.md) for what each release ships and how it is identified.
