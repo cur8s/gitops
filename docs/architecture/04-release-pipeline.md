@@ -48,4 +48,6 @@ any external channel, never delete, retag, or overwrite the published version—
 cut a new patch release.
 
 For step-by-step release commands and channel status checks, see
-[Local development](../how-to/00-local-development.md#cut-and-publish-a-release).
+[Local development](../how-to/00-local-development.md#cut-and-publish-a-release). Continue to
+[Bootstrap and self-management](05-bootstrap-and-self-management.md) for how consuming clusters
+bootstrap and reconcile a published release.

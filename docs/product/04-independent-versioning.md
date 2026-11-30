@@ -35,8 +35,8 @@ which Kubernetes cannot safely roll back.
 A tag like `v0.1.0` has one trade-off: it does not tell you which Flux release is inside. Every
 OCI artifact therefore records the bundled Flux version (such as `v2.10.1`) in its OCI manifest
 annotations, which Flux exposes inside the cluster on the `OCIRepository` status—so you can always
-see both versions together ([Release artifacts](../architecture/01-release-artifacts.md)).
+see both versions together ([Release artifacts](../architecture/03-release-artifacts.md)).
 
-Continue to [Bootstrap and self-management](../architecture/00-bootstrap-and-self-management.md)
-for how this package bootstraps and reconciles itself in a cluster, or jump straight to
+Continue to [Pipeline overview](../architecture/00-pipeline-overview.md) for how this package is
+built, verified, and published, or jump straight to
 [Install and operate](../how-to/01-install-and-operate.md).

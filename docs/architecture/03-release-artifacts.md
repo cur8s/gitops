@@ -32,6 +32,6 @@ digest covers both the payload layer and its annotations, so clusters can pin it
 rather than cryptographic signatures; artifact signing and provenance attestations are not yet
 implemented.
 
-If you are consuming or building on `gitops`, continue to
-[Install and operate](../how-to/01-install-and-operate.md). If you maintain or contribute to this
-repository, continue to [Building the manifests](02-building-the-manifests.md).
+Continue to [Release pipeline](04-release-pipeline.md) for how these artifacts are packaged and
+published, or jump to [Bootstrap and self-management](05-bootstrap-and-self-management.md) for how
+a cluster consumes them.

@@ -46,8 +46,8 @@ Captured upstream input and authored configuration survive cleanup. Keep all han
 outside `rendered/`. If the captured manifest is missing, run `mise run upstream:fetch`, then
 render again. Rendering itself does not fetch upstream or require a cluster.
 
-[Building the manifests](../architecture/02-building-the-manifests.md) explains the input
-boundary and committed review surface. [Release artifacts](../architecture/01-release-artifacts.md)
+[Fetch and render](../architecture/01-fetch-and-render.md) explains the input
+boundary and committed review surface. [Release artifacts](../architecture/03-release-artifacts.md)
 identifies the generated payload and its metadata.
 
 ## Try an uncommitted candidate locally
@@ -121,7 +121,7 @@ that version, runs `flux check --pre`, boots Flux, pushes to its local registry,
 self-management. Expected result: the task exits successfully
 and removes its cluster and registry. It exercises fresh installation, self-management, and
 reconciled OCI digest verification on the selected runtime;
-[Verification](../architecture/03-verification.md)
+[Verification](../architecture/02-verification.md)
 describes its limits.
 
 If the cluster stage fails, the environment is retained for inspection. Diagnose it with the

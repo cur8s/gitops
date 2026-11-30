@@ -1,23 +1,17 @@
 # Architecture
 
-These documents cover two distinct halves: **package and cluster architecture** for operators and
-builders using `gitops`, and **repository and delivery architecture** for maintainers working inside
-this repository.
-
-## Package and cluster architecture
+Read these documents in order to follow the full lifecycle of a release—from fetching upstream Flux
+manifests and transforming them, through verification and publication, to bootstrapping and
+self-managing a cluster.
 
 | Order | Document | What it explains |
 | --- | --- | --- |
-| 1 | [Bootstrap and self-management](00-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery. |
-| 2 | [Release artifacts](01-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
-
-## Repository and delivery architecture
-
-| Order | Document | What it explains |
-| --- | --- | --- |
-| 3 | [Building the manifests](02-building-the-manifests.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
-| 4 | [Verification](03-verification.md) | Render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries. |
+| 1 | [Pipeline overview](00-pipeline-overview.md) | The four-stage pipeline (fetch, transform, verify, release), how repository directories map to each stage, and `mise`'s role. |
+| 2 | [Fetch and render](01-fetch-and-render.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
+| 3 | [Verification](02-verification.md) | Render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries. |
+| 4 | [Release artifacts](03-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
 | 5 | [Release pipeline](04-release-pipeline.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
+| 6 | [Bootstrap and self-management](05-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
 
 The [product documents](../product/README.md) explain the purpose and choices behind this design.
 Use [Install and operate](../how-to/01-install-and-operate.md) for cluster operations and

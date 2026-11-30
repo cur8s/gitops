@@ -46,5 +46,4 @@ Whether run by hand or by automation, the lifecycle follows three stages:
    never introduces drift.
 
 For operator commands covering bootstrap, inspection, upgrades, and recovery, see
-[Install and operate](../how-to/01-install-and-operate.md). Continue to
-[Release artifacts](01-release-artifacts.md) for what each release ships and how to inspect it.
+[Install and operate](../how-to/01-install-and-operate.md).

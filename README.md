@@ -25,10 +25,11 @@ templates resolved at runtime.
 3. [Constrained Flux installation](docs/product/02-constrained-flux-installation.md): which Flux controllers are installed, which are excluded, and why.
 4. [Kubernetes API only](docs/product/03-kubernetes-api-only.md): why there is no built-in UI, optional inspection tools, and why Flux over Argo CD or Carvel.
 5. [Independent versioning](docs/product/04-independent-versioning.md): why this package is named `gitops` with its own SemVer, provenance visibility, and roll-forward immutability.
-6. [Bootstrap and self-management](docs/architecture/00-bootstrap-and-self-management.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
-7. [Release artifacts](docs/architecture/01-release-artifacts.md): dual-channel layout, Flux YAML label, OCI annotations, and digest pinning.
-8. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
-9. [Building the manifests](docs/architecture/02-building-the-manifests.md): pinned `flux` CLI and `kustomize`, explicit capture, offline rendering, and committed output.
-10. [Verification](docs/architecture/03-verification.md): render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries.
+6. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
+7. [Pipeline overview](docs/architecture/00-pipeline-overview.md): the four-stage pipeline (fetch, transform, verify, release), repository directories, and `mise`'s role.
+8. [Fetch and render](docs/architecture/01-fetch-and-render.md): pinned `flux` CLI and `kustomize`, explicit capture, offline rendering, and committed output.
+9. [Verification](docs/architecture/02-verification.md): render drift checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries.
+10. [Release artifacts](docs/architecture/03-release-artifacts.md): dual-channel layout, Flux YAML label, OCI annotations, and digest pinning.
 11. [Release pipeline](docs/architecture/04-release-pipeline.md): deterministic OCI packaging, monotonic publication stages, and partial-failure recovery.
-12. [Local development](docs/how-to/00-local-development.md): setup, rendering, disposable environments, and verification.
+12. [Bootstrap and self-management](docs/architecture/05-bootstrap-and-self-management.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
+13. [Local development](docs/how-to/00-local-development.md): setup, rendering, disposable environments, and verification.

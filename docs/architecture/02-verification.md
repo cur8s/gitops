@@ -26,4 +26,4 @@ Kubernetes GA N-1 minor—within that range. Package verification does not cover
 
 For verification commands and how to advance the pinned Kubernetes runtime, see
 [Local development](../how-to/00-local-development.md). Continue to
-[Release pipeline](04-release-pipeline.md) for how verified builds are packaged and published.
+[Release artifacts](03-release-artifacts.md) for what each release ships and how it is identified.
