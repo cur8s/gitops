@@ -18,8 +18,9 @@ Verification is split into two live-cluster tasks, neither of which modifies `up
 
 - **[`verify:install`](../../.mise/tasks/verify/install)** tests a fresh install: it runs Flux's
   preflight check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local
-  registry, and applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself
-  at the exact pushed OCI digest.
+  registry, and applies [`test/sync.yaml`](../../test/sync.yaml). It confirms Flux reconciles
+  itself at the exact pushed OCI digest and all three controller Deployments are available with
+  version labels matching `UPSTREAM_TAG`.
 - **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery—catching
   CRD updates, live controller restarts, and server-side apply field-manager conflicts that a no-op
   fresh install cannot trigger. It bootstraps the previous release tag, upgrades in place through

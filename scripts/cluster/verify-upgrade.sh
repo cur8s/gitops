@@ -100,47 +100,6 @@ assert_revisions() {
   fi
 }
 
-# Verify the exact set of three Flux controller Deployments remains present and
-# healthy at UPSTREAM_TAG. Checking exact membership catches accidental pruning
-# under `prune: true` (or stray controllers), while checking both the version
-# label and availableReplicas proves the target rollout actually completed.
-assert_controllers() {
-  local actual_deployments
-  local expected_deployments
-  expected_deployments="$(printf '%s\n' kustomize-controller notification-controller source-controller)"
-  actual_deployments="$(kubectl --context "$kube_context" -n flux-system \
-    get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | sort)"
-
-  if [[ "$actual_deployments" != "$expected_deployments" ]]; then
-    echo "❌ unexpected Deployments in flux-system:" >&2
-    echo "$actual_deployments" >&2
-    echo "   expected:" >&2
-    echo "$expected_deployments" >&2
-    exit 1
-  fi
-
-  local deploy
-  local version
-  local desired
-  local available
-  for deploy in source-controller kustomize-controller notification-controller; do
-    version="$(kubectl --context "$kube_context" -n flux-system \
-      get deploy "$deploy" -o jsonpath='{.metadata.labels.app\.kubernetes\.io/version}')"
-    if [[ "$version" != "$UPSTREAM_TAG" ]]; then
-      echo "❌ Deployment/${deploy} has app.kubernetes.io/version=${version:-<empty>}, expected ${UPSTREAM_TAG}" >&2
-      exit 1
-    fi
-    desired="$(kubectl --context "$kube_context" -n flux-system \
-      get deploy "$deploy" -o jsonpath='{.spec.replicas}')"
-    available="$(kubectl --context "$kube_context" -n flux-system \
-      get deploy "$deploy" -o jsonpath='{.status.availableReplicas}')"
-    if [[ -z "$available" || "$available" -lt 1 || "$available" != "${desired:-1}" ]]; then
-      echo "❌ Deployment/${deploy} availableReplicas=${available:-0}, expected ${desired:-1}" >&2
-      exit 1
-    fi
-  done
-}
-
 # Resolve and validate the baseline commit before touching the cluster, then
 # materialize only its rendered payload directory into a temporary directory
 # via git archive so the working tree stays untouched. Support both rendered/
@@ -222,7 +181,7 @@ kubectl --context "$kube_context" -n flux-system \
 kubectl --context "$kube_context" -n flux-system \
   wait deploy --all --for=condition=Available --timeout=5m
 assert_revisions "to@${to_digest}"
-assert_controllers
+scripts/cluster/check-controllers.sh "$kube_context"
 
 # Step 5: Verify operator bootstrap recovery on a self-managed cluster.
 # Because kustomize-controller owns Server-Side Apply fields on the controller
@@ -240,6 +199,6 @@ flux --context "$kube_context" -n flux-system \
 kubectl --context "$kube_context" -n flux-system \
   wait kustomization "$COMPONENT_NAME" --for=condition=Ready --timeout=5m
 assert_revisions "to@${to_digest}"
-assert_controllers
+scripts/cluster/check-controllers.sh "$kube_context"
 
 echo "✅ upgrade (${baseline_ref} → ${COMPONENT_TAG}/${UPSTREAM_TAG}) and SSA recovery passed (${to_digest})"

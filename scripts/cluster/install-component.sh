@@ -4,8 +4,8 @@
 # Flux CRDs and controller Deployments to become ready, pushes the rendered artifact to
 # the cluster's local OCI registry, applies FLUX_SYNC_PATH, waits until all Flux
 # sources and Kustomizations in flux-system report Ready, and verifies Flux reconciled
-# the exact pushed OCI manifest digest. When VERIFY_DIGEST_FILE is set, writes the
-# verified digest to that file.
+# the exact pushed OCI manifest digest. The verify cluster also checks the controller
+# Deployments against UPSTREAM_TAG before writing any requested verification digest.
 # Run by dev:create and verify:install after scripts/cluster/cluster.sh create; not a mise task.
 #
 #   scripts/cluster/install-component.sh dev|verify [artifact_dir] [revision]
@@ -73,6 +73,10 @@ fi
 if [[ "$applied_revision" != "$expected_revision" ]]; then
   echo "❌ Kustomization/${COMPONENT_NAME} applied ${applied_revision:-<empty>}, expected ${expected_revision}" >&2
   exit 1
+fi
+
+if [[ "$target_cluster" == verify ]]; then
+  scripts/cluster/check-controllers.sh "$kube_context"
 fi
 
 if [[ -n "${VERIFY_DIGEST_FILE:-}" ]]; then
