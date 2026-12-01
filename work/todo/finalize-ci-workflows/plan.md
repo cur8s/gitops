@@ -40,10 +40,11 @@ One read-only CI job runs `verify:install` on the pinned x86 Linux runner for ma
 
 #### Phase 1 — Restore the first CI check
 
-- [ ] Add `.github/workflows/ci.yml` with `contents: read`, a stable job name, and the
+- [x] Add `.github/workflows/ci.yml` with `contents: read`, a stable job name, and the
   [documented push trigger](overview.md#fresh-install-trigger).
-- [ ] Use SHA-pinned checkout and `jdx/mise-action` with an explicit mise version and locked
-  installs, then run `mise run verify:install`.
+- [x] Use checkout and `jdx/mise-action` with an explicit mise version and locked installs,
+  then run `mise run verify:install`.
+- [x] Generate the Actions lockfile and configure Dependabot for GitHub Actions version updates.
 - [ ] Review the workflow diff. After the first authorized matching push to `main`, confirm the
   run tested the pushed revision, passed the fresh-install check, and removed the verification
   cluster. Review the run before expanding CI.
@@ -100,4 +101,4 @@ Protected tags trigger the same verified release workflow for the canonical repo
 - An authorized release publishes the expected signed digest and both GitHub Release assets.
   The OCI signature and downloaded bundle verify against the production issuer and tag identity.
 - The release guide explains the new handoff from pushing the Git tag to Actions, recovery, and
-  consumer verification. Dependabot covers GitHub Actions pins.
+  consumer verification.

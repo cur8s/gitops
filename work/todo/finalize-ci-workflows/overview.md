@@ -5,10 +5,8 @@ summary: "Restore hosted fresh-install verification, then add upgrade coverage a
 
 # Finalize the CI workflows
 
-The earlier workflows were a work in progress, not a finished design. They were moved out of the
-live `.github/` directory into [sources](sources/.github/workflows/) while the other pre-1.0 work
-was underway, which means the repository currently has no live CI and verification gates run
-locally. Restoring and implementing them is the scope of this work.
+The earlier workflow drafts moved from `.github/` to [sources](sources/.github/workflows/) during
+the pre-1.0 work. Maintainers ran verification locally after that move.
 
 The [execution plan](plan.md) starts with the hosted runner and fresh-install gate, then adds
 upgrade coverage, rehearses the release workflow, and proves signing and recovery before enabling
@@ -50,6 +48,7 @@ on:
       - 'mise.toml'
       - 'mise.lock'
       - '.github/workflows/ci.yml'
+      - '.github/workflows/actions.lock'
 ```
 
 ### `release.yml` (tag publication and keyless signing)
@@ -96,8 +95,10 @@ on:
 
 ### GitHub Actions conventions and maintenance
 
-- **Action pinning and updates:** Pin all third-party GitHub Actions to immutable commit SHAs and
-  add `.github/dependabot.yml` for `github-actions` updates.
+- **Action pinning and updates:** Generate `.github/workflows/actions.lock` with `gh actions-lock`
+  to pin action dependencies to exact Git commits. Dependabot checks `github-actions` weekly and
+  proposes workflow and lockfile updates together. For a manual version bump, edit the workflow
+  reference and regenerate the lockfile.
 - **Mise in GitHub Actions:** Use pinned `jdx/mise-action` with caching and locked installs
   following [Mise standard](../../../docs/standards/mise-standard.md).
 
