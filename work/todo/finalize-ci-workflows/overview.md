@@ -10,6 +10,10 @@ live `.github/` directory into [sources](sources/.github/workflows/) while the o
 was underway, which means the repository currently has no live CI and verification gates run
 locally. Restoring and implementing them is the scope of this work.
 
+The [execution plan](plan.md) starts with the hosted runner and fresh-install gate, then adds
+upgrade coverage, rehearses the release workflow, and proves signing and recovery before enabling
+automatic publication.
+
 ## Settled decisions
 
 ### `ci.yml` (pull request and `main` gates)
@@ -27,42 +31,51 @@ locally. Restoring and implementing them is the scope of this work.
   - Runs `mise run verify:install` (see
     [Verification](../../../docs/architecture/02-verification.md)).
   - Runs `mise run verify:upgrade` on every PR and push to `main` with full Git tag/history fetch,
-    setting `VERIFY_BASELINE_REF` to the latest published stable `v*` tag (skipping cleanly when no
-    stable `v*` tag exists yet).
+    setting `VERIFY_BASELINE_REF` to the highest published stable `vX.Y.Z` release at a different
+    commit. This can be the same version as `COMPONENT_TAG` while developing between releases.
+    Skip with an explicit reason when no eligible baseline exists.
 
 ### `release.yml` (tag publication and keyless signing)
 
 - **Triggers and testing:**
-  - Automatically runs on `push` of `v*` tags (verified against `COMPONENT_TAG` in
-    [`mise.toml`](../../../mise.toml)).
+  - After the release rehearsal and staging verification pass, runs on `push` of protected `v*`
+    tags that match `COMPONENT_TAG` in [`mise.toml`](../../../mise.toml) and point to a commit on
+    `main` with passing CI.
   - Supports `workflow_dispatch`:
     - Real release runs must be invoked against a tag ref (`gh workflow run release.yml --ref vX.Y.Z`,
       enforcing `github.ref_type == 'tag'`) so the Sigstore OIDC certificate identity stays
       `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`.
-    - Includes a `dry_run` boolean input for running a separate `dry-run` job on a branch to test
-      checkout, `mise`, GHCR/GitHub auth checks, and `verify:install` without publishing or signing.
+    - Includes a `dry_run` boolean input for running a separate read-only `dry-run` job on a branch
+      to test checkout, `mise`, GitHub and GHCR read access, and the install and upgrade gates.
+      A tagged staging run exercises write access and OIDC.
 - **Concurrency and runner:** Per-version concurrency that never cancels an in-progress
   publication; runs on pinned `ubuntu-24.04` (`linux/amd64`).
-- **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` before publishing, skipping cleanly
-  on the first release when no older stable `v*` tag exists.
+- **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` from the highest published stable
+  version strictly below the tag being released. Skip with an explicit reason if no older release
+  exists. For both workflows, published baselines come from non-draft, non-prerelease GitHub
+  Releases with stable SemVer tags. A baseline lookup or validation failure fails the gate.
 - **Job topology (3 dependent release jobs):** Enables GitHub Actions' "Re-run failed jobs" for
   partial-failure recovery and scopes permissions to least privilege per job, aligned with
   [Publishing releases](../../../docs/architecture/04-publishing-releases.md):
-  1. `publish-oci` (`contents: read`, `packages: write`): verifies tag matches `COMPONENT_TAG`,
-     logs in to `ghcr.io` with `GITHUB_TOKEN`, and runs `mise run release:publish:oci`.
+  1. `publish-oci` (`contents: read`, `packages: write`): verifies the release tag, logs in to
+     `ghcr.io` with `GITHUB_TOKEN`, and publishes or verifies the existing OCI artifact. Passes
+     the tested and verified digest to downstream jobs.
   2. `sign-oci` (`contents: read`, `packages: write`, `id-token: write`): runs new
      `mise run release:sign:oci` (OIDC-only in CI with pinned `cosign` in `mise.toml` so no
-     personal email is logged in Rekor), verifying the signature against the workflow tag URI
-     identity.
-  3. `publish-gh` (`contents: write`, `packages: read`, `id-token: write`): runs
-     `mise run release:publish:gh` unmodified, then signs `install.yaml` with `cosign sign-blob`
-     using the same workflow identity and attaches `install.yaml.sigstore.json` to the GitHub
-     Release (and verifies the bundle).
+     personal email is logged in Rekor). Signs the verified digest and checks the signature against
+     the GitHub Actions issuer and workflow tag URI identity.
+  3. `publish-gh` (`contents: write`, `packages: read`, `id-token: write`): signs the tagged
+     `install.yaml` with `cosign sign-blob` using the same workflow identity. Stages both the
+     manifest and `install.yaml.sigstore.json` on a draft GitHub Release, verifies the contents,
+     and publishes the draft.
+- **Recovery:** A rerun verifies any existing OCI artifact, signature, draft, or published release
+  against the expected digest, identity, and bytes. It resumes from matching state, uploads missing
+  draft assets, and fails on mismatches. Published versions remain immutable.
 - **Local/CI task parity:**
-  - Keep `release:publish:gh` runnable locally without requiring an OCI signature; `release.yml`
-    enforces `sign-oci` before `publish-gh` and handles attaching `install.yaml.sigstore.json`.
-  - Keep both `release:publish:oci` and `release:publish:gh` running their full `verify:install`
-    checks unmodified as defense-in-depth.
+  - Keep `release:publish:gh` usable locally without requiring an OCI signature. The workflow
+    enforces `sign-oci` before `publish-gh` and publishes the bundle with the manifest.
+  - Preserve the tagged-payload `verify:install` checks in both publication stages and reuse the
+    existing task and helper logic for digest, annotation, and asset verification.
 
 ### GitHub Actions conventions and maintenance
 
