@@ -4,7 +4,9 @@ This package ships only the static Flux installation—the source, kustomize, an
 controllers. Everything specific to a cluster—where to fetch the package, which version to run,
 registry credentials, and what else gets reconciled—lives in the cluster's own GitOps repository.
 Keeping those details out of the package means the same release works unchanged from `ghcr.io`, a
-private mirror, or a local registry.
+private mirror, or a local registry. Pulling from public `ghcr.io` requires no pre-existing
+registry secrets or `imagePullSecret`s on Flux's ServiceAccounts, while private mirrors attach
+credentials on the cluster's `OCIRepository`.
 
 Because Flux cannot reconcile itself before its CRDs and controllers exist, each release ships the
 exact same manifests in two forms: a static `install.yaml` on GitHub Releases for bootstrap and

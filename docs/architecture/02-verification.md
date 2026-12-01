@@ -19,10 +19,11 @@ Verification is split into two live-cluster tasks, neither of which modifies `up
   preflight check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local
   registry, and applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself
   at the exact pushed OCI digest.
-- **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery: it
-  bootstraps the previous release tag, upgrades in place through the local registry without pruning
-  live controllers, and reapplies `rendered/deploy/flux.yaml` with server-side apply to confirm
-  bootstrap recovery.
+- **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery—catching
+  CRD updates, live controller restarts, and server-side apply field-manager conflicts that a no-op
+  fresh install cannot trigger. It bootstraps the previous release tag, upgrades in place through
+  the local registry without pruning controllers, and reapplies `rendered/deploy/flux.yaml` with
+  server-side apply to confirm recovery.
 
 Passing runs delete the verify cluster automatically; failed runs preserve it for debugging until
 [`verify:clean`](../../.mise/tasks/verify/clean) removes it.
