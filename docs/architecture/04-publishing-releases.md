@@ -18,13 +18,13 @@ flowchart LR
 3. **[`release:publish:oci`](../../.mise/tasks/release/publish/oci):** Checks that clean `HEAD`
    matches the tag on origin. Runs `verify:install` to capture the tested OCI digest, pushes
    `rendered/` to GHCR at `:vX.Y.Z`, and confirms the remote digest and annotations match.
-4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Checks the Git tag again,
-   resolves the remote OCI digest, and checks the OCI annotations. It relies on stage 3 for the
-   comparison with the tested digest. It then creates the GitHub Release with
+4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Checks the Git tag again, runs
+   `verify:install`, and compares the tested digest and release annotations with the published
+   OCI artifact. After verification passes, it creates the GitHub Release with
    `rendered/deploy/flux.yaml` attached as `install.yaml` and downloads it to confirm a
    byte-for-byte match with the tagged manifest.
 
-For stage 3 to compare digests reliably, pushing to the local k3d registry during `verify:install`
+Both publication stages compare digests. Pushing to the local k3d registry during `verify:install`
 must produce the exact same `sha256` digest as pushing to GHCR.
 [`scripts/oci/oci.sh`](../../scripts/oci/oci.sh) guarantees that by normalizing file and creation
 timestamps and supplying a canonical source URL and tag revision on every push—removing differences

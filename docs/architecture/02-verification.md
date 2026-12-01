@@ -1,6 +1,7 @@
 # Verification
 
-The release tasks gate cutting a tag and publishing to OCI on a live fresh-install test.
+The release tasks gate cutting a tag, publishing to OCI, and creating the GitHub Release on a
+live fresh-install test.
 Maintainers run the upgrade and recovery test separately as part of the
 [release checklist](../how-to/01-local-development.md#cut-and-publish-a-release). Both tests use a
 disposable k3d cluster with a throwaway OCI registry and a repo-local kubeconfig.

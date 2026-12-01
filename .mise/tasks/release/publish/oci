@@ -9,21 +9,7 @@ scripts/release/git.sh require-origin-tag
 scripts/oci/oci.sh check-auth
 scripts/oci/oci.sh require-absent
 
-tested_digest_file="$(mktemp)"
-if VERIFY_DIGEST_FILE="$tested_digest_file" mise run verify:install; then
-  tested_digest="$(cat "$tested_digest_file")"
-  rm -f "$tested_digest_file"
-else
-  exit_code=$?
-  rm -f "$tested_digest_file"
-  exit "$exit_code"
-fi
-
-if [[ ! "$tested_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-  echo "❌ verify:install did not record a valid tested OCI digest (${tested_digest:-<empty>})" >&2
-  exit 1
-fi
-
+tested_digest="$(scripts/oci/oci.sh test-digest)"
 pushed_digest="$(scripts/oci/oci.sh push "$CUR8S_REGISTRY" "$COMPONENT_TAG")"
 if [[ "$pushed_digest" != "$tested_digest" ]]; then
   echo "❌ pushed OCI digest ${pushed_digest} does not match tested digest ${tested_digest}" >&2

@@ -15,11 +15,12 @@
 #   scripts/oci/oci.sh push <registry> <tag> [artifact_dir] [revision]
 #   scripts/oci/oci.sh check-auth
 #   scripts/oci/oci.sh require-absent
-#   scripts/oci/oci.sh verify-published [expected_digest]
+#   scripts/oci/oci.sh test-digest
+#   scripts/oci/oci.sh verify-published <tested_digest>
 #   scripts/oci/oci.sh list-tags
 #
-# Human status logs for push and verify-published go to stderr so callers can
-# capture stdout as a bare digest; list-tags prints its table to stdout.
+# Human status logs for push, test-digest, and verify-published go to stderr so
+# callers can capture stdout as a bare digest. List-tags prints its table to stdout.
 set -euo pipefail
 : "${CUR8S_REGISTRY:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
@@ -30,7 +31,7 @@ set -euo pipefail
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 push <registry> <tag> [artifact_dir] [revision] | check-auth | require-absent | verify-published [expected_digest] | list-tags" >&2
+  echo "usage: $0 push <registry> <tag> [artifact_dir] [revision] | check-auth | require-absent | test-digest | verify-published <tested_digest> | list-tags" >&2
   exit 1
 }
 
@@ -391,18 +392,33 @@ assert_annotation() {
   fi
 }
 
-# Confirm that CUR8S_REGISTRY actually serves the expected release artifact for
-# the current tagged commit. Called in two places:
-#   - After release:publish:oci pushes (with expected_digest set to the digest
-#     verified by verify:install), proving the published bytes match what was tested.
-#   - Before release:publish:gh creates the GitHub Release (without
-#     expected_digest), proving the OCI channel is already published for HEAD
-#     and returning its immutable digest to include in the release notes.
-#
+# Run the local install test and print its verified OCI digest for publication.
+test_digest() {
+  local digest_dir digest_file digest
+  digest_dir="$(mktemp -d)"
+  tmp_dirs+=("$digest_dir")
+  digest_file="${digest_dir}/digest"
+  : > "$digest_file"
+  VERIFY_DIGEST_FILE="$digest_file" mise run verify:install >&2
+
+  digest="$(cat "$digest_file")"
+  if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    echo "❌ verify:install did not record a valid tested OCI digest (${digest:-<empty>})" >&2
+    exit 1
+  fi
+  echo "$digest"
+}
+
+# Verify the tested digest and release annotations after OCI publication and
+# before creating the GitHub Release. Return the verified digest for the notes.
 # Fetching the manifest by @digest rather than :tag ensures we inspect the exact
 # immutable object just resolved rather than racing with a mutable tag lookup.
 verify_published() {
-  local expected_digest="${1:-}"
+  local expected_digest="$1"
+  if [[ ! "$expected_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    echo "❌ invalid tested OCI digest (${expected_digest:-<empty>})" >&2
+    exit 1
+  fi
   configure_registry "$CUR8S_REGISTRY"
 
   local oci_repo
@@ -416,7 +432,7 @@ verify_published() {
     exit 1
   fi
 
-  if [[ -n "$expected_digest" && "$remote_digest" != "$expected_digest" ]]; then
+  if [[ "$remote_digest" != "$expected_digest" ]]; then
     echo "❌ remote OCI digest ${remote_digest} does not match expected ${expected_digest}" >&2
     exit 1
   fi
@@ -525,11 +541,17 @@ case "$1" in
     fi
     require_absent
     ;;
-  verify-published)
-    if [[ $# -gt 2 ]]; then
+  test-digest)
+    if [[ $# -ne 1 ]]; then
       usage
     fi
-    verify_published "${2:-}"
+    test_digest
+    ;;
+  verify-published)
+    if [[ $# -ne 2 ]]; then
+      usage
+    fi
+    verify_published "$2"
     ;;
   list-tags)
     if [[ $# -ne 1 ]]; then

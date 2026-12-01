@@ -194,8 +194,9 @@ recovery rules. You can pre-check credentials for any remote channel at any time
    mise run release:publish:oci
    ```
 
-6. After OCI digest verification passes, create the GitHub Release with `install.yaml` and verify
-   the downloaded asset (requires `gh` write access).
+6. Create the GitHub Release with `install.yaml` and verify the downloaded asset (requires `gh`
+   write access). The task reruns `verify:install` and checks the published OCI digest before
+   creating the release.
 
    ```sh
    mise run release:publish:gh
@@ -227,18 +228,8 @@ and verify the existing result before continuing.
   only after this check passes.
 
   ```sh
-  (
-    set -eu
-    digest_file="$(mktemp)"
-    trap 'rm -f "$digest_file"' EXIT
-    VERIFY_DIGEST_FILE="$digest_file" mise run verify:install
-    tested_digest="$(cat "$digest_file")"
-    if [ -z "$tested_digest" ]; then
-      printf '%s\n' 'verify:install recorded no digest' >&2
-      exit 1
-    fi
+  tested_digest="$(mise exec -- scripts/oci/oci.sh test-digest)" &&
     mise exec -- scripts/oci/oci.sh verify-published "$tested_digest"
-  )
   ```
 
 - **GitHub Release.** Confirm that the release notes list the verified OCI digest. Download
