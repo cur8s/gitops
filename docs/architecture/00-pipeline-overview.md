@@ -18,8 +18,8 @@ flowchart LR
 2. **Transform ([`src/`](../../src/README.md) → `rendered/`):** Apply the customizations in `src/`
    to produce the final Kubernetes manifests under `rendered/`, committed so anyone can review
    exactly what will ship.
-3. **Verify ([`test/`](../../test/README.md)):** Confirm the build reproduces cleanly from source
-   and prove the rendered package works on a local Kubernetes cluster.
+3. **Verify ([`test/`](../../test/README.md)):** Prove the rendered package installs, reconciles,
+   and upgrades cleanly on a local Kubernetes cluster.
 4. **Release (`rendered/` → Git, GHCR, GitHub):** Tag the release and publish `rendered/` as an
    immutable OCI artifact (alongside any release assets).
 

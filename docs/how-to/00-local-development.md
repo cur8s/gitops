@@ -103,26 +103,19 @@ find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -ex
 ```
 
 Commit changed captured inputs or authored configuration together with their regenerated output
-when authorized under the [agent instructions](../../AGENTS.md). Once `upstream/` and
-`rendered/` match the committed tree, run the combined verification task:
+when authorized under the [agent instructions](../../AGENTS.md). Run the live cluster verification:
 
 ```sh
 mise run verify:run
 ```
 
-The task captures upstream, renders, and checks those two directories for Git changes before
-creating a cluster. Staged changes count too: it stops before the cluster test if the captured
-input or rendered output is uncommitted, even when that output was regenerated correctly. Use the
-candidate workflow above while preparing that change for review.
-
-After the committed-tree check, the task creates the verify cluster from the pinned `K3S_IMAGE`
-derived from `KUBERNETES_VERSION`, asserts that both `kubectl` and the Kubernetes API server match
-that version, runs `flux check --pre`, boots Flux, pushes to its local registry, and verifies
-self-management. Expected result: the task exits successfully
-and removes its cluster and registry. It exercises fresh installation, self-management, and
-reconciled OCI digest verification on the selected runtime;
-[Verification](../architecture/02-verification.md)
-describes its limits.
+`verify:run` does not modify `upstream/` or `rendered/` and can be run before or after committing:
+it creates the verify cluster from the pinned `K3S_IMAGE` derived from `KUBERNETES_VERSION`,
+asserts that both `kubectl` and the Kubernetes API server match that version, runs
+`flux check --pre`, boots Flux, pushes to its local registry, and verifies self-management.
+Expected result: the task exits successfully and removes its cluster and registry. It exercises
+fresh installation, self-management, and reconciled OCI digest verification on the selected
+runtime; [Verification](../architecture/02-verification.md) describes its limits.
 
 If the cluster stage fails, the environment is retained for inspection. Diagnose it with the
 verify context, then remove it explicitly:
@@ -132,19 +125,18 @@ mise exec -- flux --context k3d-gitops-verify get all -A
 mise run verify:clean
 ```
 
-A failed drift check creates no verify cluster. A verify cluster kept from an earlier failure must
-be removed with `verify:clean` before retrying.
+A verify cluster kept from an earlier failure must be removed with `verify:clean` before retrying.
 
 To verify in-place OCI self-upgrade and Server-Side Apply bootstrap recovery from the previous Git
-release tag to the current committed render, run:
+release tag to the current render, run:
 
 ```sh
 mise run verify:upgrade
 ```
 
-`verify:upgrade` runs the same drift check and reuses the disposable `verify` cluster (deleted on
-pass, preserved on failure for `verify:clean`). It extracts the baseline `rendered/` payload
-(falling back to `artifacts/rendered/` for older tags) from
+`verify:upgrade` reuses the disposable `verify` cluster (deleted on pass, preserved on failure for
+`verify:clean`) without modifying `upstream/` or `rendered/`. It extracts the baseline `rendered/`
+payload (falling back to `artifacts/rendered/` for older tags) from
 the previous `vX.Y.Z` Git release tag with `git archive` (leaving the working tree untouched),
 bootstraps and establishes self-management on local tag `:from`, pushes the current render as `:to`,
 switches `OCIRepository/gitops` to `:to`, asserts all three controller Deployments converge at
@@ -203,7 +195,7 @@ digest). Advancing the runtime is always a reviewed repository change:
 
 6. If the tested Kubernetes minor changed, update
    [Install and operate](01-install-and-operate.md#kubernetes-compatibility).
-7. Run the drift, whitespace, and end-to-end verification gates:
+7. Run the whitespace and end-to-end verification gates:
 
    ```sh
    git diff --check

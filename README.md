@@ -28,7 +28,7 @@ templates resolved at runtime.
 6. [Install and operate](docs/how-to/01-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
 7. [Pipeline overview](docs/architecture/00-pipeline-overview.md): the four-stage pipeline (fetch, transform, verify, release), repository directories, and `mise`'s role.
 8. [Fetch and render](docs/architecture/01-fetch-and-render.md): pinned `flux` CLI and `kustomize`, explicit capture, offline rendering, and committed output.
-9. [Verification](docs/architecture/02-verification.md): fresh-render checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries.
+9. [Verification](docs/architecture/02-verification.md): live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries.
 10. [Release artifacts](docs/architecture/03-release-artifacts.md): dual-channel layout, Flux YAML label, OCI annotations, and digest pinning.
 11. [Release pipeline](docs/architecture/04-release-pipeline.md): deterministic OCI packaging, monotonic publication stages, and partial-failure recovery.
 12. [Bootstrap and self-management](docs/architecture/05-bootstrap-and-self-management.md): two-step bootstrap, self-management handoff, upgrades, and recovery.

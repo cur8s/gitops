@@ -1,24 +1,19 @@
 # Verification
 
 Static review and schema linters are not enough—this repository verifies every change against a
-live Kubernetes cluster before a release is cut. Verification runs inside a disposable k3d cluster
-with a throwaway OCI registry and a repo-local kubeconfig, so tests stay isolated from any external
+live Kubernetes cluster before a release is cut. Tests run inside a disposable k3d cluster with a
+throwaway OCI registry and a repo-local kubeconfig, keeping verification isolated from any external
 cluster.
 
 ```mermaid
 flowchart LR
-    D(["Fresh-render check<br/>upstream/ & rendered/"]) --> K["Pinned k3d cluster<br/>+ local OCI registry"]
+    M["rendered/deploy/flux.yaml"] --> K["Pinned k3d cluster<br/>+ local OCI registry"]
     K --> R(["verify:run<br/>bootstrap & self-manage"])
     K --> U(["verify:upgrade<br/>upgrade & recovery"])
 ```
 
-Both [`verify:run`](../../.mise/tasks/verify/run) and
-[`verify:upgrade`](../../.mise/tasks/verify/upgrade) start with a fresh-render check: they re-run
-`upstream:fetch` and `build:render` and fail if `upstream/` or `rendered/` differs from what is
-committed in Git. That catches hand-edited generated files or missed re-renders after changing
-`mise.toml` or `src/` before spinning up a cluster.
-
-Once that check passes, the two tasks verify live cluster behavior:
+Verification is split into two live-cluster tasks, neither of which modifies `upstream/` or
+`rendered/`:
 
 - **[`verify:run`](../../.mise/tasks/verify/run)** tests a fresh install: it runs Flux's preflight
   check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local registry, and
@@ -29,7 +24,7 @@ Once that check passes, the two tasks verify live cluster behavior:
   live controllers, and reapplies `rendered/deploy/flux.yaml` with server-side apply to confirm
   bootstrap recovery.
 
-Passing runs delete the cluster automatically; failed runs preserve it for debugging until
+Passing runs delete the verify cluster automatically; failed runs preserve it for debugging until
 [`verify:clean`](../../.mise/tasks/verify/clean) removes it.
 
 `KUBERNETES_VERSION` in [`mise.toml`](../../mise.toml) pins both `kubectl` and the k3s cluster

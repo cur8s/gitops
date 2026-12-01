@@ -53,7 +53,7 @@ when the collection needs its own orientation or reading path.
 | [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
 | [Pipeline overview](architecture/00-pipeline-overview.md) | The four-stage pipeline (fetch, transform, verify, release), how repository directories map to each stage, and `mise`'s role. |
 | [Fetch and render](architecture/01-fetch-and-render.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
-| [Verification](architecture/02-verification.md) | Fresh-render checks, live k3d bootstrap/upgrade/recovery tests, and Kubernetes compatibility boundaries. |
+| [Verification](architecture/02-verification.md) | Live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries. |
 | [Release artifacts](architecture/03-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
 | [Release pipeline](architecture/04-release-pipeline.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
 | [Bootstrap and self-management](architecture/05-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
