@@ -4,16 +4,18 @@
 
 ### Outcome
 
-Pull requests and pushes to `main` run the shell, fresh-install, and upgrade gates on GitHub Actions.
+Pushes to `main` that match the [fresh-install trigger](overview.md#fresh-install-trigger) run
+fresh-install verification on an x86 GitHub-hosted runner.
 A protected release tag on a checked `main` commit publishes a verified OCI digest with a keyless
 signature and a GitHub Release with `install.yaml` and its Sigstore bundle. An interrupted
 publication can resume from verified remote state.
 
 ### Approach
 
-Start with one PR that proves the hosted runner and fresh-install gate together. Review its green
-Actions run before starting upgrade coverage. Build on that runner setup for the release rehearsal,
-then review the staging evidence before enabling production tag publication. The
+Start with one job that checks fresh installation. Review the first passing run and its duration
+before deciding whether to add pull request checks, branch protection, or hosted shell lint.
+Build on that runner setup for upgrade coverage and the release rehearsal, then review the
+staging evidence before enabling production tag publication. The
 [overview](overview.md) records workflow behavior, permissions, and publication invariants. The
 [historical YAML](sources/.github/workflows/) provides reference material for the triggers and jobs.
 
@@ -27,30 +29,29 @@ See [Local development](../../../docs/how-to/01-local-development.md#verify-chan
 
 ### Hosted CI and fresh install
 
-One read-only CI job runs the shell checks and `verify:install` on the pinned Linux runner.
+One read-only CI job runs `verify:install` on the pinned x86 Linux runner for matching pushes to
+`main`.
 
 **Done when**
 
-- A PR run installs the locked tools on `ubuntu-24.04`, passes script lint, and boots the pinned
-  k3d runtime. Flux reconciles the exact OCI digest and the verification cluster is removed.
-- The same check reports on `main` and on docs-only and `work/`-only PRs.
+- A matching push to `main` installs the locked tools on `ubuntu-24.04` and boots the pinned k3d
+  runtime. Flux reconciles the exact OCI digest and the verification cluster is removed.
+- The workflow uses the documented path filter and tests the branch tip once per matching push.
 
 #### Phase 1 — Restore the first CI check
 
-- [ ] Add `.github/workflows/ci.yml` with `pull_request` and `push` to `main`, per-ref
-  cancellation, `contents: read`, and a stable job name suitable for branch protection.
+- [ ] Add `.github/workflows/ci.yml` with `contents: read`, a stable job name, and the
+  [documented push trigger](overview.md#fresh-install-trigger).
 - [ ] Use SHA-pinned checkout and `jdx/mise-action` with an explicit mise version and locked
-  installs. Check `docker info` and `mise tasks` on the runner before cluster verification.
-- [ ] Run `bash -n` per script and the pinned ShellCheck via mise, then run
-  `mise run verify:install`. Use the commands in the
-  [Bash script standard](../../../docs/standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck).
-- [ ] Check the workflow diff and observe a passing PR run for the reviewed revision. Review that
-  result before requiring the check. After merge, confirm the `main` trigger and check reporting
-  on docs-only and `work/`-only changes.
+  installs, then run `mise run verify:install`.
+- [ ] Review the workflow diff. After the first authorized matching push to `main`, confirm the
+  run tested the pushed revision, passed the fresh-install check, and removed the verification
+  cluster. Review the run before expanding CI.
 
 ### Hosted upgrade and recovery gate
 
-CI runs `verify:upgrade` using the published baseline policy in the overview.
+CI runs `verify:upgrade` using the published baseline policy in the overview. Decide when to run
+the hosted upgrade test when this milestone starts.
 
 **Done when**
 

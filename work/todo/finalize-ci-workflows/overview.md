@@ -1,6 +1,6 @@
 ---
 title: "Finalize the CI workflows"
-summary: "Settle and restore the GitHub Actions workflows that gate pull requests, sign OCI and release artifacts, and publish releases."
+summary: "Restore hosted fresh-install verification, then add upgrade coverage and signed release publication."
 ---
 
 # Finalize the CI workflows
@@ -16,24 +16,41 @@ automatic publication.
 
 ## Settled decisions
 
-### `ci.yml` (pull request and `main` gates)
+### `ci.yml` (fresh-install checks on `main`)
 
-- **Triggers and scope:** Runs on pushes to `main` and all pull requests with no path filtering, so
-  branch-protection required checks never stall on docs-only or `work/`-only PRs. Concurrency
-  cancels superseded runs per ref.
 - **Runner:** Pinned `ubuntu-24.04` (`linux/amd64`).
-- **Script lint:** Runs inline `bash -n` and pinned `shellcheck` per
+- **Manifest drift:** Commit `c5d6c55` retired the drift check. The fresh-install check exercises
+  the committed manifests.
+- **Live cluster verification:** Runs `mise run verify:install`. See
+  [Verification](../../../docs/architecture/02-verification.md).
+- **Follow-up decisions:** Revisit pull request checks, required checks, and hosted shell lint
+  after the initial workflow has run. The
   [Bash script standard](../../../docs/standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck)
-  (no new `mise` task).
-- **No manifest drift check:** Manifest drift checks were intentionally retired in commit `c5d6c55`
-  and are not re-introduced in `ci.yml`.
-- **Live cluster verification:**
-  - Runs `mise run verify:install` (see
-    [Verification](../../../docs/architecture/02-verification.md)).
-  - Runs `mise run verify:upgrade` on every PR and push to `main` with full Git tag/history fetch,
-    setting `VERIFY_BASELINE_REF` to the highest published stable `vX.Y.Z` release at a different
-    commit. This can be the same version as `COMPONENT_TAG` while developing between releases.
-    Skip with an explicit reason when no eligible baseline exists.
+  defines the lint commands if they are added.
+- **Later upgrade coverage:** Fetch full Git history and tags and set `VERIFY_BASELINE_REF` to the
+  highest published stable `vX.Y.Z` release at a different commit. This can be the same version as
+  `COMPONENT_TAG` while developing between releases. Skip with an explicit reason when no eligible
+  baseline exists. Set the upgrade test trigger when starting that milestone.
+
+#### Fresh-install trigger
+
+A push to `main` starts the job when at least one changed path matches this filter. The job tests
+the resulting branch tip once, including when a push contains multiple commits.
+
+```yaml
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'rendered/**'
+      - '.mise/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'mise.toml'
+      - 'mise.lock'
+      - '.github/workflows/ci.yml'
+```
 
 ### `release.yml` (tag publication and keyless signing)
 
