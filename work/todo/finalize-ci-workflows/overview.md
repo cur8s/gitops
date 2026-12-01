@@ -8,9 +8,8 @@ summary: "Restore hosted fresh-install verification, then add upgrade coverage a
 The earlier workflow drafts moved from `.github/` to [sources](sources/.github/workflows/) during
 the pre-1.0 work. Maintainers ran verification locally after that move.
 
-The [execution plan](plan.md) starts with the hosted runner and fresh-install gate, then adds
-upgrade coverage, rehearses the release workflow, and proves signing and recovery before enabling
-automatic publication.
+The [execution plan](plan.md) builds on hosted fresh-install verification to add upgrade coverage,
+rehearse the release workflow, and prove signing and recovery before enabling automatic publication.
 
 ## Settled decisions
 
@@ -21,8 +20,11 @@ automatic publication.
   the committed manifests.
 - **Live cluster verification:** Runs `mise run verify:install`. See
   [Verification](../../../docs/architecture/02-verification.md).
+- **Hosted result:** The first x86 job passed in 47 seconds. GitHub used the locked action
+  commits, Flux reconciled the tested OCI digest, and k3d removed the verification cluster.
+  [First hosted CI run](https://github.com/cur8s/gitops/actions/runs/46724347651)
 - **Follow-up decisions:** Revisit pull request checks, required checks, and hosted shell lint
-  after the initial workflow has run. The
+  as needed. The
   [Bash script standard](../../../docs/standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck)
   defines the lint commands if they are added.
 - **Later upgrade coverage:** Fetch full Git history and tags and set `VERIFY_BASELINE_REF` to the

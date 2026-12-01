@@ -12,10 +12,8 @@ publication can resume from verified remote state.
 
 ### Approach
 
-Start with one job that checks fresh installation. Review the first passing run and its duration
-before deciding whether to add pull request checks, branch protection, or hosted shell lint.
-Build on that runner setup for upgrade coverage and the release rehearsal, then review the
-staging evidence before enabling production tag publication. The
+Build on the hosted fresh-install runner setup for upgrade coverage and the release rehearsal,
+then review the staging evidence before enabling production tag publication. The
 [overview](overview.md) records workflow behavior, permissions, and publication invariants. The
 [historical YAML](sources/.github/workflows/) provides reference material for the triggers and jobs.
 
@@ -26,28 +24,6 @@ Pushes, tag creation on the remote, and artifact publication require explicit au
 See [Local development](../../../docs/how-to/01-local-development.md#verify-changes).
 
 ## Milestones
-
-### Hosted CI and fresh install
-
-One read-only CI job runs `verify:install` on the pinned x86 Linux runner for matching pushes to
-`main`.
-
-**Done when**
-
-- A matching push to `main` installs the locked tools on `ubuntu-24.04` and boots the pinned k3d
-  runtime. Flux reconciles the exact OCI digest and the verification cluster is removed.
-- The workflow uses the documented path filter and tests the branch tip once per matching push.
-
-#### Phase 1 — Restore the first CI check
-
-- [x] Add `.github/workflows/ci.yml` with `contents: read`, a stable job name, and the
-  [documented push trigger](overview.md#fresh-install-trigger).
-- [x] Use checkout and `jdx/mise-action` with an explicit mise version and locked installs,
-  then run `mise run verify:install`.
-- [x] Generate the Actions lockfile and configure Dependabot for GitHub Actions version updates.
-- [ ] Review the workflow diff. After the first authorized matching push to `main`, confirm the
-  run tested the pushed revision, passed the fresh-install check, and removed the verification
-  cluster. Review the run before expanding CI.
 
 ### Hosted upgrade and recovery gate
 
