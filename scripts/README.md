@@ -19,4 +19,4 @@ rather than sourcing them; each script guards its required environment variables
 
 See the [Bash script standard](../docs/standards/bash-script-standard.md) for conventions,
 [Verification](../docs/architecture/02-verification.md) for verification boundaries, and
-[Release pipeline](../docs/architecture/04-release-pipeline.md) for publication invariants.
+[Publishing releases](../docs/architecture/04-publishing-releases.md) for publication invariants.

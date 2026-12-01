@@ -204,7 +204,7 @@ digest). Advancing the runtime is always a reviewed repository change:
 
 The development and verify tasks push to local registries. Remote publication is a separate,
 explicitly authorized sequence described in
-[Release pipeline](../architecture/04-release-pipeline.md):
+[Publishing releases](../architecture/04-publishing-releases.md):
 
 ## Cut and publish a release
 
