@@ -13,6 +13,6 @@ that owns the question you are considering.
 
 Continue with [Pipeline overview](../architecture/00-pipeline-overview.md) to understand how
 `gitops` is built, verified, and run, or use the
-[install and operate guide](../how-to/01-install-and-operate.md) to install, operate, upgrade, and
+[install and operate guide](../how-to/00-install-and-operate.md) to install, operate, upgrade, and
 recover it. The [documentation strategy](../README.md) explains how this collection is organized
 and maintained.

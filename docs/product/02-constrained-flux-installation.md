@@ -35,4 +35,4 @@ into the cluster:
 
 For why Flux itself was chosen with no bundled UI, continue to
 [Kubernetes API only](03-kubernetes-api-only.md); for bootstrap, upgrade, and recovery steps, see
-[Install and operate](../how-to/01-install-and-operate.md).
+[Install and operate](../how-to/00-install-and-operate.md).

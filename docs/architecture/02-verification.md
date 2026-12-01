@@ -36,5 +36,5 @@ server while leaving Flux downgrades (unsupported), multi-hop upgrade matrices, 
 consumer-specific cluster integrations out of scope.
 
 For verification commands and updating the pinned Kubernetes version, see
-[Local development](../how-to/00-local-development.md). Continue to
+[Local development](../how-to/01-local-development.md). Continue to
 [Release artifacts](03-release-artifacts.md) for what each release ships and how it is identified.

@@ -30,7 +30,7 @@ Five choices define this approach:
 - **Simple bootstrap and self-management:** Install onto a bare cluster with no pre-existing
   registry credentials, then let Flux reconcile itself from there
   ([Bootstrap](../architecture/05-bootstrap.md),
-  [Install and operate](../how-to/01-install-and-operate.md)).
+  [Install and operate](../how-to/00-install-and-operate.md)).
 
 At the heart of this approach is a hard line between **decision time** outside the cluster and
 **runtime** inside it: *render once, reconcile forever*.

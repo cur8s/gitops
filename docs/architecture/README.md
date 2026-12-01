@@ -14,6 +14,6 @@ self-managing a cluster.
 | 6 | [Bootstrap](05-bootstrap.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
 
 The [product documents](../product/README.md) explain the purpose and choices behind this design.
-Use [Install and operate](../how-to/01-install-and-operate.md) for cluster operations and
-[Local development](../how-to/00-local-development.md) for local build, verification, and release
+Use [Install and operate](../how-to/00-install-and-operate.md) for cluster operations and
+[Local development](../how-to/01-local-development.md) for local build, verification, and release
 commands.

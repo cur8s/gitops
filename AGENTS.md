@@ -27,7 +27,7 @@
 
 ## Verification
 
-- Follow `docs/how-to/00-local-development.md` for local setup and verification.
+- Follow `docs/how-to/01-local-development.md` for local setup and verification.
 
 ## Work reference boundary
 

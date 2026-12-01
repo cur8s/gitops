@@ -49,8 +49,8 @@ when the collection needs its own orientation or reading path.
 | [Constrained Flux installation](product/02-constrained-flux-installation.md) | Which Flux controllers are installed, which are excluded, and why. |
 | [Kubernetes API only](product/03-kubernetes-api-only.md) | Why there is no built-in UI, optional client-side tools like Headlamp and k9s, and why Flux over Argo CD and Carvel. |
 | [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
-| [Install and operate](how-to/01-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
-| [Local development](how-to/00-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
+| [Install and operate](how-to/00-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
+| [Local development](how-to/01-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
 | [Pipeline overview](architecture/00-pipeline-overview.md) | The four-stage pipeline (fetch, transform, verify, release), how repository directories map to each stage, and `mise`'s role. |
 | [Fetch and render](architecture/01-fetch-and-render.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
 | [Verification](architecture/02-verification.md) | Live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries. |

@@ -9,6 +9,6 @@ published OCI artifact.
   [`scripts/cluster/install-component.sh`](../scripts/cluster/install-component.sh) and
   [`dev:update`](../.mise/tasks/dev/update).
 
-[Local development](../docs/how-to/00-local-development.md) explains the disposable cluster
-workflows; [Install and operate](../docs/how-to/01-install-and-operate.md) shows the production
+[Local development](../docs/how-to/01-local-development.md) explains the disposable cluster
+workflows; [Install and operate](../docs/how-to/00-install-and-operate.md) shows the production
 bootstrap manifests that consuming clusters own.

@@ -7,7 +7,7 @@
 #
 # This manifest is a test/dev fixture for this repository, not part of the
 # published package. Consuming clusters own their own OCIRepository and
-# self-management Kustomization (see docs/how-to/01-install-and-operate.md).
+# self-management Kustomization (see docs/how-to/00-install-and-operate.md).
 # ─────────────────────────────────────────────────────────────────────────────
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1

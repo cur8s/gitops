@@ -9,7 +9,7 @@ version: 1
 > [!NOTE]
 > Use this standard when editing `mise.toml`, refreshing `mise.lock`, or organizing tasks under
 > `.mise/`. For setup and lockfile refresh commands, see
-> [Local development](../how-to/00-local-development.md).
+> [Local development](../how-to/01-local-development.md).
 
 ## Required Conventions
 

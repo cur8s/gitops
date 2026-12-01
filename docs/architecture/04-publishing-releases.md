@@ -35,5 +35,5 @@ up after anything has been published externally, never delete or overwrite the v
 `main` and cut a new patch release.
 
 For release commands and status checks, see
-[Local development](../how-to/00-local-development.md#cut-and-publish-a-release). Continue to
+[Local development](../how-to/01-local-development.md#cut-and-publish-a-release). Continue to
 [Bootstrap](05-bootstrap.md) for how clusters consume a published release.

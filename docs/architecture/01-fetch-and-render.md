@@ -29,5 +29,5 @@ Keep all hand-authored files and READMEs outside `rendered/`, since every build 
 directory. Because `rendered/` already matches the OCI artifact's `deploy/flux.yaml` layout,
 reviewers can diff the exact YAML in Git and release tasks can publish the directory as-is.
 
-For local rendering commands, see [Local development](../how-to/00-local-development.md). Continue
+For local rendering commands, see [Local development](../how-to/01-local-development.md). Continue
 to [Verification](02-verification.md) for how the rendered YAML is tested before release.

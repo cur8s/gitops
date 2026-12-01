@@ -39,4 +39,4 @@ see both versions together ([Release artifacts](../architecture/03-release-artif
 
 Continue to [Pipeline overview](../architecture/00-pipeline-overview.md) for how this package is
 built, verified, and published, or jump straight to
-[Install and operate](../how-to/01-install-and-operate.md).
+[Install and operate](../how-to/00-install-and-operate.md).
