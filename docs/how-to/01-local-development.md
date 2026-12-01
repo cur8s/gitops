@@ -67,14 +67,15 @@ mise exec -- kubectl --context k3d-gitops-dev -n flux-system get deployments
 
 ## Verify changes
 
-Check whitespace (and lint Bash scripts whenever `.mise/tasks/` or `scripts/` changed):
+Check whitespace.
 
 ```sh
 git diff --check
 git diff --cached --check
-find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
-find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```
+
+When `.mise/tasks/` or `scripts/` changes, run the
+[Bash syntax and ShellCheck checks](../standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck).
 
 Run the live fresh-install and self-management test (can be run before or after committing; never
 modifies `upstream/` or `rendered/`):
@@ -148,9 +149,7 @@ Then run `mise run build:render`, inspect the diffs (including `mise.lock`), and
    mise install
    ```
 
-5. If the tested Kubernetes minor changed, update
-   [Install and operate](00-install-and-operate.md#kubernetes-compatibility).
-6. Run the verification gates:
+5. Run the verification gates:
 
    ```sh
    git diff --check
@@ -165,35 +164,42 @@ recovery rules. You can pre-check credentials for any remote channel at any time
 
 1. Commit all working changes and bump `COMPONENT_VERSION` in [`mise.toml`](../../mise.toml) (skip
    the edit when cutting an already-committed unreleased version).
-2. Cut the local release (validates SemVer, runs `verify:install`, commits `mise.toml` if modified,
+2. Run the upgrade and recovery test when a baseline is available. By default it uses the latest
+   other release tag. Set `VERIFY_BASELINE_REF` to use a specific prior tag or commit with rendered
+   manifests. For an initial release without a baseline, proceed to the fresh-install test in the
+   next step.
+
+   ```sh
+   mise run verify:upgrade
+   ```
+
+3. Cut the local release (validates SemVer, runs `verify:install`, commits `mise.toml` if modified,
    and creates local tag `vX.Y.Z` without pushing):
 
    ```sh
    mise run release:cut
    ```
 
-3. Push the release commit and tag to `origin`:
+4. Push the release commit and tag to `origin`. Keep a clean checkout at the release tag through
+   the remaining publication steps.
 
    ```sh
    mise run release:publish:git
    ```
 
-4. Publish and verify the OCI artifact in `CUR8S_REGISTRY` (requires registry login with
+5. Publish and verify the OCI artifact in `CUR8S_REGISTRY` (requires registry login with
    `write:packages`):
 
    ```sh
    mise run release:publish:oci
    ```
 
-5. Create the GitHub Release with `install.yaml` and verify the downloaded asset (requires `gh`
-   write access):
+6. After OCI digest verification passes, create the GitHub Release with `install.yaml` and verify
+   the downloaded asset (requires `gh` write access).
 
    ```sh
    mise run release:publish:gh
    ```
-
-If a remote step fails before writing, fix the cause and re-run just that task; never retag or
-overwrite a published version.
 
 To inspect release history across all three channels (or individually with `release:list:git`,
 `release:list:oci`, and `release:list:gh`):
@@ -201,3 +207,46 @@ To inspect release history across all three channels (or individually with `rele
 ```sh
 mise run release:status
 ```
+
+### Recover an interrupted release
+
+Use `mise run release:status` or the corresponding `release:list` task to check whether the
+destination has the version. If the destination confirms the version is absent, fix the cause
+and retry that publication task. If the version exists, use a clean checkout of the release tag
+and verify the existing result before continuing.
+
+- **Git tag.** Compare the local and origin tags with the checked-out commit. If the check
+  succeeds, continue with OCI publication.
+
+  ```sh
+  mise exec -- scripts/release/git.sh require-origin-tag
+  ```
+
+- **OCI artifact.** Reproduce the tested OCI digest in the disposable verification cluster, then
+  compare it with the registry digest and verify the annotations. Continue to GitHub publication
+  only after this check passes.
+
+  ```sh
+  (
+    set -eu
+    digest_file="$(mktemp)"
+    trap 'rm -f "$digest_file"' EXIT
+    VERIFY_DIGEST_FILE="$digest_file" mise run verify:install
+    tested_digest="$(cat "$digest_file")"
+    if [ -z "$tested_digest" ]; then
+      printf '%s\n' 'verify:install recorded no digest' >&2
+      exit 1
+    fi
+    mise exec -- scripts/oci/oci.sh verify-published "$tested_digest"
+  )
+  ```
+
+- **GitHub Release.** Confirm that the release notes list the verified OCI digest. Download
+  `install.yaml` and compare it with the tagged manifest using the existing verification helper.
+
+  ```sh
+  mise exec -- scripts/release/github.sh verify-asset
+  ```
+
+If verification confirms an incorrect published tag, digest, or release asset, leave the published
+version in place. Fix the defect on `main` and cut a new patch release.

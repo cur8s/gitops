@@ -10,17 +10,18 @@ Kubernetes cluster. See [Bootstrap](../architecture/05-bootstrap.md) for the lif
   CRDs, ClusterRoles, and the `flux-system` namespace).
 - A consuming GitOps repository where you declare your cluster's `OCIRepository` and
   self-management `Kustomization`.
+- The `flux` CLI if you want to trigger reconciliation immediately during an upgrade.
 
 ### Kubernetes compatibility
 
-Upstream Flux owns the Kubernetes compatibility range: Flux `v2.10.1` supports Kubernetes `1.35`
-(`>= 1.35.2`), `1.36` (`>= 1.36.1`), and `1.37` (`>= 1.37.0`) (see the
-[Flux v2.10.0 release notes](https://github.com/fluxcd/flux2/releases/tag/v2.10.0)).
+Find the bundled Flux version in the notes for your
+[Cur8s release](https://github.com/cur8s/gitops/releases). Check the Kubernetes compatibility
+section in the [upstream Flux release notes](https://github.com/fluxcd/flux2/releases). If a patch
+release omits the compatibility table, consult the feature release notes for the same Flux minor.
 
-Cur8s's automated verification tests one explicit minor at a time—the current Kubernetes GA N-1
-minor (**`1.36`**, pinned to the latest reviewed patch via `KUBERNETES_VERSION` in
-[`mise.toml`](../../mise.toml)). That verifies API-server and controller behavior within Flux's
-range without narrowing upstream compatibility.
+Cur8s verifies one Kubernetes minor at a time. `KUBERNETES_VERSION` in
+[`mise.toml`](../../mise.toml) gives the exact test runtime. To find the tested version for a
+published package, read that file at the package's Git tag.
 
 ## Bootstrap a cluster
 
@@ -29,12 +30,13 @@ in two applies so Flux's CRDs are established before creating Flux custom resour
 
 ### 1. Install the static controller manifests
 
-Apply the target release's `install.yaml` with server-side apply (required for the large Flux
-CRDs):
+Choose a published Cur8s release. Replace `vX.Y.Z` with its tag here and in the self-management
+manifest below. Apply its `install.yaml` with server-side apply to handle the large Flux CRDs.
 
 ```sh
+release_tag='vX.Y.Z'
 kubectl apply --server-side -f \
-  https://github.com/cur8s/gitops/releases/download/v0.1.0/install.yaml
+  "https://github.com/cur8s/gitops/releases/download/${release_tag}/install.yaml"
 ```
 
 ### 2. Wait for CRDs and controllers
@@ -67,9 +69,7 @@ spec:
   interval: 10m
   url: oci://ghcr.io/cur8s/gitops
   ref:
-    # Cur8s SemVer package tag (vMAJOR.MINOR.PATCH).
-    # Optionally add `digest: sha256:...` (from the GitHub Release notes) to pin the exact digest.
-    tag: "v0.1.0"
+    tag: "vX.Y.Z"
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -90,6 +90,10 @@ spec:
     name: gitops
 ```
 
+For a digest pin, set `spec.ref.digest` to the OCI manifest digest from the same release's notes.
+Flux gives the digest precedence over the tag. See
+[Release artifacts](../architecture/03-release-artifacts.md) for how to read the selected revision.
+
 For a private mirror or authenticated registry, point `spec.url` at your mirror and add either
 `secretRef` (referencing a `kubernetes.io/dockerconfigjson` Secret in `flux-system`) or a cloud
 workload-identity `provider` (`aws`, `azure`, or `gcp`) to `OCIRepository.spec`:
@@ -101,7 +105,7 @@ spec:
   secretRef:
     name: oci-registry-auth
   ref:
-    tag: "v0.1.0"
+    tag: "vX.Y.Z"
 ```
 
 Apply the manifest after step 2 succeeds:
@@ -112,23 +116,29 @@ kubectl apply -f flux-self-management.yaml
 
 ### 4. Verify the handoff
 
-Wait for both resources to report `Ready`:
+Wait for Flux to fetch and apply the package and for the controller rollouts to finish.
 
 ```sh
 kubectl -n flux-system wait ocirepository/gitops --for=condition=Ready --timeout=5m
 kubectl -n flux-system wait kustomization/gitops --for=condition=Ready --timeout=5m
+kubectl -n flux-system get ocirepository/gitops -o jsonpath='{.status.artifact.revision}{"\n"}'
+kubectl -n flux-system get kustomization/gitops -o jsonpath='{.status.lastAppliedRevision}{"\n"}'
+kubectl -n flux-system rollout status --timeout=3m \
+  deployment/source-controller deployment/kustomize-controller deployment/notification-controller
 ```
 
-Expected result: both commands exit `0`, and `install.yaml` is no longer involved in normal
-operation.
+Confirm that both revisions equal the expected `vX.Y.Z@sha256:…` for a tag, or `sha256:…` for a
+digest pin, using the OCI manifest digest from the release notes. The handoff is complete when
+both revisions match and the readiness and rollout checks succeed.
 
 ## Check steady-state operation
 
 Inspect reconciled revision, OCI annotations, and controller health at any time:
 
 ```sh
-kubectl -n flux-system get ocirepository/gitops kustomization/gitops deploy
-kubectl -n flux-system get ocirepository/gitops -o jsonpath='{.status.artifact.metadata}'; echo
+kubectl -n flux-system get ocirepository/gitops kustomization/gitops
+kubectl -n flux-system get deployments
+kubectl -n flux-system get ocirepository/gitops -o jsonpath='{.status.artifact.metadata}{"\n"}'
 ```
 
 Expected result: `OCIRepository/gitops` and `Kustomization/gitops` report `Ready=True`, all three
@@ -137,23 +147,19 @@ controller Deployments are `Available`, and the metadata shows the expected `cur
 
 ## Upgrade the package
 
-Upgrading only changes the version selected by your cluster's `OCIRepository`—never re-run
-`install.yaml` for ordinary upgrades.
+For ordinary upgrades, change the release selected by your cluster's `OCIRepository`.
 
-1. Update `spec.ref.tag` (and `spec.ref.digest` if pinned) on `OCIRepository/gitops` in your
-   consuming repository to the target release tag.
-2. Apply or reconcile that change through your GitOps workflow (or trigger immediately with
-   `flux -n flux-system reconcile kustomization gitops --with-source`).
-3. Verify convergence:
+1. In your consuming repository, set `spec.ref.tag` to the target release tag. If you pin a
+   digest, update `spec.ref.digest` to the target release's OCI manifest digest as well.
+2. Apply the updated manifest or reconcile the GitOps workflow that manages `OCIRepository/gitops`
+   so the new reference is live. After that change lands, you can request an immediate reconcile.
 
    ```sh
-   kubectl -n flux-system wait ocirepository/gitops --for=condition=Ready --timeout=5m
-   kubectl -n flux-system wait kustomization/gitops --for=condition=Ready --timeout=5m
-   kubectl -n flux-system wait deploy --all --for=condition=Available --timeout=3m
+   flux -n flux-system reconcile kustomization gitops --with-source --timeout=5m
    ```
 
-Expected result: `OCIRepository/gitops` reports the new tag and digest, `Kustomization/gitops`
-reports `Ready`, and all three controller Deployments are `Available` at the target version.
+3. [Verify the handoff](#4-verify-the-handoff) against the target release. If either revision
+   still shows the old digest, wait for reconciliation and check again.
 
 ### Rollback policy
 
@@ -167,18 +173,20 @@ itself).
 If Flux becomes unavailable and cannot reconcile itself, repeat the bootstrap steps using the
 version already declared in your consuming repository:
 
-1. Reapply the matching release's `install.yaml` with server-side apply and `--force-conflicts`
-   (required so `kubectl` can reclaim fields owned by `kustomize-controller` until Flux resumes):
+1. Set `release_tag` to the package tag that matches the declared tag or pinned digest. Reapply
+   its `install.yaml` with server-side apply and `--force-conflicts` so `kubectl` can reclaim
+   fields owned by `kustomize-controller` until Flux resumes.
 
    ```sh
+   release_tag='vX.Y.Z'
    kubectl apply --server-side --force-conflicts -f \
-     https://github.com/cur8s/gitops/releases/download/v0.1.0/install.yaml
+     "https://github.com/cur8s/gitops/releases/download/${release_tag}/install.yaml"
    ```
 
 2. Wait for Flux CRDs to be `Established` and controller Deployments `Available` (Bootstrap
    step 2).
 3. Reapply your consuming repository's self-management manifest (Bootstrap step 3).
-4. Verify convergence (Bootstrap step 4).
+4. [Verify the handoff](#4-verify-the-handoff) against the declared release.
 
 Expected result: all three controller Deployments are `Available`, `OCIRepository/gitops` and
 `Kustomization/gitops` are `Ready`, and Flux reconciles the declared artifact cleanly.

@@ -73,9 +73,14 @@ Apply every applicable convention in this section.
 **Applies to:** Any edit to scripts under `.mise/tasks/` or `scripts/`.
 
 **Rule:** Before committing script changes, run syntax checking and static analysis with zero
-warnings:
+warnings. Invoke `bash -n` once per file because Bash parses only the first script argument.
 
 ```sh
-find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec bash -n {} +
+find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) \
+  -exec bash -c '
+    for script in "$@"; do
+      bash -n "$script" || exit
+    done
+  ' bash {} +
 find .mise/tasks scripts -type f \( -path '.mise/tasks/*' -o -name '*.sh' \) -exec mise exec -- shellcheck {} +
 ```

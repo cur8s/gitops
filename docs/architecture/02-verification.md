@@ -1,9 +1,9 @@
 # Verification
 
-Static review and schema linters are not enough—this repository verifies every change against a
-live Kubernetes cluster before a release is cut. Tests run inside a disposable k3d cluster with a
-throwaway OCI registry and a repo-local kubeconfig, keeping verification isolated from any external
-cluster.
+The release tasks gate cutting a tag and publishing to OCI on a live fresh-install test.
+Maintainers run the upgrade and recovery test separately as part of the
+[release checklist](../how-to/01-local-development.md#cut-and-publish-a-release). Both tests use a
+disposable k3d cluster with a throwaway OCI registry and a repo-local kubeconfig.
 
 ```mermaid
 flowchart LR

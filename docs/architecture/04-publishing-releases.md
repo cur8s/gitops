@@ -1,9 +1,8 @@
 # Publishing releases
 
-A release spans three external systems—Git, GHCR, and GitHub Releases. Rather than updating all
-three in one script that could fail halfway, publishing runs in four ordered stages. Each stage
-writes to a single system, refuses to overwrite an existing tag, verifies the prior stage before
-writing, and checks its own output afterward.
+A release spans Git, GHCR, and GitHub Releases. Publishing runs in four ordered stages, starting
+with a local Git tag. The remote stages each write to one system and refuse to overwrite an
+existing release version.
 
 ```mermaid
 flowchart LR
@@ -16,12 +15,14 @@ flowchart LR
    bump in `mise.toml` if needed, and creates the local `vX.Y.Z` Git tag without pushing.
 2. **[`release:publish:git`](../../.mise/tasks/release/publish/git):** Pushes the release commit
    and tag to `origin`.
-3. **[`release:publish:oci`](../../.mise/tasks/release/publish/oci):** Runs `verify:install` to
-   capture the tested OCI digest, pushes `rendered/` to GHCR at `:vX.Y.Z`, and confirms the remote
-   digest and annotations match.
-4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Creates the GitHub Release
-   with `rendered/deploy/flux.yaml` attached as `install.yaml` and downloads it to confirm a
-   byte-for-byte match.
+3. **[`release:publish:oci`](../../.mise/tasks/release/publish/oci):** Checks that clean `HEAD`
+   matches the tag on origin. Runs `verify:install` to capture the tested OCI digest, pushes
+   `rendered/` to GHCR at `:vX.Y.Z`, and confirms the remote digest and annotations match.
+4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Checks the Git tag again,
+   resolves the remote OCI digest, and checks the OCI annotations. It relies on stage 3 for the
+   comparison with the tested digest. It then creates the GitHub Release with
+   `rendered/deploy/flux.yaml` attached as `install.yaml` and downloads it to confirm a
+   byte-for-byte match with the tagged manifest.
 
 For stage 3 to compare digests reliably, pushing to the local k3d registry during `verify:install`
 must produce the exact same `sha256` digest as pushing to GHCR.
@@ -29,10 +30,10 @@ must produce the exact same `sha256` digest as pushing to GHCR.
 timestamps and supplying a canonical source URL and tag revision on every push—removing differences
 from local Git remotes or branch versus detached-tag checkouts.
 
-Single-system stages also keep recovery simple. If a step fails before writing (for example, due to
-expired credentials or a network error), fix the cause and re-run just that step. If a defect turns
-up after anything has been published externally, never delete or overwrite the version—fix it on
-`main` and cut a new patch release.
+When publication is interrupted, check the destination to establish whether its write completed.
+A completed write with a failed verification needs a read-only check before the release can
+advance. See [Recover an interrupted release](../how-to/01-local-development.md#recover-an-interrupted-release)
+for the check for each channel.
 
 For release commands and status checks, see
 [Local development](../how-to/01-local-development.md#cut-and-publish-a-release). Continue to

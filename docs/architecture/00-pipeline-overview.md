@@ -2,8 +2,8 @@
 
 Every Cur8s package repository turns an upstream project into a reviewed, immutable OCI artifact
 through the same four-stage pipeline: **fetch upstream, transform, verify, and release**.
-Separating these stages keeps everyday builds offline, lets reviewers inspect the exact YAML that
-ships, and guarantees published artifacts match what passed verification.
+Separating these stages keeps everyday builds offline and lets reviewers inspect the exact YAML
+that goes into verification and publication.
 
 ```mermaid
 flowchart LR
@@ -18,8 +18,9 @@ flowchart LR
 2. **Transform ([`src/`](../../src/README.md) → `rendered/`):** Apply the customizations in `src/`
    to produce the final Kubernetes manifests under `rendered/`, committed so anyone can review
    exactly what will ship.
-3. **Verify ([`test/`](../../test/README.md)):** Prove the rendered package installs, reconciles,
-   and upgrades cleanly on a local Kubernetes cluster.
+3. **Verify ([`test/`](../../test/README.md)):** Test fresh installation and self-management on a
+   local Kubernetes cluster. Run the upgrade and recovery test separately before cutting a release
+   with an upgrade baseline. See [Verification](02-verification.md).
 4. **Release (`rendered/` → Git, GHCR, GitHub):** Tag the release and publish `rendered/` as an
    immutable OCI artifact (alongside any release assets).
 
