@@ -106,10 +106,10 @@ Commit changed captured inputs or authored configuration together with their reg
 when authorized under the [agent instructions](../../AGENTS.md). Run the live cluster verification:
 
 ```sh
-mise run verify:run
+mise run verify:install
 ```
 
-`verify:run` does not modify `upstream/` or `rendered/` and can be run before or after committing:
+`verify:install` does not modify `upstream/` or `rendered/` and can be run before or after committing:
 it creates the verify cluster from the pinned `K3S_IMAGE` derived from `KUBERNETES_VERSION`,
 asserts that both `kubectl` and the Kubernetes API server match that version, runs
 `flux check --pre`, boots Flux, pushes to its local registry, and verifies self-management.
@@ -199,7 +199,7 @@ digest). Advancing the runtime is always a reviewed repository change:
 
    ```sh
    git diff --check
-   mise run verify:run
+   mise run verify:install
    ```
 
 The development and verify tasks push to local registries. Remote publication is a separate,
@@ -210,7 +210,7 @@ explicitly authorized sequence described in
 
 1. Commit all working changes and bump `COMPONENT_VERSION` in [`mise.toml`](../../mise.toml) (skip
    the edit if cutting an already-committed unreleased version such as `0.1.0`).
-2. Cut the local release (validates SemVer and tag absence, runs `verify:run`, commits `mise.toml`
+2. Cut the local release (validates SemVer and tag absence, runs `verify:install`, commits `mise.toml`
    when modified, and creates the local annotated `vX.Y.Z` tag without pushing):
 
    ```sh

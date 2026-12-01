@@ -8,14 +8,14 @@ cluster.
 ```mermaid
 flowchart LR
     M["rendered/deploy/flux.yaml"] --> K["Pinned k3d cluster<br/>+ local OCI registry"]
-    K --> R(["verify:run<br/>bootstrap & self-manage"])
+    K --> R(["verify:install<br/>bootstrap & self-manage"])
     K --> U(["verify:upgrade<br/>upgrade & recovery"])
 ```
 
 Verification is split into two live-cluster tasks, neither of which modifies `upstream/` or
 `rendered/`:
 
-- **[`verify:run`](../../.mise/tasks/verify/run)** tests a fresh install: it runs Flux's preflight
+- **[`verify:install`](../../.mise/tasks/verify/install)** tests a fresh install: it runs Flux's preflight
   check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local registry, and
   applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself at the exact
   pushed OCI digest.
@@ -27,11 +27,12 @@ Verification is split into two live-cluster tasks, neither of which modifies `up
 Passing runs delete the verify cluster automatically; failed runs preserve it for debugging until
 [`verify:clean`](../../.mise/tasks/verify/clean) removes it.
 
-`KUBERNETES_VERSION` in [`mise.toml`](../../mise.toml) pins both `kubectl` and the k3s cluster
-image to the latest reviewed patch of the Kubernetes GA N-1 minor. Upstream Flux owns the broader
-Kubernetes compatibility range—testing against that single live target proves API-server
-compatibility without claiming coverage of Flux downgrades (unsupported), multi-hop upgrade
-matrices, or consumer-specific cluster integrations.
+Because upstream Flux supports a range of Kubernetes versions, verification does not try to test
+every release combination. Instead, [`mise.toml`](../../mise.toml) pins a single live
+target—`KUBERNETES_VERSION`, kept at the latest reviewed patch of the Kubernetes GA N-1 minor—which
+drives both `kubectl` and the k3s cluster image. That proves compatibility against a real API
+server while leaving Flux downgrades (unsupported), multi-hop upgrade matrices, and
+consumer-specific cluster integrations out of scope.
 
 For verification commands and advancing the pinned Kubernetes version, see
 [Local development](../how-to/00-local-development.md). Continue to

@@ -129,12 +129,12 @@ query_origin_tag_sha() {
   fi
 }
 
-# Preflight for release:cut before running the expensive verify:run cluster test.
+# Preflight for release:cut before running the expensive verify:install cluster test.
 # Ensures the target version does not already exist locally or on origin, and
 # permits only two starting states:
 #   - Clean tree: cutting an already-committed unreleased version (e.g. v0.1.0).
 #   - Only mise.toml modified (on a branch, never detached): cutting after a
-#     version bump that release:cut will commit only if verify:run passes.
+#     version bump that release:cut will commit only if verify:install passes.
 # Any other uncommitted change is rejected so unrelated edits are never silently
 # swept into a release commit or tagged unverified.
 require_cut_ready() {

@@ -5,7 +5,7 @@ set -euo pipefail
 # cluster verification, then commits mise.toml (if modified) and creates the
 # local annotated release tag without pushing.
 scripts/release/git.sh require-cut-ready
-mise run verify:run
+mise run verify:install
 
 if [[ -n "$(git status --porcelain -- mise.toml)" ]]; then
   git add mise.toml
@@ -20,7 +20,7 @@ release_sha="$(git rev-parse --short HEAD)"
 
 echo "✅ Cut local release ${COMPONENT_TAG} at ${release_sha} (nothing pushed to origin)"
 echo "   1. Validated SemVer (${COMPONENT_VERSION}), tag absence (local and origin), and working tree"
-echo "   2. Verified end-to-end cluster self-management (verify:run)"
+echo "   2. Verified end-to-end cluster self-management (verify:install)"
 echo "   3. ${commit_step}"
 echo "   4. Created local annotated Git tag ${COMPONENT_TAG} at ${release_sha}"
 echo "   Next: mise run release:publish:git"

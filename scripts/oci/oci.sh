@@ -394,7 +394,7 @@ assert_annotation() {
 # Confirm that CUR8S_REGISTRY actually serves the expected release artifact for
 # the current tagged commit. Called in two places:
 #   - After release:publish:oci pushes (with expected_digest set to the digest
-#     verified by verify:run), proving the published bytes match what was tested.
+#     verified by verify:install), proving the published bytes match what was tested.
 #   - Before release:publish:gh creates the GitHub Release (without
 #     expected_digest), proving the OCI channel is already published for HEAD
 #     and returning its immutable digest to include in the release notes.

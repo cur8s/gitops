@@ -7,7 +7,7 @@ external systems—Git, GHCR, and GitHub Releases—can fail partway through and
 sync. All preflight, verification, and publication logic lives in runner-agnostic `mise` tasks so
 laptops and GitHub Actions run the exact same pipeline.
 
-To guarantee that `verify:run` pushing to a local k3d registry produces the exact same `sha256`
+To guarantee that `verify:install` pushing to a local k3d registry produces the exact same `sha256`
 digest as publishing to `ghcr.io/cur8s/gitops:vX.Y.Z`,
 [`scripts/oci/oci.sh`](../../scripts/oci/oci.sh) pins the three inputs that otherwise vary across
 environments:
@@ -36,9 +36,9 @@ flowchart LR
 
 | Stage | System owned | Preconditions | Write and post-check |
 | --- | --- | --- | --- |
-| [`release:cut`](../../.mise/tasks/release/cut) | Local Git | Valid SemVer, tag absent locally and on `origin`, only `mise.toml` (or nothing) dirty, `verify:run` passes. | Commits `mise.toml` (if changed) and creates local annotated tag `vX.Y.Z` without pushing. |
+| [`release:cut`](../../.mise/tasks/release/cut) | Local Git | Valid SemVer, tag absent locally and on `origin`, only `mise.toml` (or nothing) dirty, `verify:install` passes. | Commits `mise.toml` (if changed) and creates local annotated tag `vX.Y.Z` without pushing. |
 | [`release:publish:git`](../../.mise/tasks/release/publish/git) | Git remote (`origin`) | Clean tree at local tag `vX.Y.Z`, tag absent on `origin`, Git push auth verified. | Atomically pushes the release commit and tag `vX.Y.Z` to `origin`. |
-| [`release:publish:oci`](../../.mise/tasks/release/publish/oci) | GHCR (`CUR8S_REGISTRY`) | Clean checkout of `vX.Y.Z` matching `origin`, registry auth verified, tag absent in GHCR. | Runs `verify:run` to capture `tested_digest`, pushes reproducibly to `:vX.Y.Z`, and verifies remote digest equals `tested_digest` with expected annotations via `oras`. |
+| [`release:publish:oci`](../../.mise/tasks/release/publish/oci) | GHCR (`CUR8S_REGISTRY`) | Clean checkout of `vX.Y.Z` matching `origin`, registry auth verified, tag absent in GHCR. | Runs `verify:install` to capture `tested_digest`, pushes reproducibly to `:vX.Y.Z`, and verifies remote digest equals `tested_digest` with expected annotations via `oras`. |
 | [`release:publish:gh`](../../.mise/tasks/release/publish/gh) | GitHub Releases | Clean checkout of `vX.Y.Z` matching `origin`, `gh` auth verified, GHCR `:vX.Y.Z` present with matching revision and annotations, release absent. | Creates release `vX.Y.Z` attaching `rendered/deploy/flux.yaml` as `install.yaml` (recording OCI digest and SHA-256 in notes), then downloads `install.yaml` to verify a byte-for-byte match. |
 
 Because each stage owns one system and re-checks the previous stage's remote state before writing,

@@ -6,7 +6,7 @@
 # sources and Kustomizations in flux-system report Ready, and verifies Flux reconciled
 # the exact pushed OCI manifest digest. When VERIFY_DIGEST_FILE is set, writes the
 # verified digest to that file.
-# Run by dev:create and verify:run after scripts/cluster/cluster.sh create; not a mise task.
+# Run by dev:create and verify:install after scripts/cluster/cluster.sh create; not a mise task.
 #
 #   scripts/cluster/install-component.sh dev|verify
 set -euo pipefail

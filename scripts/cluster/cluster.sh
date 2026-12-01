@@ -86,7 +86,7 @@ delete() {
 }
 
 # Report whether the cluster exists and whether its API and registry are
-# reachable. Fails only when the cluster does not exist so verify:run can use
+# reachable. Fails only when the cluster does not exist so verify:install can use
 # the exit code to detect leftover verify clusters, while dev:status can still
 # diagnose a stopped or unhealthy cluster without aborting.
 status() {

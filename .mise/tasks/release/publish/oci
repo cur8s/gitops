@@ -2,7 +2,7 @@
 #MISE description="Verify and publish the OCI artifact to the remote registry"
 set -euo pipefail
 # Requires a clean checkout of tag COMPONENT_TAG matching origin, valid push
-# authentication, and an absent remote OCI tag. Runs verify:run to capture the
+# authentication, and an absent remote OCI tag. Runs verify:install to capture the
 # tested digest, pushes the reproducible OCI artifact, and verifies remote
 # digest and annotations via oras.
 scripts/release/git.sh require-origin-tag
@@ -10,7 +10,7 @@ scripts/oci/oci.sh check-auth
 scripts/oci/oci.sh require-absent
 
 tested_digest_file="$(mktemp)"
-if VERIFY_DIGEST_FILE="$tested_digest_file" mise run verify:run; then
+if VERIFY_DIGEST_FILE="$tested_digest_file" mise run verify:install; then
   tested_digest="$(cat "$tested_digest_file")"
   rm -f "$tested_digest_file"
 else
@@ -20,7 +20,7 @@ else
 fi
 
 if [[ ! "$tested_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-  echo "❌ verify:run did not record a valid tested OCI digest (${tested_digest:-<empty>})" >&2
+  echo "❌ verify:install did not record a valid tested OCI digest (${tested_digest:-<empty>})" >&2
   exit 1
 fi
 

@@ -2,5 +2,5 @@
 #MISE description="Verify push authentication to the remote OCI registry"
 set -euo pipefail
 # Probes push permission to CUR8S_REGISTRY/COMPONENT_NAME without writing any
-# blob, manifest, or tag, so credential/scope errors surface before verify:run.
+# blob, manifest, or tag, so credential/scope errors surface before verify:install.
 scripts/oci/oci.sh check-auth
