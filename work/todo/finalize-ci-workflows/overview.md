@@ -15,7 +15,8 @@ rehearse the release workflow, and prove signing and recovery before enabling au
 
 ### `ci.yml` (fresh-install checks on `main`)
 
-- **Runner:** Pinned `ubuntu-24.04` (`linux/amd64`).
+- **Runners:** The `Verify` job runs on `ubuntu-24.04` (`linux/amd64`) and `ubuntu-24.04-arm`
+  (`linux/arm64`). Both jobs finish independently so each architecture reports its result.
 - **Manifest drift:** Commit `c5d6c55` retired the drift check. The fresh-install check exercises
   the committed manifests.
 - **Live cluster verification:** Runs `mise run verify:install`. See

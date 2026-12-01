@@ -5,7 +5,7 @@
 ### Outcome
 
 Pushes to `main` that match the [fresh-install trigger](overview.md#fresh-install-trigger) run
-fresh-install verification on an x86 GitHub-hosted runner.
+fresh-install verification on x86_64 and ARM64 GitHub-hosted runners.
 A protected release tag on a checked `main` commit publishes a verified OCI digest with a keyless
 signature and a GitHub Release with `install.yaml` and its Sigstore bundle. An interrupted
 publication can resume from verified remote state.

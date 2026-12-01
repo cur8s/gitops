@@ -18,9 +18,17 @@ permissions:
   contents: read
 
 jobs:
-  verify-install:
-    name: Verify install (x86)
-    runs-on: ubuntu-24.04
+  verify:
+    name: Verify (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - name: Check out the pushed revision
         uses: actions/checkout@v7.0.1
