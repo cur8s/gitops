@@ -1,8 +1,7 @@
 # Standards
 
-> [!NOTE]
-> Follow these standards when authoring or reviewing repository entry files, `mise` configuration,
-> or task and helper scripts.
+Follow these standards when authoring or reviewing repository entry files, `mise` configuration, or
+task and helper scripts.
 
 | Standard | Scope |
 | --- | --- |

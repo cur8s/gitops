@@ -6,10 +6,8 @@ version: 1
 
 # Mise standard
 
-> [!NOTE]
-> Use this standard when editing `mise.toml`, refreshing `mise.lock`, or organizing tasks under
-> `.mise/`. For setup and lockfile refresh commands, see
-> [Local development](../how-to/01-local-development.md).
+Conventions for editing `mise.toml`, refreshing `mise.lock`, and organizing tasks under `.mise/`.
+For setup and lockfile refresh commands, see [Local development](../how-to/01-local-development.md).
 
 ## Required Conventions
 
@@ -35,8 +33,8 @@ Apply every applicable convention in this section.
 **Rule:**
 
 - Pin tools that control builds, pipelines, runtime operations, or script linting.
-- Leave standard host utilities (`docker`, `git`, `bash`, `curl`, `openssl`, `jq`, `gh`) unmanaged by
-  mise and list them as host prerequisites in documentation.
+- Leave standard host utilities (`docker`, `git`, `bash`, `curl`, `openssl`, `jq`, `gh`) unmanaged
+  by mise and list them as host prerequisites in documentation.
 
 ---
 

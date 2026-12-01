@@ -6,9 +6,7 @@ version: 1
 
 # Bash script standard
 
-> [!NOTE]
-> Use this standard when writing, modifying, or reviewing bash scripts under `.mise/tasks/` or
-> `scripts/`.
+Conventions for writing and reviewing Bash scripts under `.mise/tasks/` and `scripts/`.
 
 ## Required Conventions
 

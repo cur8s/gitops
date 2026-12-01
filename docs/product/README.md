@@ -9,7 +9,7 @@ that owns the question you are considering.
 | 2 | [Pre-rendered manifests](01-pre-rendered-manifests.md) | Why manifests are rendered before deployment, OCI artifact distribution, and permitted environment values. |
 | 3 | [Constrained Flux installation](02-constrained-flux-installation.md) | Which Flux controllers are installed, which are excluded, and why. |
 | 4 | [Kubernetes API only](03-kubernetes-api-only.md) | Why there is no built-in UI, optional client-side tools like Headlamp and k9s, and why Flux over Argo CD and Carvel. |
-| 5 | [Independent versioning](04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
+| 5 | [Independent versioning](04-independent-versioning.md) | Why this package is named `gitops` with its own `v`-prefixed Semantic Version across Git, GitHub Releases, and OCI, plus provenance visibility and roll-forward immutability. |
 
 Continue with [Pipeline overview](../architecture/00-pipeline-overview.md) to understand how
 `gitops` is built, verified, and run, or use the

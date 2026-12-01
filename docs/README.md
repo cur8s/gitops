@@ -1,8 +1,5 @@
 # Documentation strategy
 
-> [!NOTE]
-> Use this document to choose where an explanation belongs, how to write it, and when to update it.
-
 This directory holds durable knowledge about the Cur8s `gitops` package. The
 [repository README](../README.md) introduces the package and gives readers a reading order.
 [Repository entry files](standards/repository-entry-files-standard.md) defines the rules for that
@@ -48,15 +45,15 @@ when the collection needs its own orientation or reading path.
 | [Pre-rendered manifests](product/01-pre-rendered-manifests.md) | Why manifests are rendered before deployment, OCI artifact distribution, and permitted environment values. |
 | [Constrained Flux installation](product/02-constrained-flux-installation.md) | Which Flux controllers are installed, which are excluded, and why. |
 | [Kubernetes API only](product/03-kubernetes-api-only.md) | Why there is no built-in UI, optional client-side tools like Headlamp and k9s, and why Flux over Argo CD and Carvel. |
-| [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own Semantic Version, rejected versioning schemes, provenance visibility, and roll-forward immutability. |
+| [Independent versioning](product/04-independent-versioning.md) | Why this package is named `gitops` with its own `v`-prefixed Semantic Version across Git, GitHub Releases, and OCI, plus provenance visibility and roll-forward immutability. |
 | [Install and operate](how-to/00-install-and-operate.md) | Kubernetes compatibility, bare-cluster bootstrap, steady-state inspection, upgrades, rollback policy, and recovery. |
-| [Local development](how-to/01-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes bumps, and release publication. |
-| [Pipeline overview](architecture/00-pipeline-overview.md) | The four-stage pipeline (fetch, transform, verify, release), how repository directories map to each stage, and `mise`'s role. |
-| [Fetch and render](architecture/01-fetch-and-render.md) | Pinned `flux` CLI and `kustomize`, explicit upstream capture, offline rendering, and disposable committed output. |
+| [Pipeline overview](architecture/00-pipeline-overview.md) | The four-stage pipeline (fetch, transform, verify, release), repository paths, and the `mise`/Bash/k3d toolstack. |
+| [Fetch and render](architecture/01-fetch-and-render.md) | Pinned `flux` CLI and `kustomize`, offline Kustomize overlay, and committed `rendered/` output. |
 | [Verification](architecture/02-verification.md) | Live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries. |
 | [Release artifacts](architecture/03-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
-| [Publishing releases](architecture/04-publishing-releases.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
+| [Publishing releases](architecture/04-publishing-releases.md) | Four-stage single-system publication, deterministic OCI digests, and partial-failure recovery. |
 | [Bootstrap](architecture/05-bootstrap.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
+| [Local development](how-to/01-local-development.md) | Toolchain setup, rendering, local `dev` and `verify` clusters, upstream and Kubernetes updates, and publishing releases. |
 | [Repository entry files standard](standards/repository-entry-files-standard.md) | What belongs in the root README, agent instructions, and directory READMEs. |
-| [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, `[env]` validation, file tasks, and `#MISE` headers. |
+| [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, derived `[env]` templates, file tasks, and `#MISE` headers. |
 | [Bash script standard](standards/bash-script-standard.md) | Linear task scripts, executed helpers, flat statements, self-contained comments, and `shellcheck` verification. |

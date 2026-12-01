@@ -6,8 +6,8 @@ clusters, update pinned versions, and publish releases.
 ## Set up the repository
 
 Install the [software prerequisites](../../README.md#prerequisites) (`mise` and Docker) and start
-Docker. Host utilities used by the scripts (`git`, `bash`, `curl`, `openssl`, `jq`, and `gh` for
-GitHub Releases) come from the host. From the repository root:
+Docker. Standard utilities used by the scripts (`git`, `bash`, `curl`, `openssl`, `jq`, and `gh`
+for GitHub Releases) come from the host. From the repository root:
 
 ```sh
 mise trust

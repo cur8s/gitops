@@ -26,10 +26,10 @@ templates resolved at runtime.
 4. [Kubernetes API only](docs/product/03-kubernetes-api-only.md): why there is no built-in UI, optional inspection tools, and why Flux over Argo CD or Carvel.
 5. [Independent versioning](docs/product/04-independent-versioning.md): why this package is named `gitops` with its own SemVer, provenance visibility, and roll-forward immutability.
 6. [Install and operate](docs/how-to/00-install-and-operate.md): bootstrap, steady-state inspection, upgrades, and recovery.
-7. [Pipeline overview](docs/architecture/00-pipeline-overview.md): the four-stage pipeline (fetch, transform, verify, release), repository directories, and `mise`'s role.
-8. [Fetch and render](docs/architecture/01-fetch-and-render.md): pinned `flux` CLI and `kustomize`, explicit capture, offline rendering, and committed output.
+7. [Pipeline overview](docs/architecture/00-pipeline-overview.md): the four-stage pipeline (fetch, transform, verify, release), repository paths, and the `mise`/Bash/k3d toolstack.
+8. [Fetch and render](docs/architecture/01-fetch-and-render.md): pinned `flux` CLI and `kustomize`, offline Kustomize overlay, and committed `rendered/` output.
 9. [Verification](docs/architecture/02-verification.md): live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries.
 10. [Release artifacts](docs/architecture/03-release-artifacts.md): dual-channel layout, Flux YAML label, OCI annotations, and digest pinning.
 11. [Publishing releases](docs/architecture/04-publishing-releases.md): deterministic OCI packaging, four-stage publication, and partial-failure recovery.
 12. [Bootstrap](docs/architecture/05-bootstrap.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
-13. [Local development](docs/how-to/01-local-development.md): setup, rendering, disposable environments, and verification.
+13. [Local development](docs/how-to/01-local-development.md): setup, rendering, local `dev` and `verify` clusters, version updates, and publishing releases.
