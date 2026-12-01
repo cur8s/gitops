@@ -11,7 +11,7 @@ In the Flux YAML itself, Cur8s adds only one label—`cur8s.io/component: gitops
 Kubernetes resource, leaving upstream Flux labels untouched. No Cur8s annotations or version
 numbers are written into the YAML.
 
-All version and provenance details live on the OCI artifact instead. Publishing attaches seven OCI
+All version and provenance details live on the OCI artifact instead. Publishing attaches seven
 annotations to the artifact:
 
 | Annotation | Meaning | Example |
@@ -28,10 +28,9 @@ Flux exposes these annotations inside the cluster on `OCIRepository.status.artif
 alongside the reconciled revision and `sha256`
 [OCI descriptor digest](https://github.com/opencontainers/image-spec/blob/main/descriptor.md). That
 digest covers both the payload layer and its annotations, so clusters can pin it on
-`OCIRepository.spec.ref.digest` alongside the tag. OCI annotations describe origin and identity
+`OCIRepository.spec.ref.digest` alongside the tag. These annotations describe origin and identity
 rather than cryptographic signatures; artifact signing and provenance attestations are not yet
 implemented.
 
-Continue to [Publishing releases](04-publishing-releases.md) for how these artifacts are packaged and
-published, or jump to [Bootstrap](05-bootstrap.md) for how
-a cluster consumes them.
+Continue to [Publishing releases](04-publishing-releases.md) for how these artifacts are packaged
+and published, or jump to [Bootstrap](05-bootstrap.md) for how a cluster consumes them.

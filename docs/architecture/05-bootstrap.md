@@ -1,10 +1,10 @@
 # Bootstrap
 
 This package ships only the static Flux installation—the source, kustomize, and notification
-controllers. Everything specific to a cluster, including where to fetch the package, which version
-to run, registry credentials, and what else gets reconciled, lives in the cluster's own GitOps
-repository. Keeping those details out of the package means the same release works unchanged from
-`ghcr.io`, a private mirror, or a local registry.
+controllers. Everything specific to a cluster—where to fetch the package, which version to run,
+registry credentials, and what else gets reconciled—lives in the cluster's own GitOps repository.
+Keeping those details out of the package means the same release works unchanged from `ghcr.io`, a
+private mirror, or a local registry.
 
 Because Flux cannot reconcile itself before its CRDs and controllers exist, each release ships the
 exact same manifests in two forms: a static `install.yaml` on GitHub Releases for bootstrap and
@@ -40,8 +40,8 @@ Whether run by hand or by automation, the lifecycle follows three stages:
    loop. Flux continuously reconciles its own installation from the OCI artifact, and upgrades
    happen strictly by updating the version in the cluster's `OCIRepository`—never by re-running
    `install.yaml`.
-3. **Recovery:** If Flux breaks and cannot reconcile itself, reapplying the declared release's
-   `install.yaml` with server-side apply brings the controllers back so Flux can reclaim
+3. **Recovery:** If Flux becomes unavailable and cannot reconcile itself, reapplying the declared
+   release's `install.yaml` with server-side apply brings the controllers back so Flux can reclaim
    self-management. Because `install.yaml` and the OCI artifact contain identical bytes, recovery
    never introduces drift.
 

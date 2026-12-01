@@ -22,7 +22,7 @@ To produce the final manifests, [`build:render`](../../.mise/tasks/build/render)
 and runs Kustomize against
 [`src/overlays/deploy/kustomization.yaml`](../../src/overlays/deploy/kustomization.yaml) to write
 [`rendered/deploy/flux.yaml`](../../rendered/deploy/flux.yaml). The overlay is intentionally small:
-it adds the `cur8s.io/component: gitops` label to every resource without touching upstream labels,
+it adds the `cur8s.io/component: gitops` label to every resource without touching upstream labels
 and preserves FIFO ordering so the namespace and CRDs come before the workloads.
 
 Keep all hand-authored files and READMEs outside `rendered/`, since every build replaces the

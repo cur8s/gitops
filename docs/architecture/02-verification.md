@@ -7,7 +7,7 @@ cluster.
 
 ```mermaid
 flowchart LR
-    M["rendered/deploy/flux.yaml"] --> K["Pinned k3d cluster<br/>+ local OCI registry"]
+    M["rendered/deploy/flux.yaml<br/>final manifests"] --> K["Pinned k3d cluster<br/>+ local OCI registry"]
     K --> R(["verify:install<br/>bootstrap & self-manage"])
     K --> U(["verify:upgrade<br/>upgrade & recovery"])
 ```
@@ -15,10 +15,10 @@ flowchart LR
 Verification is split into two live-cluster tasks, neither of which modifies `upstream/` or
 `rendered/`:
 
-- **[`verify:install`](../../.mise/tasks/verify/install)** tests a fresh install: it runs Flux's preflight
-  check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local registry, and
-  applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself at the exact
-  pushed OCI digest.
+- **[`verify:install`](../../.mise/tasks/verify/install)** tests a fresh install: it runs Flux's
+  preflight check, bootstraps `rendered/deploy/flux.yaml`, pushes the artifact to the local
+  registry, and applies [`test/sync.yaml`](../../test/sync.yaml) to confirm Flux reconciles itself
+  at the exact pushed OCI digest.
 - **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery: it
   bootstraps the previous release tag, upgrades in place through the local registry without pruning
   live controllers, and reapplies `rendered/deploy/flux.yaml` with server-side apply to confirm
@@ -34,6 +34,6 @@ drives both `kubectl` and the k3s cluster image. That proves compatibility again
 server while leaving Flux downgrades (unsupported), multi-hop upgrade matrices, and
 consumer-specific cluster integrations out of scope.
 
-For verification commands and advancing the pinned Kubernetes version, see
+For verification commands and updating the pinned Kubernetes version, see
 [Local development](../how-to/00-local-development.md). Continue to
 [Release artifacts](03-release-artifacts.md) for what each release ships and how it is identified.

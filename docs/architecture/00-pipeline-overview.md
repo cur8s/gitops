@@ -41,7 +41,7 @@ cluster and a throwaway OCI registry for each run. Pushing an artifact, installi
 verifying reconciliation stay completely local—no shared test cluster or cloud account required.
 
 Put together, a laptop or CI runner needs only `mise` and Docker: `mise` provides the locked
-toolchain and task entry points, Bash glues the CLIs together across every stage, and Docker runs
-the ephemeral clusters and registries that verify the result. The remaining documents in this
-directory show how this package implements each stage, starting with
+toolchain and task entry points, Bash coordinates the CLIs across every stage, and Docker runs the
+ephemeral clusters and registries that verify the result. The remaining documents in this directory
+show how this package implements each stage, starting with
 [Fetch and render](01-fetch-and-render.md).
