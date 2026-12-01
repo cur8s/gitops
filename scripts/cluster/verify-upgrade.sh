@@ -14,10 +14,12 @@
 # registry exercises a full steady-state upgrade and recovery cycle without
 # modifying the working tree or requiring older toolchain pins.
 #
-# Run by verify:upgrade after scripts/cluster/cluster.sh create verify; not a mise task.
+# Run by verify:upgrade to check the baseline before creating the verify cluster
+# and to exercise the upgrade and recovery once the cluster exists.
 #
 #   scripts/cluster/verify-upgrade.sh
 #   VERIFY_BASELINE_REF=<git-ref> scripts/cluster/verify-upgrade.sh
+#   scripts/cluster/verify-upgrade.sh --resolve-baseline
 set -euo pipefail
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_TAG:?must be set (mise.toml [env]); run through mise}"
@@ -26,29 +28,14 @@ set -euo pipefail
 : "${FLUX_BOOTSTRAP_MANIFEST:?must be set (mise.toml [env]); run through mise}"
 : "${FLUX_SYNC_PATH:?must be set (mise.toml [env]); run through mise}"
 
-if [[ $# -ne 0 ]]; then
-  echo "usage: $0" >&2
+if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --resolve-baseline ) ]]; then
+  echo "usage: $0 [--resolve-baseline]" >&2
   exit 1
 fi
 
-# Track the extracted baseline temp directory so EXIT cleanup always removes it
-# even when a cluster assertion fails and the verify cluster is preserved.
-baseline_dir=""
-cleanup() {
-  if [[ -n "$baseline_dir" ]]; then
-    rm -rf "$baseline_dir"
-  fi
-}
-trap cleanup EXIT
-
-kube_context="$(scripts/cluster/cluster.sh context verify)"
-
-# Select the baseline Git ref to upgrade from. An explicit VERIFY_BASELINE_REF
-# override wins (useful for testing against an older commit or tag). Otherwise,
-# pick the newest SemVer vX.Y.Z tag excluding COMPONENT_TAG so verifying a newly
-# cut release still upgrades from the previous release rather than itself; fall
-# back to COMPONENT_TAG when it is the only release tag. Sorting in jq avoids
-# relying on GNU-only `sort -V` across macOS and Linux.
+# Use the explicit baseline when supplied. Otherwise select the highest stable
+# version below COMPONENT_TAG. Compare each decimal part by length and then
+# by digits so jq can preserve ordering without converting it to a number.
 resolve_baseline_ref() {
   if [[ -n "${VERIFY_BASELINE_REF:-}" ]]; then
     echo "$VERIFY_BASELINE_REF"
@@ -57,24 +44,25 @@ resolve_baseline_ref() {
 
   local tags_raw
   local selected
-  tags_raw="$(git tag -l 'v*')"
+  tags_raw="$(git tag -l 'v*')" || return
   selected="$(jq -rn --arg raw "$tags_raw" --arg current "$COMPONENT_TAG" '
     def is_semver: test("^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
-    def sort_key($t):
-      ($t | sub("^v"; "") | split(".") | map(tonumber)) as $v
-      | [-$v[0], -$v[1], -$v[2], $t];
-    ($raw | split("\n") | map(select(length > 0 and is_semver)) | sort_by(sort_key(.))) as $tags
-    | (($tags | map(select(. != $current)) | first) // ($tags | first) // empty)
-  ')"
+    def version_key: ltrimstr("v") | split(".") | map([length, .]);
+    if ($current | is_semver) then
+      ($current | version_key) as $target
+      | $raw | split("\n")
+      | map(select(is_semver and (version_key < $target)))
+      | max_by(version_key) // empty
+    else
+      error("invalid target release tag \($current); expected vMAJOR.MINOR.PATCH")
+    end
+  ')" || return
 
   if [[ -z "$selected" ]]; then
-    echo "❌ no baseline Git release tag found — create a vX.Y.Z tag or set VERIFY_BASELINE_REF" >&2
+    echo "❌ no stable Git release tag below ${COMPONENT_TAG}. Set VERIFY_BASELINE_REF to a tag or commit with rendered manifests." >&2
     exit 1
   fi
 
-  if [[ "$selected" == "$COMPONENT_TAG" ]]; then
-    echo "ℹ️  no release tag earlier than ${COMPONENT_TAG}; using ${selected} as baseline" >&2
-  fi
   echo "$selected"
 }
 
@@ -105,7 +93,7 @@ assert_revisions() {
 # via git archive so the working tree stays untouched. Support both rendered/
 # and the earlier artifacts/rendered/ path used by older release tags.
 baseline_ref="$(resolve_baseline_ref)"
-baseline_sha="$(git rev-parse --verify --quiet "${baseline_ref}^{commit}" || true)"
+baseline_sha="$(git rev-parse --verify --quiet --end-of-options "${baseline_ref}^{commit}" || true)"
 if [[ -z "$baseline_sha" ]]; then
   echo "❌ baseline ref '${baseline_ref}' does not resolve to a Git commit" >&2
   exit 1
@@ -121,6 +109,22 @@ else
   echo "❌ baseline ${baseline_ref} (${baseline_short_sha}) does not contain rendered/deploy/flux.yaml or artifacts/rendered/deploy/flux.yaml" >&2
   exit 1
 fi
+
+if [[ "${1:-}" == --resolve-baseline ]]; then
+  echo "$baseline_ref"
+  exit 0
+fi
+
+kube_context="$(scripts/cluster/cluster.sh context verify)"
+
+# Remove the extracted payload even when a cluster assertion fails.
+baseline_dir=""
+cleanup() {
+  if [[ -n "$baseline_dir" ]]; then
+    rm -rf "$baseline_dir"
+  fi
+}
+trap cleanup EXIT
 
 baseline_dir="$(mktemp -d)"
 git archive "$baseline_sha" "$baseline_payload_dir" | tar -x -C "$baseline_dir"

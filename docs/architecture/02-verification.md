@@ -23,9 +23,9 @@ Verification is split into two live-cluster tasks, neither of which modifies `up
   version labels matching `UPSTREAM_TAG`.
 - **[`verify:upgrade`](../../.mise/tasks/verify/upgrade)** tests upgrades and recovery—catching
   CRD updates, live controller restarts, and server-side apply field-manager conflicts that a no-op
-  fresh install cannot trigger. It bootstraps the previous release tag, upgrades in place through
-  the local registry without pruning controllers, and reapplies `rendered/deploy/flux.yaml` with
-  server-side apply to confirm recovery.
+  fresh install cannot trigger. It bootstraps the highest stable release below the target version
+  or an explicit baseline, upgrades in place through the local registry without pruning controllers,
+  and reapplies `rendered/deploy/flux.yaml` with server-side apply to confirm recovery.
 
 Passing runs delete the verify cluster automatically; failed runs preserve it for debugging until
 [`verify:clean`](../../.mise/tasks/verify/clean) removes it.

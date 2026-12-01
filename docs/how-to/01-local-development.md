@@ -93,14 +93,16 @@ mise exec -- flux --context k3d-gitops-verify get all -A
 mise run verify:clean
 ```
 
-To test in-place OCI self-upgrade from the previous release tag and server-side apply recovery
-([Verification](../architecture/02-verification.md)):
+Run the in-place OCI self-upgrade and server-side apply recovery test. See
+[Verification](../architecture/02-verification.md) for what it checks.
 
 ```sh
 mise run verify:upgrade
 ```
 
-Set `VERIFY_BASELINE_REF=<git-ref>` to test upgrading from a specific tag or commit.
+The task defaults to the highest stable release tag below `COMPONENT_TAG`. Set
+`VERIFY_BASELINE_REF=<git-ref>` to choose a specific tag or commit with rendered manifests. If
+there is no older tag, the task stops before creating a cluster unless you supply a baseline.
 
 ## Update upstream Flux or tool pins
 
@@ -164,10 +166,10 @@ recovery rules. You can pre-check credentials for any remote channel at any time
 
 1. Commit all working changes and bump `COMPONENT_VERSION` in [`mise.toml`](../../mise.toml) (skip
    the edit when cutting an already-committed unreleased version).
-2. Run the upgrade and recovery test when a baseline is available. By default it uses the latest
-   other release tag. Set `VERIFY_BASELINE_REF` to use a specific prior tag or commit with rendered
-   manifests. For an initial release without a baseline, proceed to the fresh-install test in the
-   next step.
+2. Run the upgrade and recovery test when a baseline is available. It defaults to the highest stable
+   release tag below the version you are cutting. Set `VERIFY_BASELINE_REF` to use a specific tag
+   or commit with rendered manifests. For an initial release without a baseline, proceed to the
+   fresh-install test in the next step.
 
    ```sh
    mise run verify:upgrade
