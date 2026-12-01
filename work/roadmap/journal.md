@@ -344,3 +344,73 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
   all passed with cluster cleanup.
 - **Handoff:** Cutting and publishing the next package release shipping Flux `v2.10.1` (bumping
   `COMPONENT_VERSION` in `mise.toml`) remains for the owner when ready.
+
+---
+
+## December 2026
+
+### 2026-12-01 — Rebuild docs as product, architecture, how-to, and standards (Draft)
+
+- **Accomplishments:** Completed the documentation rebuild from flat `docs/` files into the four
+  category directories (`product/`, `architecture/`, `how-to/`, `standards/`), retired the last
+  remaining flat guide (`docs/user-guide.md`), and aligned all navigation, architecture diagrams,
+  how-to guides, and script comments with the settled package contract (initial category build in
+  `2b4e985`..`d699fc4`; final rebuild, refinement, and companion cleanups in
+  `fe8a992`..`6435359`):
+  - **Product ([`docs/product/`](../../docs/product/README.md)):** Polished
+    [Vision](../../docs/product/00-vision.md),
+    [Pre-rendered manifests](../../docs/product/01-pre-rendered-manifests.md), and
+    [Constrained Flux installation](../../docs/product/02-constrained-flux-installation.md)
+    (renamed from `02-the-opinion.md`), and added
+    [Kubernetes API only](../../docs/product/03-kubernetes-api-only.md) and
+    [Independent versioning](../../docs/product/04-independent-versioning.md) (`feb287a`..`306bd23`).
+  - **Architecture ([`docs/architecture/`](../../docs/architecture/README.md)):** Reorganized the
+    collection along the forward delivery pipeline into six focused docs with matching Mermaid
+    flowcharts:
+    [Pipeline overview](../../docs/architecture/00-pipeline-overview.md),
+    [Fetch and render](../../docs/architecture/01-fetch-and-render.md),
+    [Verification](../../docs/architecture/02-verification.md),
+    [Release artifacts](../../docs/architecture/03-release-artifacts.md),
+    [Publishing releases](../../docs/architecture/04-publishing-releases.md), and
+    [Bootstrap](../../docs/architecture/05-bootstrap.md) (`05992d3`..`5da8c78`, `6435359`).
+  - **How-to ([`docs/how-to/`](../../docs/how-to/README.md)):** Retired `docs/user-guide.md` into
+    [Install and operate](../../docs/how-to/00-install-and-operate.md) (`fe8a992`), ordered it
+    ahead of [Local development](../../docs/how-to/01-local-development.md) (`345c083`), and
+    corrected operator and release procedures (`6435359`).
+  - **Standards & entry files ([`docs/standards/`](../../docs/standards/README.md)):** Added
+    `docs/standards/README.md` (`fe8a992`), aligned [docs/README.md](../../docs/README.md),
+    [README.md](../../README.md), [AGENTS.md](../../AGENTS.md), and all directory READMEs
+    (`0305acd`), and updated stale helper-script comments (`8452deb`).
+  - **Companion verification simplification:** Removed implicit `upstream:fetch` and `build:render`
+    Git-diff checks from `verify:*` (`c5d6c55`) and renamed `verify:run` to `verify:install`
+    (`4b0bf2a`) to match the simplified pipeline documented in
+    [Verification](../../docs/architecture/02-verification.md).
+- **Key decisions:**
+  - Dropped boilerplate `> [!NOTE]` purpose callouts from category documents in favor of flat,
+    direct opening paragraphs (a deliberate evolution from the original `plan.md` default, applied
+    across `docs/` in `0305acd` and earlier commits).
+  - Kept short conceptual docs in `docs/product/` and `docs/architecture/` as single-H1 flowing
+    prose with one authoritative home per subject; reserved *"pipeline"* for the 4-stage delivery
+    pipeline in [Pipeline overview](../../docs/architecture/00-pipeline-overview.md).
+  - Carried both required durable facts from the todo overview into the live docs: zero
+    pre-existing secrets / no `imagePullSecret`s in
+    [Bootstrap](../../docs/architecture/05-bootstrap.md) and green end-to-end verification before
+    publishing in [Publishing releases](../../docs/architecture/04-publishing-releases.md).
+  - Ordered `docs/how-to/` for operators first (`00-install-and-operate.md`) followed by
+    contributors (`01-local-development.md`), matching the reading path in `README.md`.
+- **Learning:** Auditing the architecture docs end-to-end exposed unnecessary implicit fetch/render
+  checks inside `verify:*` and an unclear task name (`verify:run`), making it cleaner to simplify
+  the verification tasks alongside the docs rather than documenting accidental complexity.
+- **Verification:** Verified zero broken relative Markdown links across `README.md`, `AGENTS.md`,
+  `docs/`, `scripts/`, `.mise/`, `src/`, and `test/`; verified zero `work/` reference-boundary
+  violations outside `work/` and no remaining references to retired flat docs (`user-guide.md`,
+  `vision.md`, `architecture.md`, or superseded architecture/how-to filenames); verified `bash -n`
+  and pinned `mise exec -- shellcheck` (0 warnings) across `.mise/tasks/` and `scripts/` after the
+  companion task and comment updates (`4b0bf2a`, `8452deb`).
+- **Preserved sources:** The todo's working notes and preserved source snapshots (original `flux/`
+  docs and monorepo RFCs) removed with `work/todo/8-rebuild-docs-by-category/` remain in Git
+  history:
+
+```shell
+git show 6435359:work/todo/8-rebuild-docs-by-category/sources/README.md
+```

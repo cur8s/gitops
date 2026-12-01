@@ -22,19 +22,7 @@ depth-first and breadth-first work.
 
 | Work area | Rationale |
 | --- | --- |
-| Documentation structure | The category directories, strategy, product and architecture documents, local development guide, and mise/bash standards already exist for earlier work to write into. The owner chose to finish the remaining operator how-tos and standards last, now that the package contract, verification, and release procedures have settled. |
 
-## Documentation structure
-
-Rebuild `docs/` as product, architecture, how-to, and standards directories, one reviewed document
-at a time, capturing the pre-rendered-manifest philosophy in the product section.
-
-**Work**
-
-- [Rebuild the docs as product, architecture, how-to, and standards](../todo/8-rebuild-docs-by-category/overview.md)
-
-**Why / what this unlocks**
-
-Operator guides and standards that describe the settled conventions, package contract, and release
-procedures rather than details about to change. The existing structure and strategy already give the
-earlier areas a home for their documentation.
+No active work areas remain; all planned todos are complete. Parked work lives under
+[`work/parked/`](../parked/) and unscheduled ideas live under [`work/ideas/`](../ideas/) until
+prioritized.

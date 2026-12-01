@@ -105,6 +105,12 @@ owner has agreed the topic order for the review rounds.
   Flux back to `v2.10.1` (`0d2f0a2`) and verified a live `v0.1.0 (v2.9.6) → v2.10.1` upgrade +
   recovery and fresh `verify:run`, drafted the closeout account in [Journal](journal.md), and
   removed `work/todo/7-test-upgrades-and-recovery/`.
+- 2026-12-01: Completed the category documentation rebuild (`fe8a992`..`6435359`)—retired
+  `docs/user-guide.md` into [Install and operate](../../docs/how-to/00-install-and-operate.md),
+  rebuilt `docs/product/` (`00`–`04`), `docs/architecture/` (`00`–`05` along the delivery
+  pipeline), `docs/how-to/` (`00`–`01`), `docs/standards/`, and all entry READMEs, simplified
+  `verify:*` (`c5d6c55`, `4b0bf2a`), cleaned up helper script comments (`8452deb`), drafted the
+  closeout account in [Journal](journal.md), and removed `work/todo/8-rebuild-docs-by-category/`.
 
 ---
 
@@ -126,5 +132,5 @@ owner has agreed the topic order for the review rounds.
 
 ## Later / unresolved
 
-- The remaining docs rebuild (operator how-tos, standards, finish) comes last in [Areas](areas.md);
-  resume it once the package contract, verification, and release procedures settle.
+- No active todos remain in [Areas](areas.md); parked work under [`work/parked/`](../parked/) and
+  ideas under [`work/ideas/`](../ideas/) await owner selection of the next target.
