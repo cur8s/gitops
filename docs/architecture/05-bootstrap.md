@@ -1,4 +1,4 @@
-# Bootstrap and self-management
+# Bootstrap
 
 This package ships only the static Flux installation—the source, kustomize, and notification
 controllers. Everything specific to a cluster, including where to fetch the package, which version

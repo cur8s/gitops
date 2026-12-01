@@ -33,5 +33,5 @@ rather than cryptographic signatures; artifact signing and provenance attestatio
 implemented.
 
 Continue to [Publishing releases](04-publishing-releases.md) for how these artifacts are packaged and
-published, or jump to [Bootstrap and self-management](05-bootstrap-and-self-management.md) for how
+published, or jump to [Bootstrap](05-bootstrap.md) for how
 a cluster consumes them.

@@ -56,7 +56,7 @@ when the collection needs its own orientation or reading path.
 | [Verification](architecture/02-verification.md) | Live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries. |
 | [Release artifacts](architecture/03-release-artifacts.md) | Dual-channel payload layout, Flux YAML label, OCI annotations, cluster inspection, and digest pinning. |
 | [Publishing releases](architecture/04-publishing-releases.md) | Deterministic OCI packaging, four-stage monotonic publication, and partial-failure recovery. |
-| [Bootstrap and self-management](architecture/05-bootstrap-and-self-management.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
+| [Bootstrap](architecture/05-bootstrap.md) | Two-step bootstrap, self-management handoff, upgrades, and recovery inside a consuming cluster. |
 | [Repository entry files standard](standards/repository-entry-files-standard.md) | What belongs in the root README, agent instructions, and directory READMEs. |
 | [Mise standard](standards/mise-standard.md) | Lockfile enforcement, tool pinning, `[env]` validation, file tasks, and `#MISE` headers. |
 | [Bash script standard](standards/bash-script-standard.md) | Linear task scripts, executed helpers, flat statements, self-contained comments, and `shellcheck` verification. |

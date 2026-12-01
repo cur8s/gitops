@@ -36,5 +36,5 @@ up after anything has been published externally, never delete or overwrite the v
 
 For release commands and status checks, see
 [Local development](../how-to/00-local-development.md#cut-and-publish-a-release). Continue to
-[Bootstrap and self-management](05-bootstrap-and-self-management.md) for how clusters consume a
+[Bootstrap](05-bootstrap.md) for how clusters consume a
 published release.

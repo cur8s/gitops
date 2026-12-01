@@ -31,5 +31,5 @@ templates resolved at runtime.
 9. [Verification](docs/architecture/02-verification.md): live k3d bootstrap, self-management, upgrade, and recovery tests, plus Kubernetes compatibility boundaries.
 10. [Release artifacts](docs/architecture/03-release-artifacts.md): dual-channel layout, Flux YAML label, OCI annotations, and digest pinning.
 11. [Publishing releases](docs/architecture/04-publishing-releases.md): deterministic OCI packaging, four-stage publication, and partial-failure recovery.
-12. [Bootstrap and self-management](docs/architecture/05-bootstrap-and-self-management.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
+12. [Bootstrap](docs/architecture/05-bootstrap.md): two-step bootstrap, self-management handoff, upgrades, and recovery.
 13. [Local development](docs/how-to/00-local-development.md): setup, rendering, disposable environments, and verification.
