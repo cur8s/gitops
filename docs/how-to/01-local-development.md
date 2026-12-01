@@ -188,7 +188,7 @@ recovery rules. You can pre-check credentials for any remote channel at any time
    ```
 
 5. Publish and verify the OCI artifact in `CUR8S_REGISTRY` (requires registry login with
-   `write:packages`):
+   `write:packages`). The task tests and packages the files extracted from the release tag.
 
    ```sh
    mise run release:publish:oci

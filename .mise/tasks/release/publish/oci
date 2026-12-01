@@ -2,20 +2,12 @@
 #MISE description="Verify and publish the OCI artifact to the remote registry"
 set -euo pipefail
 # Requires a clean checkout of tag COMPONENT_TAG matching origin, valid push
-# authentication, and an absent remote OCI tag. Runs verify:install to capture the
-# tested digest, pushes the reproducible OCI artifact, and verifies remote
-# digest and annotations via oras.
+# authentication, and an absent remote OCI tag. Tests and publishes the same
+# tagged payload, then verifies the registry digest and annotations.
 scripts/release/git.sh require-origin-tag
 scripts/oci/oci.sh check-auth
 scripts/oci/oci.sh require-absent
 
-tested_digest="$(scripts/oci/oci.sh test-digest)"
-pushed_digest="$(scripts/oci/oci.sh push "$CUR8S_REGISTRY" "$COMPONENT_TAG")"
-if [[ "$pushed_digest" != "$tested_digest" ]]; then
-  echo "❌ pushed OCI digest ${pushed_digest} does not match tested digest ${tested_digest}" >&2
-  exit 1
-fi
-
-scripts/oci/oci.sh verify-published "$tested_digest" >/dev/null
+tested_digest="$(scripts/oci/oci.sh publish-release)"
 echo "✅ published and verified oci://${CUR8S_REGISTRY}/${COMPONENT_NAME}:${COMPONENT_TAG}@${tested_digest}"
 echo "   next: mise run release:publish:gh"

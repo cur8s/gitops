@@ -3,7 +3,11 @@
 set -euo pipefail
 # Boots the pinned disposable verify cluster, installs rendered manifests, and
 # verifies Flux self-management at the pushed OCI digest without modifying
-# upstream/ or rendered/.
+# upstream/ or rendered/. Publication can supply an extracted Git payload.
+artifact_dir="${VERIFY_ARTIFACT_DIR:-rendered}"
+if [[ -n "${VERIFY_ARTIFACT_DIR:-}" ]]; then
+  export FLUX_BOOTSTRAP_MANIFEST="${artifact_dir}/${FLUX_BOOTSTRAP_MANIFEST#rendered/}"
+fi
 if [[ ! -f "$FLUX_BOOTSTRAP_MANIFEST" ]]; then
   echo "❌ $FLUX_BOOTSTRAP_MANIFEST missing (run 'mise run build:render')" >&2
   exit 1
@@ -18,7 +22,9 @@ if scripts/cluster/cluster.sh status verify >/dev/null 2>&1; then
 fi
 
 # End-to-end cluster verification: deleted on pass, kept on failure.
-if scripts/cluster/cluster.sh create verify && scripts/cluster/install-component.sh verify && flux --context "$kube_context" get all -A; then
+if scripts/cluster/cluster.sh create verify &&
+  scripts/cluster/install-component.sh verify "$artifact_dir" "${VERIFY_ARTIFACT_REVISION:-}" &&
+  flux --context "$kube_context" get all -A; then
   echo "✅ verification passed — deleting the verify cluster"
   scripts/cluster/cluster.sh delete verify
 else

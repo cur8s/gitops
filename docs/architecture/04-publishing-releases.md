@@ -16,11 +16,13 @@ flowchart LR
 2. **[`release:publish:git`](../../.mise/tasks/release/publish/git):** Pushes the release commit
    and tag to `origin`.
 3. **[`release:publish:oci`](../../.mise/tasks/release/publish/oci):** Checks that clean `HEAD`
-   matches the tag on origin. Runs `verify:install` to capture the tested OCI digest, pushes
-   `rendered/` to GHCR at `:vX.Y.Z`, and confirms the remote digest and annotations match.
+   matches the tag on origin. Extracts `rendered/` from that tag with `git archive`, runs
+   `verify:install` on the extracted files, and pushes the same files to GHCR at `:vX.Y.Z`.
+   It confirms the remote digest and annotations match. Local files ignored by Git are excluded
+   from the release payload.
 4. **[`release:publish:gh`](../../.mise/tasks/release/publish/gh):** Checks the Git tag again, runs
-   `verify:install`, and compares the tested digest and release annotations with the published
-   OCI artifact. After verification passes, it creates the GitHub Release with
+   `verify:install` on the tagged payload, and compares the tested digest and release annotations
+   with the published OCI artifact. After verification passes, it creates the GitHub Release with
    `rendered/deploy/flux.yaml` attached as `install.yaml` and downloads it to confirm a
    byte-for-byte match with the tagged manifest.
 

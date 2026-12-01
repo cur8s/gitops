@@ -16,11 +16,12 @@
 #   scripts/oci/oci.sh check-auth
 #   scripts/oci/oci.sh require-absent
 #   scripts/oci/oci.sh test-digest
+#   scripts/oci/oci.sh publish-release
 #   scripts/oci/oci.sh verify-published <tested_digest>
 #   scripts/oci/oci.sh list-tags
 #
-# Human status logs for push, test-digest, and verify-published go to stderr so
-# callers can capture stdout as a bare digest. List-tags prints its table to stdout.
+# Push, test-digest, publish-release, and verify-published print a bare digest to
+# stdout and log progress to stderr. List-tags prints its table to stdout.
 set -euo pipefail
 : "${CUR8S_REGISTRY:?must be set (mise.toml [env]); run through mise}"
 : "${COMPONENT_NAME:?must be set (mise.toml [env]); run through mise}"
@@ -31,7 +32,7 @@ set -euo pipefail
 : "${COMPONENT_DOCS:?must be set (mise.toml [env]); run through mise}"
 
 usage() {
-  echo "usage: $0 push <registry> <tag> [artifact_dir] [revision] | check-auth | require-absent | test-digest | verify-published <tested_digest> | list-tags" >&2
+  echo "usage: $0 push <registry> <tag> [artifact_dir] [revision] | check-auth | require-absent | test-digest | publish-release | verify-published <tested_digest> | list-tags" >&2
   exit 1
 }
 
@@ -392,21 +393,39 @@ assert_annotation() {
   fi
 }
 
-# Run the local install test and print its verified OCI digest for publication.
-test_digest() {
-  local digest_dir digest_file digest
-  digest_dir="$(mktemp -d)"
-  tmp_dirs+=("$digest_dir")
-  digest_file="${digest_dir}/digest"
-  : > "$digest_file"
-  VERIFY_DIGEST_FILE="$digest_file" mise run verify:install >&2
+# Test the payload extracted from the release tag. For OCI publication, push
+# that same directory and verify the registry serves the tested digest.
+release_artifact() {
+  local action="$1"
+  local release_commit release_dir artifact_dir revision digest_file tested_digest pushed_digest
+  release_commit="$(git rev-parse --verify "refs/tags/${COMPONENT_TAG}^{commit}")"
+  release_dir="$(mktemp -d)"
+  tmp_dirs+=("$release_dir")
+  git archive "$release_commit" rendered | tar -x -C "$release_dir"
 
-  digest="$(cat "$digest_file")"
-  if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-    echo "❌ verify:install did not record a valid tested OCI digest (${digest:-<empty>})" >&2
+  artifact_dir="${release_dir}/rendered"
+  revision="${COMPONENT_TAG}@sha1:${release_commit}"
+  digest_file="${release_dir}/digest"
+  : > "$digest_file"
+  VERIFY_ARTIFACT_DIR="$artifact_dir" VERIFY_ARTIFACT_REVISION="$revision" \
+    VERIFY_DIGEST_FILE="$digest_file" mise run verify:install >&2
+
+  tested_digest="$(cat "$digest_file")"
+  if [[ ! "$tested_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    echo "❌ verify:install did not record a valid tested OCI digest (${tested_digest:-<empty>})" >&2
     exit 1
   fi
-  echo "$digest"
+
+  if [[ "$action" == publish-release ]]; then
+    pushed_digest="$("$0" push "$CUR8S_REGISTRY" "$COMPONENT_TAG" "$artifact_dir" "$revision")"
+    if [[ "$pushed_digest" != "$tested_digest" ]]; then
+      echo "❌ pushed OCI digest ${pushed_digest} does not match tested digest ${tested_digest}" >&2
+      exit 1
+    fi
+    verify_published "$tested_digest" >/dev/null
+  fi
+
+  echo "$tested_digest"
 }
 
 # Verify the tested digest and release annotations after OCI publication and
@@ -541,11 +560,11 @@ case "$1" in
     fi
     require_absent
     ;;
-  test-digest)
+  test-digest|publish-release)
     if [[ $# -ne 1 ]]; then
       usage
     fi
-    test_digest
+    release_artifact "$1"
     ;;
   verify-published)
     if [[ $# -ne 2 ]]; then
