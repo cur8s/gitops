@@ -202,7 +202,7 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
   `server=v1.36.6+k3s1`, `flux check --pre` passed, Flux bootstrap, OCI push, self-management
   `Ready`, and cluster cleanup).
 - **Deferred:** Testing the pinned `rancher/k3s` image on GitHub Actions `linux/amd64` runners
-  remains parked in [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md) until
+  remains parked in [Finalize the CI workflows](../todo/finalize-ci-workflows/overview.md) until
   live CI workflows are restored.
 
 ### 2026-11-27 — Bump Flux to v2.10.1 (Draft)
@@ -273,7 +273,7 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
     on-disk `artifacts/oci/` layout, after empirically verifying identical digests across branch and
     detached-tag checkouts and differing file `mtime`s.
   - Deferred keyless OIDC Cosign signing (`release:sign:oci` and `cosign` pin) to
-    [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md) rather than mixing
+    [Finalize the CI workflows](../todo/finalize-ci-workflows/overview.md) rather than mixing
     CI-only signing into this change.
   - Unified OCI push and verification in `.mise/oci/oci.sh` so writer and verifier share the same
     annotation/revision contract, and added `auth:check:{git,oci,gh}` dry-run/read-only preflights
@@ -287,7 +287,7 @@ git show ce5a6c7:work/todo/2-move-self-management-to-consumer/flux-bootstrap-pro
   byte-verified `install.yaml`.
 - **Deferred:** Keyless OIDC Cosign signing (`release:sign:oci`) and `.github/workflows/` CI/release
   automation remain parked in
-  [Finalize the CI workflows](../parked/finalize-ci-workflows/overview.md).
+  [Finalize the CI workflows](../todo/finalize-ci-workflows/overview.md).
 
 ### 2026-11-29 — Add upgrade and recovery verification (Draft)
 
