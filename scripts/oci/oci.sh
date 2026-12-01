@@ -52,12 +52,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# This helper talks to both disposable local registries (k3d dev/verify and
-# ephemeral tests, which run anonymous plain HTTP) and remote production
-# registries (such as ghcr.io, which use HTTPS and the caller's credentials).
-# For localhost registries, isolate Docker auth with a throwaway empty config so
-# host credential helpers (like Docker Desktop's credsStore) do not try to
-# authenticate against localhost and hang indefinitely.
+# This helper talks to both disposable local registries (k3d dev/verify, which
+# run anonymous plain HTTP) and remote production registries (such as ghcr.io,
+# which use HTTPS and the caller's credentials). For localhost registries,
+# isolate Docker auth with a throwaway empty config so host credential helpers
+# (like Docker Desktop's credsStore) do not try to authenticate against
+# localhost and hang indefinitely.
 configure_registry() {
   local registry="$1"
   if [[ "$registry" == localhost:* || "$registry" == 127.0.0.1:* ]]; then
@@ -308,8 +308,8 @@ resolve_revision() {
 #
 # cur8s.io/* annotations attach component identity and upstream provenance
 # directly to the OCI manifest so operators and clusters can inspect what is
-# running (via oras or Flux's OCIRepository status) without embedding metadata
-# files inside rendered/.
+# running (via oras or Flux's OCIRepository status) without adding
+# non-Kubernetes files to rendered/.
 push_artifact() {
   local registry="$1"
   local artifact_tag="$2"

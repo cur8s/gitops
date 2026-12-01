@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Enforce Git release preconditions and push release tags atomically to origin.
 #
-# An immutable vX.Y.Z Git tag on origin is the anchor for the whole release
-# pipeline: release:cut validates and creates the tag locally, release:publish:git
+# An immutable vX.Y.Z Git tag on origin is the anchor for the release process:
+# release:cut validates and creates the tag locally, release:publish:git
 # publishes it to origin, and release:publish:{oci,gh} refuse to write to any
 # downstream channel unless clean HEAD matches that exact tag on origin.
 #

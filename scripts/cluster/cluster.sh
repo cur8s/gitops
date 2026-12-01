@@ -8,7 +8,8 @@
 # side without sharing state, colliding on host ports, or touching any cluster
 # this repository did not create.
 #
-# Run by dev:*, verify:*, and scripts/cluster/install-component.sh; not a mise task.
+# Run by dev:*, verify:*, scripts/cluster/install-component.sh, and
+# scripts/cluster/verify-upgrade.sh; not a mise task.
 #
 #   scripts/cluster/cluster.sh create|delete|status|registry-host-address|registry-cluster-address|context dev|verify
 set -euo pipefail
@@ -86,9 +87,10 @@ delete() {
 }
 
 # Report whether the cluster exists and whether its API and registry are
-# reachable. Fails only when the cluster does not exist so verify:install can use
-# the exit code to detect leftover verify clusters, while dev:status can still
-# diagnose a stopped or unhealthy cluster without aborting.
+# reachable. Fails only when the cluster does not exist so verify:install and
+# verify:upgrade can use the exit code to detect leftover verify clusters,
+# while dev:status can still diagnose a stopped or unhealthy cluster without
+# aborting.
 status() {
   k3d cluster list "$cluster_name"
   if kubectl --context "$kube_context" get nodes >/dev/null 2>&1; then
