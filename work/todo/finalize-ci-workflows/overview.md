@@ -1,59 +1,88 @@
 ---
 title: "Finalize the CI workflows"
-summary: "Settle and restore the GitHub Actions workflows that gate pull requests, sign OCI artifacts, and publish releases."
+summary: "Settle and restore the GitHub Actions workflows that gate pull requests, sign OCI and release artifacts, and publish releases."
 ---
 
 # Finalize the CI workflows
 
 The earlier workflows were a work in progress, not a finished design. They were moved out of the
 live `.github/` directory into [sources](sources/.github/workflows/) while the other pre-1.0 work
-was underway, which means the repository currently has no CI and the gates run locally. Restoring
-and settling them is the scope of this work:
+was underway, which means the repository currently has no live CI and verification gates run
+locally. Restoring and implementing them is the scope of this work.
 
-- `ci.yml` runs the drift, lint, and verification gates (`mise run verify:install` and, where
-  applicable, `mise run verify:upgrade`; see
-  [Verification](../../../docs/architecture/02-verification.md)) on pushes to `main` and on pull
-  requests.
-- `release.yml` runs on a `v*` release tag (matching `COMPONENT_TAG` in `mise.toml`): logs in to
-  `ghcr.io` with `GITHUB_TOKEN`, then runs the runner-agnostic release tasks documented in
-  [Publishing releases](../../../docs/architecture/04-publishing-releases.md)
-  in order:
-  1. `mise run release:publish:oci` (verifies clean tagged checkout + `origin`, runs
-     `verify:install`, pushes reproducible OCI artifact, verifies remote digest and `cur8s.io/*`
-     annotations).
-  2. `mise run release:sign:oci` *(to be added with `cosign` pin in `mise.toml` as part of this
-     CI/signing work — keyless Sigstore/OIDC signing using `id-token: write`, verifying
-     against the workflow URI identity `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`
-     so no personal email is logged in Rekor)*.
-  3. `mise run release:publish:gh` (verifies GHCR artifact matches `vX.Y.Z@sha1:<HEAD>`, creates
-     the GitHub Release with `install.yaml` and verified OCI digest, and verifies the download).
-  Splitting these into dependent jobs (or steps) lets GitHub Actions' "Re-run failed jobs" recover
-  a partial failure cleanly without re-running earlier steps.
+## Settled decisions
 
-The preserved workflow sources retain historical task and path examples. Adapt callers to the
-current task interface (`upstream:*`, `build:*`, `dev:*`, `verify:*`, `release:cut`,
-`release:publish:{git,oci,gh}`, `release:sign:oci`) and implemented layout: captured
-`upstream/flux.yaml`, authored `src/`, and committed `rendered/deploy/flux.yaml`.
+### `ci.yml` (pull request and `main` gates)
 
-Incorporate these CI concerns:
+- **Triggers and scope:** Runs on pushes to `main` and all pull requests with no path filtering, so
+  branch-protection required checks never stall on docs-only or `work/`-only PRs. Concurrency
+  cancels superseded runs per ref.
+- **Runner:** Pinned `ubuntu-24.04` (`linux/amd64`).
+- **Script lint:** Runs inline `bash -n` and pinned `shellcheck` per
+  [Bash script standard](../../../docs/standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck)
+  (no new `mise` task).
+- **No manifest drift check:** Manifest drift checks were intentionally retired in commit `c5d6c55`
+  and are not re-introduced in `ci.yml`.
+- **Live cluster verification:**
+  - Runs `mise run verify:install` (see
+    [Verification](../../../docs/architecture/02-verification.md)).
+  - Runs `mise run verify:upgrade` on every PR and push to `main` with full Git tag/history fetch,
+    setting `VERIFY_BASELINE_REF` to the latest published stable `v*` tag (skipping cleanly when no
+    stable `v*` tag exists yet).
 
-- **CI release safety:** per-version concurrency that never cancels an in-progress publication;
-  third-party GitHub Actions pinned to immutable commit SHAs; tag check in `release.yml` matching
-  `COMPONENT_TAG` in `mise.toml`; least-privilege permissions (`contents: write`, `packages: write`,
-  `id-token: write` for keyless OIDC signing); and alignment with the safeguards in
-  [Publishing releases](../../../docs/architecture/04-publishing-releases.md).
-- **Keyless signing & optional extensions (to review):**
-  - Keep `release:sign:oci` OIDC-only in CI so every signed Cur8s artifact carries the workflow URI
-    identity rather than a personal email, matching consumer `OCIRepository.spec.verify` policies.
-  - *Proposal:* support `workflow_dispatch` (with a `tag` input) in `release.yml` (or a dedicated
-    signing workflow) so a developer can trigger CI signing/publication for an already-pushed tag
-    from a laptop via `gh workflow run`.
-  - *Proposal:* decide whether to also attach cryptographic verification for the GitHub Release
-    `install.yaml` asset (either `cosign sign-blob` uploading `install.yaml.sigstore.json` or
-    `actions/attest-build-provenance` verified with `gh attestation verify`).
-- **Mise in GitHub Actions:** action pinning, caching, and locked installs following
-  [Mise standard](../../../docs/standards/mise-standard.md).
-- **CI runner architecture:** running the pinned Kubernetes test runtime (`KUBERNETES_VERSION` /
+### `release.yml` (tag publication and keyless signing)
+
+- **Triggers and testing:**
+  - Automatically runs on `push` of `v*` tags (verified against `COMPONENT_TAG` in
+    [`mise.toml`](../../../mise.toml)).
+  - Supports `workflow_dispatch`:
+    - Real release runs must be invoked against a tag ref (`gh workflow run release.yml --ref vX.Y.Z`,
+      enforcing `github.ref_type == 'tag'`) so the Sigstore OIDC certificate identity stays
+      `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`.
+    - Includes a `dry_run` boolean input for running a separate `dry-run` job on a branch to test
+      checkout, `mise`, GHCR/GitHub auth checks, and `verify:install` without publishing or signing.
+- **Concurrency and runner:** Per-version concurrency that never cancels an in-progress
+  publication; runs on pinned `ubuntu-24.04` (`linux/amd64`).
+- **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` before publishing, skipping cleanly
+  on the first release when no older stable `v*` tag exists.
+- **Job topology (3 dependent release jobs):** Enables GitHub Actions' "Re-run failed jobs" for
+  partial-failure recovery and scopes permissions to least privilege per job, aligned with
+  [Publishing releases](../../../docs/architecture/04-publishing-releases.md):
+  1. `publish-oci` (`contents: read`, `packages: write`): verifies tag matches `COMPONENT_TAG`,
+     logs in to `ghcr.io` with `GITHUB_TOKEN`, and runs `mise run release:publish:oci`.
+  2. `sign-oci` (`contents: read`, `packages: write`, `id-token: write`): runs new
+     `mise run release:sign:oci` (OIDC-only in CI with pinned `cosign` in `mise.toml` so no
+     personal email is logged in Rekor), verifying the signature against the workflow tag URI
+     identity.
+  3. `publish-gh` (`contents: write`, `packages: read`, `id-token: write`): runs
+     `mise run release:publish:gh` unmodified, then signs `install.yaml` with `cosign sign-blob`
+     using the same workflow identity and attaches `install.yaml.sigstore.json` to the GitHub
+     Release (and verifies the bundle).
+- **Local/CI task parity:**
+  - Keep `release:publish:gh` runnable locally without requiring an OCI signature; `release.yml`
+    enforces `sign-oci` before `publish-gh` and handles attaching `install.yaml.sigstore.json`.
+  - Keep both `release:publish:oci` and `release:publish:gh` running their full `verify:install`
+    checks unmodified as defense-in-depth.
+
+### GitHub Actions conventions and maintenance
+
+- **Action pinning and updates:** Pin all third-party GitHub Actions to immutable commit SHAs and
+  add `.github/dependabot.yml` for `github-actions` updates.
+- **Mise in GitHub Actions:** Use pinned `jdx/mise-action` with caching and locked installs
+  following [Mise standard](../../../docs/standards/mise-standard.md).
+
+## Implementation notes and items to verify
+
+- **Preserved reference drafts:** [sources](sources/.github/workflows/) retains historical task and
+  path names; adapt everything to the current task interface (`upstream:*`, `build:*`, `dev:*`,
+  `verify:*`, `release:cut`, `release:publish:{git,oci,gh}`, plus new `release:sign:oci` /
+  `install.yaml` signing) and layout (`upstream/flux.yaml`, `src/`, `rendered/deploy/flux.yaml`).
+- **`cosign` pin and format:** Pin `cosign` in [`mise.toml`](../../../mise.toml), refresh
+  `mise.lock` across all four locked platforms (`linux-x64`, `linux-arm64`, `macos-x64`,
+  `macos-arm64`), and confirm the exact `cosign` OCI signature format compatible with Flux `v2.10.1`
+  (`source-controller` `v1.10.2`) `OCIRepository.spec.verify`.
+- **CI runner verification:** Confirm the pinned Kubernetes test runtime (`KUBERNETES_VERSION` /
   `K3S_IMAGE` in [`mise.toml`](../../../mise.toml); see
   [Advance the Kubernetes test runtime](../../../docs/how-to/01-local-development.md#advance-the-kubernetes-test-runtime))
-  on CI's `linux/amd64` runners.
+  on `ubuntu-24.04` (`linux/amd64`) runners and verify `GITHUB_TOKEN` compatibility with
+  `scripts/release/github.sh check-auth`.
