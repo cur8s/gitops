@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   rehearse:
@@ -43,6 +44,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          docker_config=$(mktemp -d)
+          trap 'rm -rf -- "$docker_config"' EXIT
+          export DOCKER_CONFIG="$docker_config"
+          printf '%s\n' "$GH_TOKEN" | mise exec -- oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           baseline=$(mise exec -- scripts/release/check-rehearsal.sh "$GITHUB_REF" "$DRY_RUN")
           printf 'baseline=%s\n' "$baseline" >> "$GITHUB_OUTPUT"
 
