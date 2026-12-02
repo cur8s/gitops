@@ -159,6 +159,18 @@ Then run `mise run build:render`, inspect the diffs (including `mise.lock`), and
    mise run verify:install
    ```
 
+## Rehearse a release in GitHub Actions
+
+Dispatch the `Release` workflow from `main` or a candidate branch with `dry_run` enabled.
+The x86_64 and ARM64 jobs validate the candidate version and pinned upgrade baseline, read
+the published baseline from GitHub and GHCR, then run fresh-install and upgrade verification.
+The branch rehearsal can use the current published version as its baseline when the candidate
+and release tag point to different commits.
+
+```sh
+gh workflow run release.yml --ref main -f dry_run=true
+```
+
 ## Cut and publish a release
 
 See [Publishing releases](../architecture/04-publishing-releases.md) for the stage invariants and

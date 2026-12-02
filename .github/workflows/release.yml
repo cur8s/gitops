@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Rehearse release verification with read-only access
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    name: Rehearse release (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Check out the candidate revision and release tags
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the locked toolchain
+        uses: jdx/mise-action@v5.4.0
+        with:
+          version: '2026.10.8'
+          cache: false
+
+      - name: Check the candidate and read the published baseline
+        id: preflight
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baseline=$(mise exec -- scripts/release/check-rehearsal.sh "$GITHUB_REF" "$DRY_RUN")
+          printf 'baseline=%s\n' "$baseline" >> "$GITHUB_OUTPUT"
+
+      - name: Verify fresh install
+        run: mise run verify:install
+
+      - name: Verify upgrade and recovery
+        if: steps.preflight.outputs.baseline != ''
+        env:
+          VERIFY_BASELINE_REF: ${{ steps.preflight.outputs.baseline }}
+        run: mise run verify:upgrade

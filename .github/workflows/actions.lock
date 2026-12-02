@@ -6,6 +6,9 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.4.0'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.4.0'
     '.github/workflows/verify-upgrade.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.4.0'

@@ -29,7 +29,7 @@ See [Local development](../../../docs/how-to/01-local-development.md#verify-chan
 
 ### Read-only release rehearsal
 
-Manual dispatch exercises the release checkout, preflight, and cluster gates on the same runner.
+Manual dispatch exercises the release checkout, preflight, and cluster tests on x86_64 and ARM64.
 
 **Done when**
 
@@ -38,9 +38,6 @@ Manual dispatch exercises the release checkout, preflight, and cluster gates on 
 - The release ref checks reject a branch for a real release and reject a tag that differs from
   `COMPONENT_TAG`. The release preflight confirms the pin matches the previous published stable
   release. The rehearsal operates with read-only credentials.
-- Release publication waits for upgrade verification on both architectures against the tagged
-  commit. The OCI publication job depends on this gate, and the GitHub Release job depends on
-  the signed OCI artifact.
 
 ### Staging publication, signing, and recovery
 
@@ -49,6 +46,9 @@ workflow tag identity in staging so the consumer check exercises the same identi
 
 **Done when**
 
+- Release publication waits for upgrade verification on both architectures against the tagged
+  commit. The OCI publication job depends on this gate, and the GitHub Release job depends on
+  the signed OCI artifact.
 - The pinned Cosign tool is locked for all supported platforms. The staging `GITHUB_TOKEN` can
   publish to the associated GHCR package and pass the GitHub release auth preflight.
 - The OCI signature covers the exact tested digest. The pinned Flux source-controller reports
