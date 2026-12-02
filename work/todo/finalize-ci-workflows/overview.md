@@ -8,8 +8,8 @@ summary: "Restore hosted fresh-install verification, then add upgrade coverage a
 The earlier workflow drafts moved from `.github/` to [sources](sources/.github/workflows/) during
 the pre-1.0 work. Maintainers ran verification locally after that move.
 
-The [execution plan](plan.md) builds on hosted fresh-install and upgrade verification to rehearse
-the release workflow and prove signing and recovery before enabling automatic publication.
+The [execution plan](plan.md) builds on the passing release rehearsal to prove staging publication,
+signing, and recovery before enabling automatic publication.
 
 ## Settled decisions
 
@@ -64,6 +64,10 @@ verified the same OCI digest. [Upgrade run](https://github.com/cur8s/gitops/acti
 
 ### `release.yml` (tag publication and keyless signing)
 
+- **Hosted rehearsal:** The branch dry run passed on x86_64 and ARM64. The workflow token read
+  GitHub release metadata and authenticated to GHCR with `packages: read`. Both runners verified
+  the same candidate OCI digest through fresh install and upgrade from pinned `v0.1.0`, then
+  cleaned up their clusters. [Passing release rehearsal](https://github.com/cur8s/gitops/actions/runs/46804043017)
 - **Triggers and testing:**
   - After the release rehearsal and staging verification pass, runs on `push` of protected `v*`
     tags that match `COMPONENT_TAG` in [`mise.toml`](../../../mise.toml) and point to a commit on
@@ -72,9 +76,8 @@ verified the same OCI digest. [Upgrade run](https://github.com/cur8s/gitops/acti
     - Real release runs must be invoked against a tag ref (`gh workflow run release.yml --ref vX.Y.Z`,
       enforcing `github.ref_type == 'tag'`) so the Sigstore OIDC certificate identity stays
       `https://github.com/cur8s/gitops/.github/workflows/release.yml@refs/tags/v...`.
-    - Includes a `dry_run` boolean input for running a separate read-only `dry-run` job on a branch
-      to test checkout, `mise`, GitHub and GHCR read access, and the install and upgrade gates.
-      A tagged staging run exercises write access and OIDC.
+    - The `dry_run` boolean input defaults to true and runs the read-only rehearsal on a branch.
+      A tagged staging run will exercise write access and OIDC.
 - **Concurrency and runner:** Per-version concurrency that never cancels an in-progress
   publication; runs on pinned `ubuntu-24.04` (`linux/amd64`).
 - **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` on x86_64 and ARM64 against the

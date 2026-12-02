@@ -14,8 +14,8 @@ publication can resume from verified remote state.
 
 ### Approach
 
-Build on hosted fresh-install and upgrade verification for the release rehearsal, then review
-the staging evidence before enabling production tag publication. The
+Build on the verified read-only release rehearsal for staging, then review the staging evidence
+before enabling production tag publication. The
 [overview](overview.md) records workflow behavior, permissions, and publication invariants. The
 [historical YAML](sources/.github/workflows/) provides reference material for the triggers and jobs.
 
@@ -26,18 +26,6 @@ Pushes, tag creation on the remote, and artifact publication require explicit au
 See [Local development](../../../docs/how-to/01-local-development.md#verify-changes).
 
 ## Milestones
-
-### Read-only release rehearsal
-
-Manual dispatch exercises the release checkout, preflight, and cluster tests on x86_64 and ARM64.
-
-**Done when**
-
-- The workflow is registered on the default branch and a branch dry run passes locked setup,
-  GitHub and GHCR read access, `verify:install`, and `verify:upgrade` when a baseline exists.
-- The release ref checks reject a branch for a real release and reject a tag that differs from
-  `COMPONENT_TAG`. The release preflight confirms the pin matches the previous published stable
-  release. The rehearsal operates with read-only credentials.
 
 ### Staging publication, signing, and recovery
 
