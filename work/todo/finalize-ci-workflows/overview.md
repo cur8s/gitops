@@ -28,10 +28,6 @@ rehearse the release workflow, and prove signing and recovery before enabling au
   as needed. The
   [Bash script standard](../../../docs/standards/bash-script-standard.md#bash-005-verify-scripts-with-bash--n-and-pinned-shellcheck)
   defines the lint commands if they are added.
-- **Later upgrade coverage:** Fetch full Git history and tags and set `VERIFY_BASELINE_REF` to the
-  highest published stable `vX.Y.Z` release at a different commit. This can be the same version as
-  `COMPONENT_TAG` while developing between releases. Skip with an explicit reason when no eligible
-  baseline exists. Set the upgrade test trigger when starting that milestone.
 
 #### Fresh-install trigger
 
@@ -54,6 +50,13 @@ on:
       - '.github/workflows/actions.lock'
 ```
 
+### `verify-upgrade.yml` (manual upgrade and recovery)
+
+Dispatch `Verify upgrade` against `main` or a branch. Both runners fetch Git history and tags, then
+run `mise run verify:upgrade` with the published baseline commit pinned in
+[`mise.toml`](../../../mise.toml). Supply the optional `baseline_ref` input to rehearse from a
+different tag or commit. The task validates the baseline before creating a cluster.
+
 ### `release.yml` (tag publication and keyless signing)
 
 - **Triggers and testing:**
@@ -69,13 +72,14 @@ on:
       A tagged staging run exercises write access and OIDC.
 - **Concurrency and runner:** Per-version concurrency that never cancels an in-progress
   publication; runs on pinned `ubuntu-24.04` (`linux/amd64`).
-- **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` from the highest published stable
-  version strictly below the tag being released. Skip with an explicit reason if no older release
-  exists. For both workflows, published baselines come from non-draft, non-prerelease GitHub
-  Releases with stable SemVer tags. A baseline lookup or validation failure fails the gate.
-- **Job topology (3 dependent release jobs):** Enables GitHub Actions' "Re-run failed jobs" for
-  partial-failure recovery and scopes permissions to least privilege per job, aligned with
-  [Publishing releases](../../../docs/architecture/04-publishing-releases.md):
+- **Pre-publish upgrade gate:** Runs `mise run verify:upgrade` on x86_64 and ARM64 against the
+  tagged commit in the release run. Both use the tagged commit's baseline pin. The release
+  preflight checks that it matches the highest published stable version below the release tag.
+  Skip the test with an explicit reason for an initial release. A baseline lookup or validation
+  failure fails the gate.
+- **Publication jobs:** After the upgrade gate, three dependent jobs support recovery through
+  GitHub Actions' "Re-run failed jobs". Each job has the permissions it needs. See
+  [Publishing releases](../../../docs/architecture/04-publishing-releases.md).
   1. `publish-oci` (`contents: read`, `packages: write`): verifies the release tag, logs in to
      `ghcr.io` with `GITHUB_TOKEN`, and publishes or verifies the existing OCI artifact. Passes
      the tested and verified digest to downstream jobs.

@@ -41,6 +41,9 @@ KUBERNETES_VERSION = "1.36.6"
 FLUX_BOOTSTRAP_MANIFEST = "rendered/deploy/flux.yaml"
 FLUX_SYNC_PATH = "test/sync.yaml"
 
+# Published v0.1.0 commit. Advance this pin on main after publishing a release.
+UPGRADE_BASELINE_REF = "9e7891b97003a7fd78b9fd30a83a55dd985d023c"
+
 
 # ------------------------------------------------------------------------------
 # Derived environment variables

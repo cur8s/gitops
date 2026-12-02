@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 #MISE description="Verify in-place OCI self-upgrade and bootstrap recovery"
 set -euo pipefail
-# Creates the disposable verify cluster and runs in-place OCI self-upgrade
-# (from the highest older Git release tag or VERIFY_BASELINE_REF) plus Server-Side
-# Apply bootstrap recovery without modifying upstream/ or rendered/.
+# Creates the disposable verify cluster and tests in-place OCI self-upgrade
+# and Server-Side Apply bootstrap recovery from the configured baseline.
 if [[ ! -f "$FLUX_BOOTSTRAP_MANIFEST" ]]; then
   echo "❌ $FLUX_BOOTSTRAP_MANIFEST missing (run 'mise run build:render')" >&2
   exit 1

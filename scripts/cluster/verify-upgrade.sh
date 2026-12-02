@@ -16,6 +16,7 @@
 #
 # Run by verify:upgrade to check the baseline before creating the verify cluster
 # and to exercise the upgrade and recovery once the cluster exists.
+# UPGRADE_BASELINE_REF pins the default commit. VERIFY_BASELINE_REF overrides it.
 #
 #   scripts/cluster/verify-upgrade.sh
 #   VERIFY_BASELINE_REF=<git-ref> scripts/cluster/verify-upgrade.sh
@@ -32,39 +33,6 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --resolve-baseline ) ]]; then
   echo "usage: $0 [--resolve-baseline]" >&2
   exit 1
 fi
-
-# Use the explicit baseline when supplied. Otherwise select the highest stable
-# version below COMPONENT_TAG. Compare each decimal part by length and then
-# by digits so jq can preserve ordering without converting it to a number.
-resolve_baseline_ref() {
-  if [[ -n "${VERIFY_BASELINE_REF:-}" ]]; then
-    echo "$VERIFY_BASELINE_REF"
-    return 0
-  fi
-
-  local tags_raw
-  local selected
-  tags_raw="$(git tag -l 'v*')" || return
-  selected="$(jq -rn --arg raw "$tags_raw" --arg current "$COMPONENT_TAG" '
-    def is_semver: test("^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
-    def version_key: ltrimstr("v") | split(".") | map([length, .]);
-    if ($current | is_semver) then
-      ($current | version_key) as $target
-      | $raw | split("\n")
-      | map(select(is_semver and (version_key < $target)))
-      | max_by(version_key) // empty
-    else
-      error("invalid target release tag \($current); expected vMAJOR.MINOR.PATCH")
-    end
-  ')" || return
-
-  if [[ -z "$selected" ]]; then
-    echo "❌ no stable Git release tag below ${COMPONENT_TAG}. Set VERIFY_BASELINE_REF to a tag or commit with rendered manifests." >&2
-    exit 1
-  fi
-
-  echo "$selected"
-}
 
 # Confirm that both the OCIRepository source and the self-management
 # Kustomization converged on the exact <tag>@<digest> pushed to the local
@@ -92,7 +60,7 @@ assert_revisions() {
 # materialize only its rendered payload directory into a temporary directory
 # via git archive so the working tree stays untouched. Support both rendered/
 # and the earlier artifacts/rendered/ path used by older release tags.
-baseline_ref="$(resolve_baseline_ref)"
+baseline_ref="${VERIFY_BASELINE_REF:-${UPGRADE_BASELINE_REF:?set the baseline in mise.toml or supply VERIFY_BASELINE_REF}}"
 baseline_sha="$(git rev-parse --verify --quiet --end-of-options "${baseline_ref}^{commit}" || true)"
 if [[ -z "$baseline_sha" ]]; then
   echo "❌ baseline ref '${baseline_ref}' does not resolve to a Git commit" >&2

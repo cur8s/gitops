@@ -100,9 +100,10 @@ Run the in-place OCI self-upgrade and server-side apply recovery test. See
 mise run verify:upgrade
 ```
 
-The task defaults to the highest stable release tag below `COMPONENT_TAG`. Set
-`VERIFY_BASELINE_REF=<git-ref>` to choose a specific tag or commit with rendered manifests. If
-there is no older tag, the task stops before creating a cluster unless you supply a baseline.
+The task installs the release commit pinned by `UPGRADE_BASELINE_REF` in
+[`mise.toml`](../../mise.toml) and upgrades to the checkout's rendered manifests. Set
+`VERIFY_BASELINE_REF=<git-ref>` to test from another tag or commit with rendered manifests.
+The `Verify upgrade` workflow provides the same override through its `baseline_ref` input.
 
 ## Update upstream Flux or tool pins
 
@@ -166,10 +167,9 @@ recovery rules. You can pre-check credentials for any remote channel at any time
 
 1. Commit all working changes and bump `COMPONENT_VERSION` in [`mise.toml`](../../mise.toml) (skip
    the edit when cutting an already-committed unreleased version).
-2. Run the upgrade and recovery test when a baseline is available. It defaults to the highest stable
-   release tag below the version you are cutting. Set `VERIFY_BASELINE_REF` to use a specific tag
-   or commit with rendered manifests. For an initial release without a baseline, proceed to the
-   fresh-install test in the next step.
+2. Confirm `UPGRADE_BASELINE_REF` points to the previous published stable release and run the
+   upgrade and recovery test. For an initial release, proceed to the fresh-install test in the
+   next step.
 
    ```sh
    mise run verify:upgrade
@@ -203,6 +203,9 @@ recovery rules. You can pre-check credentials for any remote channel at any time
    ```sh
    mise run release:publish:gh
    ```
+
+Advance `UPGRADE_BASELINE_REF` on `main` to the commit behind the newly published tag for the next
+development cycle. Update the release tag in the comment beside the pin.
 
 To inspect release history across all three channels (or individually with `release:list:git`,
 `release:list:oci`, and `release:list:gh`):

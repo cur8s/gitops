@@ -6,6 +6,8 @@
 
 Pushes to `main` that match the [fresh-install trigger](overview.md#fresh-install-trigger) run
 fresh-install verification on x86_64 and ARM64 GitHub-hosted runners.
+Manual dispatch runs upgrade and recovery verification on both architectures from the pinned
+baseline commit.
 A protected release tag on a checked `main` commit publishes a verified OCI digest with a keyless
 signature and a GitHub Release with `install.yaml` and its Sigstore bundle. An interrupted
 publication can resume from verified remote state.
@@ -27,15 +29,22 @@ See [Local development](../../../docs/how-to/01-local-development.md#verify-chan
 
 ### Hosted upgrade and recovery gate
 
-CI runs `verify:upgrade` using the published baseline policy in the overview. Decide when to run
-the hosted upgrade test when this milestone starts.
+Run the [upgrade workflow](overview.md#verify-upgradeyml-manual-upgrade-and-recovery) on demand
+to prove the pinned baseline and cluster test on both architectures.
 
 **Done when**
 
-- A hosted run exercises upgrade and recovery from `v0.1.0` while the checkout still declares
-  `COMPONENT_TAG=v0.1.0`. It selects the published tag at a different commit and logs the choice.
-- The job reports an explicit skip when no eligible published release exists. A failed query,
-  invalid baseline, or failed upgrade makes the check fail.
+- A manual hosted run exercises upgrade and recovery on x86_64 and ARM64 from the same published
+  `v0.1.0` baseline while the checkout still declares `COMPONENT_TAG=v0.1.0`.
+- A dispatch can supply an explicit baseline override. An invalid baseline fails before k3d creates
+  a cluster.
+
+#### Phase 1 — Add manual upgrade verification
+
+- [x] Add the read-only `Verify upgrade` workflow with two architecture runners and a baseline
+  pin in `mise.toml`. Register its action dependencies in the workflow lockfile.
+- [ ] Dispatch the workflow after it lands on the default branch. Check the selected baseline,
+  upgrade and recovery result, and cluster cleanup on both runners.
 
 ### Read-only release rehearsal
 
@@ -46,8 +55,11 @@ Manual dispatch exercises the release checkout, preflight, and cluster gates on 
 - The workflow is registered on the default branch and a branch dry run passes locked setup,
   GitHub and GHCR read access, `verify:install`, and `verify:upgrade` when a baseline exists.
 - The release ref checks reject a branch for a real release and reject a tag that differs from
-  `COMPONENT_TAG`. The upgrade gate selects a published stable baseline strictly below a release
-  tag. The rehearsal operates with read-only credentials.
+  `COMPONENT_TAG`. The release preflight confirms the pin matches the previous published stable
+  release. The rehearsal operates with read-only credentials.
+- Release publication waits for upgrade verification on both architectures against the tagged
+  commit. The OCI publication job depends on this gate, and the GitHub Release job depends on
+  the signed OCI artifact.
 
 ### Staging publication, signing, and recovery
 
