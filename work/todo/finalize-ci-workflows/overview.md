@@ -8,8 +8,8 @@ summary: "Restore hosted fresh-install verification, then add upgrade coverage a
 The earlier workflow drafts moved from `.github/` to [sources](sources/.github/workflows/) during
 the pre-1.0 work. Maintainers ran verification locally after that move.
 
-The [execution plan](plan.md) builds on hosted fresh-install verification to add upgrade coverage,
-rehearse the release workflow, and prove signing and recovery before enabling automatic publication.
+The [execution plan](plan.md) builds on hosted fresh-install and upgrade verification to rehearse
+the release workflow and prove signing and recovery before enabling automatic publication.
 
 ## Settled decisions
 
@@ -56,6 +56,11 @@ Dispatch `Verify upgrade` against `main` or a branch. Both runners fetch Git his
 run `mise run verify:upgrade` with the published baseline commit pinned in
 [`mise.toml`](../../../mise.toml). Supply the optional `baseline_ref` input to rehearse from a
 different tag or commit. The task validates the baseline before creating a cluster.
+
+The first hosted dispatch used the pinned `v0.1.0` commit on both runners. Upgrade, recovery, and
+cluster cleanup passed on x86_64 and ARM64. The fresh-install workflow for the same revision
+verified the same OCI digest. [Upgrade run](https://github.com/cur8s/gitops/actions/runs/46802086849)
+· [Fresh-install run](https://github.com/cur8s/gitops/actions/runs/46802035999)
 
 ### `release.yml` (tag publication and keyless signing)
 

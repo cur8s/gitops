@@ -14,8 +14,8 @@ publication can resume from verified remote state.
 
 ### Approach
 
-Build on the hosted fresh-install runner setup for upgrade coverage and the release rehearsal,
-then review the staging evidence before enabling production tag publication. The
+Build on hosted fresh-install and upgrade verification for the release rehearsal, then review
+the staging evidence before enabling production tag publication. The
 [overview](overview.md) records workflow behavior, permissions, and publication invariants. The
 [historical YAML](sources/.github/workflows/) provides reference material for the triggers and jobs.
 
@@ -26,25 +26,6 @@ Pushes, tag creation on the remote, and artifact publication require explicit au
 See [Local development](../../../docs/how-to/01-local-development.md#verify-changes).
 
 ## Milestones
-
-### Hosted upgrade and recovery gate
-
-Run the [upgrade workflow](overview.md#verify-upgradeyml-manual-upgrade-and-recovery) on demand
-to prove the pinned baseline and cluster test on both architectures.
-
-**Done when**
-
-- A manual hosted run exercises upgrade and recovery on x86_64 and ARM64 from the same published
-  `v0.1.0` baseline while the checkout still declares `COMPONENT_TAG=v0.1.0`.
-- A dispatch can supply an explicit baseline override. An invalid baseline fails before k3d creates
-  a cluster.
-
-#### Phase 1 — Add manual upgrade verification
-
-- [x] Add the read-only `Verify upgrade` workflow with two architecture runners and a baseline
-  pin in `mise.toml`. Register its action dependencies in the workflow lockfile.
-- [ ] Dispatch the workflow after it lands on the default branch. Check the selected baseline,
-  upgrade and recovery result, and cluster cleanup on both runners.
 
 ### Read-only release rehearsal
 
